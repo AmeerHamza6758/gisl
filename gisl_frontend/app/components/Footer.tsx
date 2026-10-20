@@ -1,0 +1,87 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+const footerLinks = [
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms & Conditions", href: "/terms-and-conditions" },
+  { label: "Contact", href: "/contact" },
+];
+
+export default function Footer() {
+  const [year, setYear] = useState<number | string>("2027");
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
+  return (
+    <footer className="w-full p-4">
+      <div className="rounded-[var(--radius-md)] bg-[var(--navy-900)] overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[320px_200px_392px_240px] justify-between items-start gap-8 lg:gap-0 p-12">
+
+          <div className="w-full lg:w-[320px] flex flex-col items-start gap-4">
+            <img src="/icons/Logo-footer.svg" alt="GISL" className="w-16 h-16" />
+            <p className="text-sm leading-5 font-normal text-white/80">The Global Institute for Sustainable Leadership (GISL) empowers emerging leaders to turn ambition into meaningful,
+              lasting impact through leadership development, global collaboration and practical sustainability initiatives.</p>
+          </div>
+
+          <div className="w-full lg:w-[200px] flex flex-col items-start gap-4 border-l border-white/12 pl-8">
+            <strong className="text-sm font-medium text-white">Quick Links</strong>
+            <ul className="list-none text-sm text-white/75 leading-5 flex flex-col gap-3">
+              <li className="">Home</li>
+              <li>About Us</li>
+              <li>Contact Us</li>
+              <li>FAQ</li>
+            </ul>
+          </div>
+
+          <div className="w-full lg:w-[392px] flex flex-col gap-4 border-l border-white/12 pl-8">
+            <strong className="text-sm font-medium text-white">Get in touch</strong>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center gap-2">
+                <img src="/icons/mail.svg" alt="" />
+                <p className="text-sm text-white font-normal leading-5">info@globalinstituteforsustainableleadership.org</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <img src="/icons/phone.svg" alt="" />
+                <p className="text-sm text-white font-normal leading-5">+1 (941) 293-4880 · WhatsApp</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <img src="/icons/clock.svg" alt="" />
+                <p className="text-sm text-white font-normal leading-5">Mon–Fri, 09:00–17:00 GMT</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="w-full lg:w-[240px] flex flex-col gap-4 border-l border-white/12 pl-8">
+            <strong className="text-sm font-medium text-white">Follow us</strong>
+            <div className="flex items-center gap-3">
+              <a href="#!" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+                <img src="/icons/linkedin.svg" alt="" className=" w-5 h-5" />
+              </a>
+              <a href="#!" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+                <img src="/icons/instagram.svg" alt="" className="w-5 h-5" />
+              </a>
+              <a href="#!" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+                <img src="/icons/facebook.svg" alt="" className=" w-5 h-5" />
+              </a>
+              <a href="#!" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+                <img src="/icons/youtube.svg" alt="" className=" w-5 h-5" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between px-16 py-5 bg-black/25">
+          <strong className="text-[12px] leading-4 text-white/70 font-normal">&copy; {year} Global Institute for Sustainable Leadership. All rights reserved.</strong>
+          <div className="flex items-center gap-6">
+            <button className="text-white/85 text-[12px] leading-4 cursor-pointer">Privacy Policy</button>
+            <button className="text-white/85 text-[12px] leading-4 cursor-pointer">Terms & Conditions</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
