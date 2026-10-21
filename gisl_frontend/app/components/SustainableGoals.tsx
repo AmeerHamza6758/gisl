@@ -121,8 +121,20 @@ const iconSrc = (goal: Goal) => encodeURI(`${ICON_DIR}/SDG ${goal.number} · ${g
 
 export default function SustainableGoals() {
     return (
-        <section className="px-4 py-12 sm:px-6 md:px-12 md:py-16">
-            {/* Flex-wrap keeps an incomplete last row centred; card widths are set per breakpoint in FlipCard */}
+
+        <section className="bg-[#0B1F44] px-4 py-12 sm:px-6 md:px-10 md:py-24 flex flex-col gap-12">
+            <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-4 items-start">
+                    <div className="flex items-center gap-2">
+                        <div className="w-16 h-[2px] bg-[#FFC107]"></div>
+                        <p className="text-sm text-[#FFC107] font-medium uppercase">Focus areas</p>
+                    </div>
+                    <h3 className="text-[44px] text-white font-montserrat font-bold">Aligned with the 17 Sustainable Development Goals</h3>
+                </div>
+
+                <p className="max-w-[420px] text-base text-white/72">WSF 2027 brings young leaders together around the global goals adopted by all UN
+                    Member States in 2015 — from climate action to quality education and partnerships.</p>
+            </div>
             <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-4 lg:gap-6">
                 {goals.map((goal) => (
                     <FlipCard key={goal.number} goal={goal} />

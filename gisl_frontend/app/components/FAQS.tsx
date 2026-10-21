@@ -22,7 +22,7 @@ const faqs: FAQ[] = [
         answer:
             "Yes, Next.js supports server-side rendering and static generation, which can help with SEO.",
     },
-      {
+    {
         question: "What is Next.js?",
         answer:
             "Next.js is a React framework used to build modern web applications.",
@@ -37,7 +37,7 @@ const faqs: FAQ[] = [
         answer:
             "Yes, Next.js supports server-side rendering and static generation, which can help with SEO.",
     },
-      {
+    {
         question: "What is Next.js?",
         answer:
             "Next.js is a React framework used to build modern web applications.",
@@ -52,7 +52,7 @@ const faqs: FAQ[] = [
         answer:
             "Yes, Next.js supports server-side rendering and static generation, which can help with SEO.",
     },
-      {
+    {
         question: "What is Next.js?",
         answer:
             "Next.js is a React framework used to build modern web applications.",
@@ -67,7 +67,7 @@ const faqs: FAQ[] = [
         answer:
             "Yes, Next.js supports server-side rendering and static generation, which can help with SEO.",
     },
-      {
+    {
         question: "What is Next.js?",
         answer:
             "Next.js is a React framework used to build modern web applications.",
@@ -82,7 +82,7 @@ const faqs: FAQ[] = [
         answer:
             "Yes, Next.js supports server-side rendering and static generation, which can help with SEO.",
     },
-      {
+    {
         question: "What is Next.js?",
         answer:
             "Next.js is a React framework used to build modern web applications.",
@@ -125,16 +125,17 @@ export default function Faqs() {
                     return (
                         <div
                             key={index}
-                            className={`${isActive ? "bg-[#0B1F44] px-6 py-6 rounded-sm" : "py-5"} ${showDivider ? "border-b border-[#D1D5DB]" : "border-b border-transparent"} flex flex-col items-start gap-3 transition-colors`}
+                            className={`${isActive ? "bg-[#0B1F44] px-6 py-6 " : "py-5 px-2 bg-transparent hover:bg-[#13306F]" } ${showDivider ? "border-b border-[#D1D5DB]" : "border-b border-transparent"} flex flex-col 
+                            items-start gap-3 transition-colors   hover:text-white text-[#0B1F44] `}
                         >
                             <button
                                 type="button"
                                 onClick={() => toggleFAQ(index)}
                                 aria-expanded={isActive}
-                                className={`${isActive ? "text-white" : "text-[#0B1F44]"} flex justify-between items-center w-full text-left text-sm font-medium cursor-pointer`}
+                                className={`${isActive ? "text-white" : ""} flex justify-between items-center w-full text-left text-sm font-medium cursor-pointer`}
                             >
                                 {faq.question}
-                                <span className={`${isActive ? "text-[#FFC107]" : "text-[#0B1F44]"} text-xl`}>
+                                <span className={`${isActive ? "text-[#FFC107]" : ""} text-xl`}>
                                     {isActive ? "−" : "+"}
                                 </span>
                             </button>
