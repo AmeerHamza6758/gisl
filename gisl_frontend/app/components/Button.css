@@ -28,22 +28,33 @@
 
 /* --- Sizes --- */
 
-/* Large: 16px × 32px padding, 16px/16px font, 20px icon */
+/* Extra Large: 20px × 40px padding, 18px font, 32px icon */
+.btn-xl {
+  padding: 20px 40px;
+  font-size: 18px;
+  line-height: 24px;
+}
+.btn-xl .btn-icon {
+  width: 32px;
+  height: 32px;
+}
+
+/* Large: 16px × 32px padding, 16px font, 24px icon */
 .btn-lg {
   padding: var(--space-16) var(--space-32);
   font-size: 16px;
-  line-height: 16px;
+  line-height: 24px;
 }
 .btn-lg .btn-icon {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }
 
-/* Medium: 12px × 24px padding, 16px/16px font, 20px icon */
+/* Medium: 12px × 24px padding, 16px font, 20px icon */
 .btn-md {
   padding: var(--space-12) var(--space-24);
   font-size: 16px;
-  line-height: 16px;
+  line-height: 20px;
 }
 .btn-md .btn-icon {
   width: 20px;
@@ -138,6 +149,35 @@
 }
 
 /* =============================================
+   Variant: OUTLINE ON DARK  (Figma: Button/Outline on dark)
+   border: rgba(255, 255, 255, 0.5) · text: white
+   ============================================= */
+.btn-outline-dark {
+  background: transparent;
+  color: var(--white);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+}
+.btn-outline-dark:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--white);
+  color: var(--white);
+}
+.btn-outline-dark:active:not(:disabled) {
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.16));
+  border-color: var(--white);
+  color: var(--white);
+}
+.btn-outline-dark:focus-visible:not(:disabled) {
+  box-shadow: 0px 0px 0px 4px rgba(255, 255, 255, 0.3);
+}
+.btn-outline-dark:disabled {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.4);
+  border-color: rgba(255, 255, 255, 0.2);
+  cursor: not-allowed;
+}
+
+/* =============================================
    Variant: GHOST  (Lowest emphasis)
    no bg, no border · text: blue-600
    ============================================= */
@@ -167,4 +207,18 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  line-height: 0;
+}
+
+.btn-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.btn-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }

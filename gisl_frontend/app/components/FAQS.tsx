@@ -107,7 +107,7 @@ export default function Faqs() {
     };
 
     return (
-        <section className="flex flex-col lg:flex-row items-start gap-10 lg:gap-16 w-full">
+        <section className="flex flex-col lg:flex-row items-start gap-10 lg:gap-16 w-full px-10 py-24">
             <div className="flex flex-col items-start gap-4 w-full lg:w-[30%] lg:sticky lg:top-32 lg:self-start">
                 <div className="flex items-center text-sm font-medium text-[#0B1F44]">
                     <span className="inline-block w-[96px] h-[2px] bg-[var(--color-yellow-700)] mr-3"></span>
@@ -125,7 +125,7 @@ export default function Faqs() {
                     return (
                         <div
                             key={index}
-                            className={`${isActive ? "bg-[#0B1F44] px-6 py-6 " : "py-5 px-2 bg-transparent hover:bg-[#13306F]" } ${showDivider ? "border-b border-[#D1D5DB]" : "border-b border-transparent"} flex flex-col 
+                            className={`${isActive ? "bg-[#0B1F44] px-6 py-6 " : "py-5 px-2 bg-transparent hover:bg-[#13306F]"} ${showDivider ? "border-b border-[#D1D5DB]" : "border-b border-transparent"} flex flex-col 
                             items-start gap-3 transition-colors   hover:text-white text-[#0B1F44] `}
                         >
                             <button

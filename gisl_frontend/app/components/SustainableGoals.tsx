@@ -3,10 +3,9 @@ import { useState } from "react";
 import Image from "next/image";
 
 interface Goal {
-    number: number;
+    number: number | string;
     title: string;
     description: string;
-    /** Official UN SDG colour, used as the back-side background */
     color: string;
 }
 
@@ -115,9 +114,20 @@ const goals: Goal[] = [
         description: "Strengthen the means of implementation and revitalize the Global Partnership for Sustainable Development.",
         color: "#19486A",
     },
+    {
+        number: '',
+        title: "Global Leadership for a Sustainable Future",
+        description: "Sustainable development is development that meets the needs of the present without compromising the ability of future generations to meet their own needs.",
+        color: "#26BDE2",
+    }
 ];
 
-const iconSrc = (goal: Goal) => encodeURI(`${ICON_DIR}/SDG ${goal.number} · ${goal.title}.svg`);
+const iconSrc = (goal: Goal) => {
+    if (goal.number === 18 || goal.number === "" || goal.number === "18") {
+        return encodeURI(`${ICON_DIR}/SDG 18. logo (links to sdgs.un.org).svg`);
+    }
+    return encodeURI(`${ICON_DIR}/SDG ${goal.number} · ${goal.title}.svg`);
+};
 
 export default function SustainableGoals() {
     return (
@@ -137,7 +147,7 @@ export default function SustainableGoals() {
             </div>
             <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-4 lg:gap-6">
                 {goals.map((goal) => (
-                    <FlipCard key={goal.number} goal={goal} />
+                    <FlipCard key={goal?.number || ''} goal={goal} />
                 ))}
             </div>
         </section>
@@ -152,7 +162,7 @@ function FlipCard({ goal }: { goal: Goal }) {
             type="button"
             onClick={() => setFlipped((f) => !f)}
             aria-pressed={flipped}
-            aria-label={`Goal ${goal.number}: ${goal.title}`}
+            aria-label={`Goal ${goal?.number}: ${goal.title}`}
             className="
         group aspect-square cursor-pointer text-left [perspective:1000px] focus-visible:outline-none
         w-[calc((100%-16px)/2)] sm:w-[calc((100%-32px)/3)] md:w-[calc((100%-48px)/4)] lg:w-[184px]
@@ -192,7 +202,7 @@ function FlipCard({ goal }: { goal: Goal }) {
                 >
                     <div className="flex items-center gap-2">
                         <span className="font-montserrat text-2xl font-bold leading-none opacity-90">
-                            {String(goal.number).padStart(2, "0")}
+                            {String(goal.number).padStart(2, "")}
                         </span>
                         <h3 className="font-montserrat text-xs font-bold uppercase leading-[14px]">
                             {goal.title}

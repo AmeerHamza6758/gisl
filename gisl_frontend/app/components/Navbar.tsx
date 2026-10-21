@@ -16,7 +16,7 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="fixed top-0 z-50 w-full px-[40px] pt-[24px] bg-transparent">
+    <header className="absolute top-0 z-50 w-full px-[40px] pt-[24px] bg-transparent">
       <nav className="mx-auto rounded-[var(--radius-md)] p-[var(--space-12)] bg-[var(--color-bg-page)] 
       flex items-center justify-between px-6 py-4 lg:px-8">
         {/* Logo */}
@@ -38,7 +38,7 @@ export default function Navbar() {
           ))}
         </ul>
         <Button variant="primary" size="md">
-          Apply Now
+          Upcomming Forums
         </Button>
 
         {/* Mobile Toggle */}

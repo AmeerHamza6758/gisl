@@ -10,16 +10,20 @@ interface TimerCounterProps {
 }
 
 export default function TimerCounter({
-    deadline,
+    deadline = "2027-02-15T23:59:59",
     eventDates = "10–13 March 2027",
     location = "Baku, Azerbaijan",
     description = "Results are shared within one week after the deadline.",
 }: TimerCounterProps) {
-    const deadlineLabel = new Date(deadline).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-    });
+    const targetDate = deadline || "2027-02-15T23:59:59";
+    const parsedDate = new Date(targetDate);
+    const deadlineLabel = isNaN(parsedDate.getTime())
+        ? "15 February 2027"
+        : parsedDate.toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+        });
 
     return (
         <section className="py-24 px-10 mx-auto bg-[#F0F5FE]">
