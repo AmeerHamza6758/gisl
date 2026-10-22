@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { Suspense, useState } from "react";
 import Button from "./Button";
 
 const navLinks = [
@@ -25,18 +26,10 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <ul className="hidden gap-8 md:flex">
-          {navLinks.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                className="text-sm font-medium text-[var(--color-text-main)] px-4 py-2 rounded-[var(--radius-sm)] transition-colors hover:bg-[var(--blue-100)] hover:text-[var(--color-primary)]"
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {/* usePathname needs a Suspense boundary with cacheComponents (dynamic routes like /events/[slug]) */}
+        <Suspense fallback={<NavLinks pathname={null} />}>
+          <ActiveNavLinks />
+        </Suspense>
         <Button variant="primary" size="md">
           Upcomming Forums
         </Button>
@@ -77,5 +70,36 @@ export default function Navbar() {
         </div>
       )} */}
     </header>
+  );
+}
+
+function ActiveNavLinks() {
+  return <NavLinks pathname={usePathname()} />;
+}
+
+function NavLinks({ pathname }: { pathname: string | null }) {
+  // Nested routes (e.g. /events/wsf-2027) keep their section highlighted
+  const isActive = (href: string) =>
+    pathname !== null &&
+    (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+
+  return (
+    <ul className="hidden gap-8 md:flex">
+      {navLinks.map((link) => (
+        <li key={link.href}>
+          <Link
+            href={link.href}
+            aria-current={isActive(link.href) ? "page" : undefined}
+            className={`text-sm font-medium px-4 py-2 rounded-[var(--radius-sm)] transition-colors hover:bg-[var(--blue-100)] hover:text-[var(--color-primary)] ${
+              isActive(link.href)
+                ? "bg-[var(--blue-100)] text-[var(--color-primary)]"
+                : "text-[var(--color-text-main)]"
+            }`}
+          >
+            {link.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

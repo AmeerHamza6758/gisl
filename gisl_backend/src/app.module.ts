@@ -10,6 +10,8 @@ import { CommonModule } from './common/common.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { FaqsModule } from './faqs/faqs.module.js';
 import { AdminModule } from './admin/admin.module.js';
+import { CountriesModule } from './countries/countries.module.js';
+import { ContactModule } from './contact/contact.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -30,6 +32,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthModule,
     FaqsModule,
     AdminModule,
+    CountriesModule,
+    ContactModule,
   ],
   controllers: [],
   providers: [],
