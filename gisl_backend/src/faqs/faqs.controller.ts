@@ -28,13 +28,9 @@ export class FaqsController {
 
   @Public()
   @Get()
-  findAll(
-    @Query('all') all?: string,
-    @Query('category') category?: string,
-  ) {
+  findAll(@Query('all') all?: string) {
     return this.faqsService.findAll({
       all: all === 'true',
-      category,
     });
   }
 

@@ -150,14 +150,13 @@ export const Dropdown: React.FC<DropdownProps> = ({
         className={`
           w-full h-[50px] rounded-[12px] px-4 py-3 flex items-center justify-between gap-2
           bg-white outline-none transition-all duration-200 cursor-pointer select-none text-left
-          ${
-            disabled
-              ? "bg-[#F4F6FA] text-[#9CA3AF] cursor-not-allowed border border-[#E5E7EB]"
-              : isOpen
+          ${disabled
+            ? "bg-[#F4F6FA] text-[#9CA3AF] cursor-not-allowed border border-[#E5E7EB]"
+            : isOpen
               ? "border-2 border-[#1E4FB8] p-[11px_15px]"
               : error
-              ? "border-2 border-[#DC3545]"
-              : "border border-[#D1D5DB] hover:border-[#9CA3AF]"
+                ? "border-2 border-[#DC3545]"
+                : "border border-[#D1D5DB] hover:border-[#9CA3AF]"
           }
           ${className}
         `}
@@ -170,9 +169,8 @@ export const Dropdown: React.FC<DropdownProps> = ({
           )}
           {/* Selected Value / Placeholder */}
           <span
-            className={`truncate text-base leading-6 ${
-              selectedOption ? "text-[#1A1A1A]" : "text-[#868D99]"
-            }`}
+            className={`truncate text-base leading-6 ${selectedOption ? "text-[#1A1A1A]" : "text-[#868D99]"
+              }`}
           >
             {selectedOption ? selectedOption.label : placeholder}
           </span>
@@ -180,9 +178,8 @@ export const Dropdown: React.FC<DropdownProps> = ({
 
         {/* Chevron Icon */}
         <div
-          className={`w-5 h-5 flex items-center justify-center shrink-0 transition-transform duration-200 text-[#6B7280] ${
-            isOpen ? "rotate-180" : ""
-          }`}
+          className={`w-5 h-5 flex items-center justify-center shrink-0 transition-transform duration-200 text-[#6B7280] ${isOpen ? "rotate-180" : ""
+            }`}
           aria-hidden="true"
         >
           <svg
@@ -207,7 +204,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
           tabIndex={-1}
           className="
             absolute top-full mt-2 left-0 right-0 z-50
-            w-full py-2 bg-white rounded-[12px]
+            w-full p-2 bg-white rounded-[12px]
             border border-[#D1D5DB] shadow-[0px_8px_24px_rgba(11,31,68,0.12)]
             max-h-[260px] overflow-y-auto outline-none
           "
@@ -229,10 +226,9 @@ export const Dropdown: React.FC<DropdownProps> = ({
                   className={`
                     w-full h-[48px] px-4 py-3 flex items-center justify-between gap-2
                     text-base leading-6 cursor-pointer select-none transition-colors duration-150
-                    ${
-                      option.disabled
-                        ? "text-[#9CA3AF] cursor-not-allowed bg-transparent"
-                        : isSelected
+                    ${option.disabled
+                      ? "text-[#9CA3AF] cursor-not-allowed bg-transparent"
+                      : isSelected
                         ? "bg-[#E6EEFC] text-[#1E4FB8] font-medium"
                         : "text-[#1A1A1A] hover:bg-[#F4F6FA]"
                     }
@@ -240,7 +236,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
                 >
                   <span className="truncate">{option.label}</span>
 
-                  {/* Active selection checkmark */}
                   {isSelected && (
                     <div className="w-5 h-5 shrink-0 flex items-center justify-center text-[#1E4FB8]">
                       <svg
@@ -265,7 +260,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
         </ul>
       )}
 
-      {/* Error or Helper text */}
       {(error || helperText) && (
         <div className="min-h-[16px] text-xs leading-4">
           {error ? (

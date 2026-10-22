@@ -29,20 +29,16 @@ export default function EventHero({
         backgroundImage: `
           linear-gradient(180deg, rgba(11, 31, 68, 0.2) 0%, rgba(11, 31, 68, 0.95) 100%),
           linear-gradient(0deg, rgba(11, 31, 68, 0.45), rgba(11, 31, 68, 0.45)),
-          url('/images/main-hero-img.png')
+          url('/images/event-details-hero.png')
         `,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
     >
       <div className="container-page flex flex-col gap-12">
-        
-        {/* Intro */}
         <div className="flex flex-col items-start gap-6 max-w-[800px] w-full">
-          
-          {/* Tags (Breadcrumb + Status) */}
+
           <div className="flex items-center gap-3 flex-wrap">
-            {/* Breadcrumb */}
             <Link
               href="/events"
               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.08] border-2 border-white/16 text-xs text-white/72 hover:bg-white/[0.12] transition-colors"
@@ -81,17 +77,14 @@ export default function EventHero({
             </div>
           </div>
 
-          {/* Heading */}
           <h1 className="font-montserrat text-4xl sm:text-5xl lg:text-[56px] font-bold text-white leading-tight sm:leading-[64px]">
             {title}
           </h1>
 
-          {/* Subtitle */}
           <p className="text-base sm:text-lg text-white/72 leading-relaxed max-w-[800px]">
             {subtitle}
           </p>
 
-          {/* Buttons */}
           <div className="flex items-center gap-3 flex-wrap pt-2">
             <Button
               variant="primary"
@@ -114,7 +107,7 @@ export default function EventHero({
         {/* Key Facts */}
         <div className="w-full flex flex-col gap-4">
           <div className="w-full bg-white/[0.08] border-2 border-white/16 backdrop-blur-[12px] rounded-[20px] p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            
+
             {/* Fact 1: Host country */}
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 bg-[#FFC107] rounded-xl flex items-center justify-center shrink-0 shadow-sm">

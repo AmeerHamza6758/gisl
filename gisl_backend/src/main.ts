@@ -15,8 +15,13 @@ async function bootstrap() {
 
   app.setGlobalPrefix(apiPrefix);
 
+  const allowedOrigins: (string | RegExp)[] = [
+    frontendUrl,
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
+  ];
+
   app.enableCors({
-    origin: [frontendUrl],
+    origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
   });

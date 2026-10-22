@@ -1,0 +1,224 @@
+/* ============================================
+   Button Component Styles
+   4 variants · 3 sizes · 5 states
+   ============================================ */
+
+/* --- Base --- */
+.btn {
+  display: inline-flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-8);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-chivo), 'Chivo', sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+  outline: none;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* --- Sizes --- */
+
+/* Extra Large: 20px × 40px padding, 18px font, 32px icon */
+.btn-xl {
+  padding: 20px 40px;
+  font-size: 18px;
+  line-height: 24px;
+}
+.btn-xl .btn-icon {
+  width: 32px;
+  height: 32px;
+}
+
+/* Large: 16px × 32px padding, 16px font, 24px icon */
+.btn-lg {
+  padding: var(--space-16) var(--space-32);
+  font-size: 16px;
+  line-height: 24px;
+}
+.btn-lg .btn-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* Medium: 12px × 24px padding, 16px font, 20px icon */
+.btn-md {
+  padding: var(--space-12) var(--space-24);
+  font-size: 16px;
+  line-height: 20px;
+}
+.btn-md .btn-icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Small: 8px × 16px padding, 14px/20px font, 16px icon */
+.btn-sm {
+  padding: var(--space-8) var(--space-16);
+  font-size: 14px;
+  line-height: 20px;
+}
+.btn-sm .btn-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* =============================================
+   Variant: PRIMARY  (Highest emphasis)
+   bg: yellow-500 · text: navy-900
+   ============================================= */
+.btn-primary {
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.06)),
+    var(--color-button-primary-bg);
+}
+.btn-primary:active:not(:disabled) {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.14)),
+    var(--color-button-primary-bg);
+}
+.btn-primary:focus-visible:not(:disabled) {
+  box-shadow: 0px 0px 0px 4px var(--color-focus-ring);
+}
+.btn-primary:disabled {
+  background: var(--color-button-disabled-bg);
+  color: var(--color-button-disabled-text);
+  cursor: not-allowed;
+}
+
+/* =============================================
+   Variant: SECONDARY  (Supporting action)
+   bg: blue-600 · text: white
+   ============================================= */
+.btn-secondary {
+  background: var(--color-button-secondary-bg);
+  color: var(--color-button-secondary-text);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.06)),
+    var(--color-button-secondary-bg);
+}
+.btn-secondary:active:not(:disabled) {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.14)),
+    var(--color-button-secondary-bg);
+}
+.btn-secondary:focus-visible:not(:disabled) {
+  box-shadow: 0px 0px 0px 4px var(--color-focus-ring);
+}
+.btn-secondary:disabled {
+  background: var(--color-button-disabled-bg);
+  color: var(--color-button-disabled-text);
+  cursor: not-allowed;
+}
+
+/* =============================================
+   Variant: OUTLINE  (Alternative action)
+   border: blue-600 · text: blue-600
+   ============================================= */
+.btn-outline {
+  background: transparent;
+  color: var(--color-button-outline-text);
+  border: 2px solid var(--color-button-outline-border);
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--color-button-hover-bg);
+}
+.btn-outline:active:not(:disabled) {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.06)),
+    var(--color-button-hover-bg);
+}
+.btn-outline:focus-visible:not(:disabled) {
+  box-shadow: 0px 0px 0px 4px var(--color-focus-ring);
+}
+.btn-outline:disabled {
+  background: transparent;
+  color: var(--color-button-disabled-text);
+  border-color: var(--color-button-disabled-bg);
+  cursor: not-allowed;
+}
+
+/* =============================================
+   Variant: OUTLINE ON DARK  (Figma: Button/Outline on dark)
+   border: rgba(255, 255, 255, 0.5) · text: white
+   ============================================= */
+.btn-outline-dark {
+  background: transparent;
+  color: var(--white);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+}
+.btn-outline-dark:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--white);
+  color: var(--white);
+}
+.btn-outline-dark:active:not(:disabled) {
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.16));
+  border-color: var(--white);
+  color: var(--white);
+}
+.btn-outline-dark:focus-visible:not(:disabled) {
+  box-shadow: 0px 0px 0px 4px rgba(255, 255, 255, 0.3);
+}
+.btn-outline-dark:disabled {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.4);
+  border-color: rgba(255, 255, 255, 0.2);
+  cursor: not-allowed;
+}
+
+/* =============================================
+   Variant: GHOST  (Lowest emphasis)
+   no bg, no border · text: blue-600
+   ============================================= */
+.btn-ghost {
+  background: transparent;
+  color: var(--color-button-outline-text);
+  border: none;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--color-button-hover-bg);
+}
+.btn-ghost:active:not(:disabled) {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.06)),
+    var(--color-button-hover-bg);
+}
+.btn-ghost:focus-visible:not(:disabled) {
+  box-shadow: 0px 0px 0px 4px var(--color-focus-ring);
+}
+.btn-ghost:disabled {
+  color: var(--color-button-disabled-text);
+  cursor: not-allowed;
+}
+
+/* --- Icon slot --- */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.btn-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.btn-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

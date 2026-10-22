@@ -2,7 +2,10 @@
 
 import React, { useState, useRef } from "react";
 import Link from "next/link";
-import { Input, Textarea, Dropdown, Checkbox } from "@/app/components/ui";
+import Input from "@/app/components/ui/Input";
+import Textarea from "@/app/components/ui/Textarea";
+import Dropdown from "@/app/components/ui/Dropdown";
+import Checkbox from "@/app/components/ui/Checkbox";
 
 /* -------------------------------------------------------------------------- */
 /* Dynamic Data Interfaces                                                    */
@@ -1057,8 +1060,7 @@ export default function ApplyFormClient({
                           errors.cardNumber
                             ? "border-2 border-[#DC2626] p-[11px_15px]"
                             : `border border-[#D1D5DB] hover:border-[#6B7280]
-                               focus:border-2 focus:border-[#1E4FB8] focus:p-[11px_15px]
-                               focus:shadow-[0px_0px_0px_4px_rgba(47,107,224,0.45)]`
+                               focus:border-2 focus:border-[#1E4FB8] focus:p-[11px_15px]`
                         }
                       `}
                     />

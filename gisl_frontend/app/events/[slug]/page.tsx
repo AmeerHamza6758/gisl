@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import {
-  EventHero,
-  EventExperience,
-  EventThemes,
-} from "@/app/components/events";
+import EventHero from "@/app/components/events/EventHero";
+import EventExperience from "@/app/components/events/EventExperience";
+import EventThemes from "@/app/components/events/EventThemes";
+import EventScholarships from "@/app/components/events/EventScholarships";
 import TimerCounter from "@/app/components/TimerCounter";
 import JoinGisl from "@/app/components/JoinGisl";
 import Faqs from "@/app/components/FAQS";
@@ -34,13 +33,9 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   return (
     <main className="w-full">
       <EventHero slug={slug} />
-
-      {/* The Forum Experience */}
       <EventExperience />
-
-      {/* 8 Themes Shaping WSF 2027 */}
       <EventThemes />
-
+      <EventScholarships slug={slug} />
       <TimerCounter deadline="2027-02-15T23:59:59" />
       <JoinGisl />
       <Faqs />

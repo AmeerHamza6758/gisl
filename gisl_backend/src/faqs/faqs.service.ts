@@ -17,15 +17,11 @@ export class FaqsService {
     return await this.faqRepository.save(faq);
   }
 
-  async findAll(options?: { all?: boolean; category?: string }): Promise<FaqEntity[]> {
+  async findAll(options?: { all?: boolean }): Promise<FaqEntity[]> {
     const where: FindOptionsWhere<FaqEntity> = {};
 
     if (!options?.all) {
       where.isActive = true;
-    }
-
-    if (options?.category) {
-      where.category = options.category;
     }
 
     return await this.faqRepository.find({

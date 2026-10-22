@@ -1,98 +1,84 @@
 @import "tailwindcss";
 
 :root {
-  /* ========================================
-     01 — Primitives (Core Palette)
-     ======================================== */
-
-  /* Navy */
   --navy-900: #0B1F44;
   --navy-800: #13306F;
 
-  /* Blue */
   --blue-600: #1E4FB8;
   --blue-500: #2F6BE0;
   --blue-100: #E6EEFC;
+  --blue-50: #F0F5FE;
 
-  /* Yellow */
+  --amber-500: #E0A800;
+  --amber-600: #B38600;
+
+  --yellow-600: #D97706;
   --yellow-500: #FFC107;
   --yellow-400: #FFD34D;
+  --yellow-200: #FFEAA7;
   --yellow-100: #FFF6D6;
+  --yellow-50: #FFFDF0;
 
-  /* Grey */
   --grey-900: #1A1A1A;
   --grey-600: #6B7280;
+  --grey-400: #868D99;
   --grey-300: #D1D5DB;
   --grey-100: #F4F6FA;
 
-  /* Base */
   --white: #FFFFFF;
 
-  /* Status Primitives */
   --green-500: #28A745;
   --red-500: #DC3545;
+  --red-600: #DC2626;
   --orange-500: #FD7E14;
 
-  /* ========================================
-     02 — Semantic Tokens (Interface Roles)
-     ======================================== */
-
-  /* Primary */
   --color-primary: var(--blue-600);
   --color-primary-dark: var(--navy-900);
-
-  /* Accent */
   --color-accent: var(--yellow-500);
 
-  /* Backgrounds */
-  --color-bg-page: var(--white);
+  --color-bg-page: #F4F6FA;
   --color-bg-section: var(--grey-100);
   --color-bg-dark: var(--navy-900);
+  --color-bg-card: var(--white);
+  --color-bg-subtle: var(--blue-50);
 
-  /* Text */
   --color-text-main: var(--grey-900);
   --color-text-muted: var(--grey-600);
   --color-text-on-dark: var(--white);
+  --color-text-placeholder: var(--grey-400);
 
-  /* Border */
   --color-border: var(--grey-300);
+  --color-border-subtle: var(--blue-100);
 
-  /* Buttons — Primary */
+  --color-required: var(--red-600);
+  --color-eyebrow-line: var(--amber-500);
+
+  --shadow-card: 0px 12px 32px rgba(11, 31, 68, 0.08);
+
   --color-button-primary-bg: var(--yellow-500);
   --color-button-primary-text: var(--navy-900);
 
-  /* Buttons — Secondary */
   --color-button-secondary-bg: var(--blue-600);
   --color-button-secondary-text: var(--white);
 
-  /* Buttons — Outline / Ghost */
   --color-button-outline-border: var(--blue-600);
   --color-button-outline-text: var(--blue-600);
   --color-button-hover-bg: var(--blue-100);
 
-  /* Buttons — Disabled */
   --color-button-disabled-bg: var(--grey-300);
   --color-button-disabled-text: var(--grey-600);
 
-  /* Buttons — Focus Ring */
   --color-focus-ring: rgba(47, 107, 224, 0.45);
 
-  /* Status */
   --color-success: var(--green-500);
   --color-error: var(--red-500);
   --color-warning: var(--orange-500);
 
-  /* ========================================
-     03 — Border Radius
-     ======================================== */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 20px;
   --radius-full: 9999px;
 
-  /* ========================================
-     04 — Spacing
-     ======================================== */
   --space-4: 4px;
   --space-8: 8px;
   --space-12: 12px;
@@ -106,12 +92,20 @@
 @theme inline {
   --color-background: var(--color-bg-page);
   --color-foreground: var(--color-text-main);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-chivo: var(--font-chivo);
+  --font-montserrat: var(--font-montserrat);
+}
+
+.font-chivo {
+  font-family: var(--font-chivo), sans-serif;
+}
+
+.font-montserrat {
+  font-family: var(--font-montserrat), sans-serif;
 }
 
 body {
   background: var(--color-bg-page);
   color: var(--color-text-main);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-chivo), Arial, Helvetica, sans-serif;
 }

@@ -4,11 +4,11 @@ import { useId, useState, type FormEvent, type ReactNode } from "react";
 import Button from "../Button";
 import { COUNTRIES } from "@/lib/countries";
 import {
+  useContact,
   ENQUIRY_REASONS,
-  submitContactEnquiry,
   type ContactEnquiryPayload,
   type EnquiryReason,
-} from "@/lib/api/contact";
+} from "@/hooks/useContact";
 import {
   CheckCircleIcon,
   ChevronDownIcon,
@@ -31,7 +31,6 @@ const EMPTY: FormValues = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Mirrors the backend DTO limits so users see the same rules before integration
 function validate(values: FormValues): FormErrors {
   const errors: FormErrors = {};
   const name = values.fullName.trim();
@@ -52,21 +51,30 @@ function validate(values: FormValues): FormErrors {
 }
 
 const fieldBase =
-  "flex w-full items-center gap-3 rounded-[var(--radius-md)] border-2 bg-white px-4 transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--color-primary)] focus-within:shadow-[0_0_0_4px_var(--color-focus-ring)]";
+  "flex w-full items-center gap-3 rounded-[var(--radius-md)] border-2 bg-white px-4 transition-[border-color] duration-200 focus-within:border-[var(--color-primary)]";
 const controlBase =
   "w-full min-w-0 flex-1 bg-transparent text-base leading-6 text-[var(--color-primary-dark)] outline-none placeholder:text-[var(--color-text-placeholder)]";
 
 export default function ContactForm() {
   const [values, setValues] = useState<FormValues>(EMPTY);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const id = useId();
 
+  const { submit, isSubmitting } = useContact({
+    onSuccess: () => {
+      setValues(EMPTY);
+      setSubmitted(true);
+      setSubmitError(null);
+    },
+    onError: (err) => {
+      setSubmitError(err.message);
+    },
+  });
+
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
     setValues((v) => ({ ...v, [key]: value }));
-    // Clear a field's error as soon as the user fixes it
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
     setSubmitted(false);
   };
@@ -82,22 +90,14 @@ export default function ContactForm() {
       return;
     }
 
-    setSubmitting(true);
-    setSubmitError(null);
     try {
-      await submitContactEnquiry({
+      await submit({
         ...values,
         fullName: values.fullName.trim(),
         email: values.email.trim(),
         message: values.message.trim(),
       });
-      setValues(EMPTY);
-      setSubmitted(true);
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
+    } catch { }
   };
 
   const fieldId = (key: keyof FormValues) => `${id}-${key}`;
@@ -177,9 +177,8 @@ export default function ContactForm() {
               autoComplete="country"
               value={values.countryCode}
               onChange={(e) => set("countryCode", e.target.value)}
-              className={`${controlBase} h-full cursor-pointer appearance-none pr-6 ${
-                values.countryCode ? "" : "text-[var(--color-text-placeholder)]"
-              }`}
+              className={`${controlBase} h-full cursor-pointer appearance-none pr-6 ${values.countryCode ? "" : "text-[var(--color-text-placeholder)]"
+                }`}
               {...errorProps("countryCode")}
             >
               <option value="" disabled>
@@ -234,21 +233,22 @@ export default function ContactForm() {
           </p>
         )}
 
-        <div className="flex flex-col items-start gap-6">
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            disabled={submitting}
-            className="w-full sm:w-auto"
-          >
-            {submitting ? "Sending…" : "Send message"}
-          </Button>
-
+        <div className="flex items-center justify-between">
           <p className="flex items-center gap-2 text-xs leading-4 text-[var(--color-text-muted)]">
             <ShieldCheckIcon className="shrink-0 text-[var(--color-primary)]" />
             We usually reply within 24 hours (Mon–Fri).
           </p>
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            disabled={isSubmitting}
+            className="w-full sm:w-auto"
+          >
+            {isSubmitting ? "Sending…" : "Send message"}
+          </Button>
+
+
         </div>
       </form>
     </div>
@@ -296,11 +296,10 @@ function ReasonOption({
 }) {
   return (
     <label
-      className={`flex cursor-pointer items-center gap-2 rounded-[var(--radius-md)] border-2 px-4 py-3 text-sm font-medium leading-5 text-[var(--color-primary-dark)] transition-colors has-[:focus-visible]:shadow-[0_0_0_4px_var(--color-focus-ring)] ${
-        checked
-          ? "border-[var(--color-primary)] bg-[var(--color-bg-subtle)]"
-          : "border-[var(--color-border)] bg-white hover:border-[var(--color-primary)]/50"
-      }`}
+      className={`flex cursor-pointer items-center gap-2 rounded-[var(--radius-md)] border-2 px-4 py-3 text-sm font-medium leading-5 text-[var(--color-primary-dark)] transition-colors has-[:focus-visible]:shadow-[0_0_0_4px_var(--color-focus-ring)] ${checked
+        ? "border-[var(--color-primary)] bg-[var(--color-bg-subtle)]"
+        : "border-[var(--color-border)] bg-white hover:border-[var(--color-primary)]/50"
+        }`}
     >
       <input
         type="radio"
@@ -312,14 +311,12 @@ function ReasonOption({
       />
       <span
         aria-hidden="true"
-        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-          checked ? "border-[var(--color-primary)]" : "border-[var(--color-border)]"
-        }`}
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${checked ? "border-[var(--color-primary)]" : "border-[var(--color-border)]"
+          }`}
       >
         <span
-          className={`h-2.5 w-2.5 rounded-full bg-[var(--color-primary)] transition-transform duration-200 ${
-            checked ? "scale-100" : "scale-0"
-          }`}
+          className={`h-2.5 w-2.5 rounded-full bg-[var(--color-primary)] transition-transform duration-200 ${checked ? "scale-100" : "scale-0"
+            }`}
         />
       </span>
       {label}

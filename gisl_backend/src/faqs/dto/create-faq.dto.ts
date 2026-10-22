@@ -18,11 +18,6 @@ export class CreateFaqDto {
   @IsNotEmpty()
   answer: string;
 
-  @IsString()
-  @IsOptional()
-  @MaxLength(100)
-  category?: string;
-
   @IsInt()
   @Min(0)
   @IsOptional()

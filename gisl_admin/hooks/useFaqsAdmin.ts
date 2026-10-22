@@ -1,0 +1,102 @@
+"use client";
+
+import { useState, useCallback, useEffect } from "react";
+import http from "@/lib/api/http";
+import { ENDPOINTS } from "@/lib/api/endpoint";
+import { toaster } from "@/lib/utils/toaster";
+
+export interface Faq {
+  id: number;
+  question: string;
+  answer: string;
+  order: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateFaqDto {
+  question: string;
+  answer: string;
+  order?: number;
+  isActive?: boolean;
+}
+
+export type UpdateFaqDto = Partial<CreateFaqDto>;
+
+export function useFaqsAdmin() {
+  const [faqs, setFaqs] = useState<Faq[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchFaqs = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await http.get<Faq[]>(ENDPOINTS.FAQS.BASE, {
+        params: { all: true },
+      });
+      setFaqs(Array.isArray(res.data) ? res.data : []);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to load FAQs";
+      setError(msg);
+      toaster.error(msg);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchFaqs();
+  }, [fetchFaqs]);
+
+  const createFaq = async (dto: CreateFaqDto) => {
+    try {
+      const res = await http.post<Faq>(ENDPOINTS.FAQS.BASE, dto);
+      toaster.success("FAQ created successfully");
+      await fetchFaqs();
+      return res.data;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to create FAQ";
+      toaster.error(msg);
+      throw err;
+    }
+  };
+
+  const updateFaq = async (id: number, dto: UpdateFaqDto) => {
+    try {
+      const res = await http.patch<Faq>(ENDPOINTS.FAQS.DETAIL(id), dto);
+      toaster.success("FAQ updated successfully");
+      await fetchFaqs();
+      return res.data;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to update FAQ";
+      toaster.error(msg);
+      throw err;
+    }
+  };
+
+  const deleteFaq = async (id: number) => {
+    try {
+      await http.delete(ENDPOINTS.FAQS.DETAIL(id));
+      toaster.success("FAQ deleted successfully");
+      await fetchFaqs();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Failed to delete FAQ";
+      toaster.error(msg);
+      throw err;
+    }
+  };
+
+  return {
+    faqs,
+    isLoading,
+    error,
+    refetch: fetchFaqs,
+    createFaq,
+    updateFaq,
+    deleteFaq,
+  };
+}
+
+export default useFaqsAdmin;

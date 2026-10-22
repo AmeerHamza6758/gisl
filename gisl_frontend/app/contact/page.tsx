@@ -15,6 +15,7 @@ export default function ContactPage() {
         title="Contact Us"
         subtitle="For applications, participation, accommodation, travel support, partnerships, or press."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact Us" }]}
+        image="/images/join-GISL.png"
       />
 
       <section className="bg-[var(--color-bg-subtle)] py-16 lg:py-24">

@@ -3,6 +3,7 @@ import { Chivo, Montserrat, David_Libre } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import Toaster from "./components/ui/Toaster";
 
 // const geistSans = Geist({
 //   variable: "--font-geist-sans",
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${chivo.variable} ${montserrat.variable} ${davidLibre.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <Toaster />
         <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />

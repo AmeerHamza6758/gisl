@@ -1,13 +1,8 @@
 export interface Country {
-  /** ISO 3166-1 alpha-2 code */
   code: string;
   name: string;
 }
 
-/**
- * All ISO 3166-1 countries and territories, sorted by English name.
- * Static reference data — kept in code rather than the database since it rarely changes.
- */
 export const COUNTRIES: readonly Country[] = [
   { code: 'AF', name: 'Afghanistan' },
   { code: 'AX', name: 'Åland Islands' },
@@ -64,7 +59,7 @@ export const COUNTRIES: readonly Country[] = [
   { code: 'CG', name: 'Congo (Republic)' },
   { code: 'CK', name: 'Cook Islands' },
   { code: 'CR', name: 'Costa Rica' },
-  { code: 'CI', name: 'Côte d'Ivoire' },
+  { code: 'CI', name: 'Côte dIvoire' },
   { code: 'HR', name: 'Croatia' },
   { code: 'CU', name: 'Cuba' },
   { code: 'CW', name: 'Curaçao' },

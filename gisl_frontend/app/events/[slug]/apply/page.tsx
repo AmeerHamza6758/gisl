@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ApplyHero } from "@/app/components/events";
+import ApplyHero from "@/app/components/events/ApplyHero";
 import ApplyFormClient from "./ApplyFormClient";
 
 interface ApplyPageProps {
@@ -29,7 +29,6 @@ export default async function ApplyPage({ params }: ApplyPageProps) {
 
   return (
     <main className="w-full min-h-screen bg-[#F4F6FA] pb-24">
-      {/* Top Section: Apply Hero */}
       <ApplyHero
         slug={slug}
         eventName="Apply for WSF 2027"
@@ -38,7 +37,6 @@ export default async function ApplyPage({ params }: ApplyPageProps) {
         currentStep={2}
       />
 
-      {/* Application Form Body Container */}
       <section className="w-full py-12">
         <div className="container-page" id="application-form">
           <ApplyFormClient slug={slug} />

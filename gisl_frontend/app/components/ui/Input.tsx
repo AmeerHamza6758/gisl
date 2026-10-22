@@ -3,7 +3,7 @@
 import React from "react";
 
 export interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement> {
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "prefix"> {
   label?: string;
   helperText?: string;
   error?: string;
@@ -39,7 +39,6 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
     return (
       <div className={`flex flex-col items-start gap-2 w-full ${containerClassName}`}>
-        {/* Label */}
         {label && (
           <label
             htmlFor={inputId}
@@ -50,23 +49,19 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           </label>
         )}
 
-        {/* Field Container */}
         <div className="relative w-full flex items-center">
-          {/* Prefix (e.g. Phone Code + Divider) */}
           {prefix && (
             <div className="absolute left-3 z-10 flex items-center shrink-0">
               {prefix}
             </div>
           )}
 
-          {/* Optional Left Icon */}
           {leftIcon && !prefix && (
             <div className="absolute left-4 text-[#6B7280] pointer-events-none flex items-center justify-center shrink-0">
               {leftIcon}
             </div>
           )}
 
-          {/* Input Element */}
           <input
             ref={ref}
             id={inputId}
@@ -81,21 +76,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               outline-none transition-all duration-200
               ${prefix ? "pl-[92px]" : leftIcon ? "pl-11" : ""}
               ${error || rightIcon ? "pr-11" : ""}
-              ${
-                disabled
-                  ? "bg-[#F4F6FA] text-[#6B7280] cursor-not-allowed border border-[#D1D5DB]"
-                  : error
+              ${disabled
+                ? "bg-[#F4F6FA] text-[#6B7280] cursor-not-allowed border border-[#D1D5DB]"
+                : error
                   ? "border-2 border-[#DC2626] p-[11px_15px]"
                   : `border border-[#D1D5DB] hover:border-[#6B7280]
-                     focus:border-2 focus:border-[#1E4FB8] focus:p-[11px_15px]
-                     focus:shadow-[0px_0px_0px_4px_rgba(47,107,224,0.45)]`
+                     focus:border-2 focus:border-[#1E4FB8] focus:p-[11px_15px]`
               }
               ${className}
             `}
             {...props}
           />
 
-          {/* Right Icon / Error Alert Triangle Icon */}
           {error ? (
             <div
               className="absolute right-4 text-[#DC2626] pointer-events-none flex items-center justify-center shrink-0"
@@ -123,7 +115,6 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           ) : null}
         </div>
 
-        {/* Helper / Error Text */}
         {(error || helperText) && (
           <div className="min-h-[20px] font-chivo text-sm leading-5">
             {error ? (

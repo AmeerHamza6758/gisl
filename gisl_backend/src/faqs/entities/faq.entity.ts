@@ -17,9 +17,6 @@ export class FaqEntity {
   @Column({ type: 'text' })
   answer: string;
 
-  @Column({ type: 'varchar', nullable: true, default: null })
-  category: string | null;
-
   @Column({ type: 'int', default: 0 })
   order: number;
 
