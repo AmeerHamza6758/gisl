@@ -26,24 +26,24 @@ export default function TimerCounter({
         });
 
     return (
-        <section className="py-24 px-10 mx-auto bg-[#F0F5FE]">
-            <div className="flex flex-col items-center gap-6 mx-auto">
+        <section className="py-16 lg:py-24 bg-[#F0F5FE]">
+            <div className="container-page flex flex-col items-center gap-6">
                 <div className="flex items-center flex-col gap-4">
                     <div className="flex items-center gap-2">
-                        <div className="w-16 h-[2px] bg-[#FFC107]"></div>
-                        <p className="text-sm text-[#1E4FB8] font-medium uppercase">Countdown to deadline</p>
-                        <div className="w-16 h-[2px] bg-[#FFC107]"></div>
+                        <div className="w-10 sm:w-16 h-[2px] shrink-0 bg-[#FFC107]"></div>
+                        <p className="text-sm text-[#1E4FB8] font-medium uppercase text-center">Countdown to deadline</p>
+                        <div className="w-10 sm:w-16 h-[2px] shrink-0 bg-[#FFC107]"></div>
                     </div>
 
-                    <p className="text-[36px] font-bold font-montserrat text-[#0B1F44] text-center">Applications close on <span className="text-[#1E4FB8]">{deadlineLabel}</span></p>
+                    <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-normal font-bold font-montserrat text-[#0B1F44] text-center">Applications close on <span className="text-[#1E4FB8]">{deadlineLabel}</span></p>
                     <p className="text-base text-center text-[#6B7280]">{description}</p>
                 </div>
                 {/* Timers */}
-                <div className="my-6">
+                <div className="my-2 sm:my-6">
                     <CountdownTimer targetDate={deadline} />
                 </div>
 
-                <div className="flex items-center justify-center gap-3">
+                <div className="flex flex-wrap items-center justify-center gap-3">
                     <div className="flex items-center gap-2 bg-white border-2 border-[#D1D5DB] rounded-sm py-2 px-4">
                         <img src={'/icons/calendar-blue.svg'} alt="Calendar" width={20} height={20} />
                         <p className="text-sm text-[#0B1F44] font-normal">{eventDates}</p>

@@ -385,7 +385,8 @@ export default function ApplyFormClient({
       {/* ==================================================================== */}
       {/* MAIN COLUMN (Form & Payment) - 792px Figma Width                    */}
       {/* ==================================================================== */}
-      <div className="w-full lg:w-[792px] lg:shrink-0 flex flex-col items-start gap-6">
+      {/* 792 + 24 + 384 = 1200 from xl; between 1024-1279 the form column flexes */}
+      <div className="w-full lg:min-w-0 lg:flex-1 xl:w-[792px] xl:flex-none flex flex-col items-start gap-6">
         {isSubmitted ? (
           /* Confirmation Success State */
           <div className="w-full bg-white border-2 border-[#E6EEFC] rounded-[20px] p-8 md:p-12 shadow-[0px_12px_32px_rgba(11,31,68,0.08)] text-center flex flex-col items-center gap-6">
@@ -1163,7 +1164,7 @@ export default function ApplyFormClient({
       {/* ==================================================================== */}
       {/* SIDEBAR COLUMN (What's included, Key dates, Help) - 384px Width     */}
       {/* ==================================================================== */}
-      <aside className="w-full lg:w-[384px] lg:shrink-0 flex flex-col items-start gap-6">
+      <aside className="w-full lg:w-[320px] xl:w-[384px] lg:shrink-0 flex flex-col items-start gap-6">
         {/* ------------------------------------------------------------------ */}
         {/* CARD 1: WHAT'S INCLUDED                                            */}
         {/* ------------------------------------------------------------------ */}

@@ -107,13 +107,14 @@ export default function Faqs() {
     };
 
     return (
-        <section className="flex flex-col lg:flex-row items-start gap-10 lg:gap-16 w-full px-10 py-24">
+        <section className="py-16 lg:py-24">
+        <div className="container-page flex flex-col lg:flex-row items-start gap-10 lg:gap-16">
             <div className="flex flex-col items-start gap-4 w-full lg:w-[30%] lg:sticky lg:top-32 lg:self-start">
                 <div className="flex items-center text-sm font-medium text-[#0B1F44]">
                     <span className="inline-block w-[96px] h-[2px] bg-[var(--color-yellow-700)] mr-3"></span>
                     FAQ
                 </div>
-                <h2 className="text-[44px] font-bold text-[#0B1F44] font-montserrat">Frequently Asked Questions</h2>
+                <h2 className="text-[32px] leading-10 lg:text-[44px] lg:leading-normal font-bold text-[#0B1F44] font-montserrat">Frequently Asked Questions</h2>
                 <p className="font-normal text-sm text-[#6B7280]">Quick answers about taking part in the World Sustainability Forum 2027.</p>
             </div>
 
@@ -148,6 +149,7 @@ export default function Faqs() {
                     );
                 })}
             </div>
+        </div>
         </section>
     );
 }

@@ -219,19 +219,20 @@
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 1024px) {
+/* Full row is 896px × --s; each step fits the container width of its range */
+@media (max-width: 959px) {
   .countdown {
-    --s: 0.72;
+    --s: 0.75;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .countdown {
-    --s: 0.55;
+    --s: 0.62;
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 639px) {
   .countdown {
     --s: 0.6;
     display: grid;

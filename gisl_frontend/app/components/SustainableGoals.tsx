@@ -132,24 +132,30 @@ const iconSrc = (goal: Goal) => {
 export default function SustainableGoals() {
     return (
 
-        <section className="bg-[#0B1F44] px-4 py-12 sm:px-6 md:px-10 md:py-24 flex flex-col gap-12">
-            <div className="flex items-center justify-between">
+        <section className="bg-[#0B1F44] py-12 md:py-24">
+        <div className="container-page flex flex-col gap-12">
+
+            <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
                 <div className="flex flex-col gap-4 items-start">
                     <div className="flex items-center gap-2">
                         <div className="w-16 h-[2px] bg-[#FFC107]"></div>
                         <p className="text-sm text-[#FFC107] font-medium uppercase">Focus areas</p>
                     </div>
-                    <h3 className="text-[44px] text-white font-montserrat font-bold">Aligned with the 17 Sustainable Development Goals</h3>
+                    <h3 className="text-[30px] leading-[38px] sm:text-4xl lg:text-[44px] lg:leading-normal text-white font-montserrat font-bold">Aligned with the 17 Sustainable Development Goals</h3>
                 </div>
 
                 <p className="max-w-[420px] text-base text-white/72">WSF 2027 brings young leaders together around the global goals adopted by all UN
                     Member States in 2015 — from climate action to quality education and partnerships.</p>
             </div>
-            <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-4 lg:gap-6">
+            {/* w-full: auto margins would otherwise shrink-wrap this and collapse the % card widths */}
+            {/* 6 per row from lg: 18 cards = 3 full rows. xl: fixed 184px cards spaced evenly across 1200px (19.2px gaps) */}
+            <div className="mx-auto flex w-full flex-wrap justify-center gap-4 lg:gap-x-4 lg:gap-y-6 xl:justify-between">
                 {goals.map((goal) => (
                     <FlipCard key={goal?.number || ''} goal={goal} />
                 ))}
             </div>
+            </div>
+
         </section>
     )
 }
@@ -165,7 +171,7 @@ function FlipCard({ goal }: { goal: Goal }) {
             aria-label={`Goal ${goal?.number}: ${goal.title}`}
             className="
         group aspect-square cursor-pointer text-left [perspective:1000px] focus-visible:outline-none
-        w-[calc((100%-16px)/2)] sm:w-[calc((100%-32px)/3)] md:w-[calc((100%-48px)/4)] lg:w-[184px]
+        w-[calc((100%-16px)/2)] sm:w-[calc((100%-32px)/3)] md:w-[calc((100%-48px)/4)] lg:w-[calc((100%-80px)/6)] xl:w-[184px]
       "
         >
             <div

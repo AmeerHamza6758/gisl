@@ -17,8 +17,8 @@ export default function ContactPage() {
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact Us" }]}
       />
 
-      <section className="bg-[var(--color-bg-subtle)] px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-start gap-12 lg:flex-row">
+      <section className="bg-[var(--color-bg-subtle)] py-16 lg:py-24">
+        <div className="container-page flex flex-col items-start gap-12 lg:flex-row">
           <ContactInfo />
           <ContactForm />
         </div>

@@ -18,7 +18,7 @@ export default function ApplyHero({
 }: ApplyHeroProps) {
   return (
     <section
-      className="relative w-full min-h-[440px] lg:h-[452px] flex flex-col justify-end pt-[160px] pb-12 px-4 sm:px-6 md:px-10"
+      className="relative w-full min-h-[440px] lg:h-[452px] flex flex-col justify-end pt-32 md:pt-[160px] pb-12"
       style={{
         backgroundImage: `
           linear-gradient(180deg, rgba(11, 31, 68, 0.2) 0%, rgba(11, 31, 68, 0.95) 100%),
@@ -29,7 +29,7 @@ export default function ApplyHero({
         backgroundPosition: "center",
       }}
     >
-      <div className="max-w-[1200px] w-full mx-auto flex flex-col gap-6">
+      <div className="container-page flex flex-col gap-6">
         
         {/* Top Row: Back Button + Breadcrumb */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">

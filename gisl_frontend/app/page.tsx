@@ -23,18 +23,18 @@ export default function Home() {
     <main>
 
       {/* Hero Section */}
-      <div className="min-h-[100vh] bg-hero-pattern bg-no-repeat bg-cover bg-center">
-        <div className="flex items-end gap-16 px-10 pb-16 pt-[196px]">
-          <div className="flex items-start gap-8 flex-col">
+      <div className="flex min-h-[100vh] flex-col bg-hero-pattern bg-no-repeat bg-cover bg-center">
+        <div className="container-page flex flex-1 flex-col justify-end gap-10 pb-12 pt-32 sm:pt-40 lg:flex-row lg:items-end lg:justify-start lg:gap-16 lg:pb-16 lg:pt-[196px]">
+          <div className="flex items-start gap-6 flex-col sm:gap-8">
             <div className="flex items-center gap-3">
-              <div className="w-16 h-0.5 bg-[var(--color-yellow-600)]"></div>
+              <div className="w-16 h-0.5 shrink-0 bg-[var(--color-yellow-600)]"></div>
               <strong className="font-medium text-sm leading-5 uppercase text-white/90 font-chivo">WORLD SUSTAINABILITY FORUM 2027</strong>
             </div>
-            <h1 className="text-[56px] leading-16 font-bold text-white font-montserrat">
+            <h1 className="text-[36px] leading-[44px] sm:text-[48px] sm:leading-[56px] lg:text-[56px] lg:leading-16 font-bold text-white font-montserrat">
               Leading Today. <br /> <span className="text-[var(--color-yellow-600)]">Sustaining Tomorrow.</span>
             </h1>
 
-            <p className="text-[18px] leading-7 text-white/80">GISL brings people together to learn, lead, and act on the world’s most pressing sustainability challenges through dialogue, collaboration, and long-term thinking.</p>
+            <p className="text-base leading-6 sm:text-[18px] sm:leading-7 text-white/80">GISL brings people together to learn, lead, and act on the world’s most pressing sustainability challenges through dialogue, collaboration, and long-term thinking.</p>
 
             <Button variant="primary" iconPosition="right">
               Apply Now
@@ -43,33 +43,33 @@ export default function Home() {
             <div className="bg-white/20 w-full h-px">
 
             </div>
-            <div className="flex items-center gap-12">
+            <div className="grid w-full grid-cols-2 gap-6 sm:flex sm:w-auto sm:items-center sm:gap-12">
               <div className="flex flex-col gap-1">
-                <p className="text-[36px] font-bold leading-[44px] text-white">4 Days</p>
+                <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">4 Days</p>
                 <p className="text-[12px] text-white/60 leading-4">OF DIALOGUE & WORKSHOPS</p>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-[36px] font-bold leading-[44px] text-white">8</p>
+                <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">8</p>
                 <p className="text-[12px] text-white/60 leading-4">KEY FORUM THEMES</p>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-[36px] font-bold leading-[44px] text-white">10–13</p>
+                <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">10–13</p>
                 <p className="text-[12px] text-white/60 leading-4">MARCH 2027</p>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-[36px] font-bold leading-[44px] text-white">Baku</p>
+                <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">Baku</p>
                 <p className="text-[12px] text-white/60 leading-4">AZERBAIJAN</p>
               </div>
             </div>
           </div>
-          <div className="p-8 rounded-[var(--radius-md)] border border-white/16 bg-[var(--navy-900)]/60 backdrop-blur-xl 
+          <div className="w-full p-6 sm:p-8 lg:w-auto rounded-[var(--radius-md)] border border-white/16 bg-[var(--navy-900)]/60 backdrop-blur-xl 
         flex flex-col items-start gap-4">
             <p className="text-[12px] text-white/70 ">FEATURED PROGRAMME</p>
-            <h2 className="text-[44px] leading-13 font-bold font-montserrat text-white">WSF 2027</h2>
+            <h2 className="text-[36px] leading-11 sm:text-[44px] sm:leading-13 font-bold font-montserrat text-white">WSF 2027</h2>
             <p className="text-sm leading-5 font-normal text-white/85">A 4-day flagship gathering of young leaders, sustainability practitioners and policy experts in Baku, Azerbaijan.</p>
             <div className="h-px bg-white/16 w-full"></div>
             <p className="text-sm leading-5 font-medium text-[var(--color-yellow-600)]">Applications close 15 Feb 2027</p>
-            <button className="flex items-center gap-2 text-sm font-medium leading-5 text-white cursor-pointer">See forum details <img src={'/icons/arrow-right-light.svg'} width={20} height={20} /></button>
+            <button className="flex items-center gap-2 text-sm font-medium leading-5 text-white cursor-pointer">See forum details <img src={'/icons/arrow-right-light.svg'} alt="" width={20} height={20} /></button>
           </div>
 
 
@@ -140,8 +140,8 @@ export default function Home() {
       {/* Whoe We are */}
       <WhoWeAre />
       {/* Why choose GISL */}
-      <section className="bg-white py-16 sm:py-20 lg:py-24 px-4 sm:px-6 md:px-10">
-        <div className="max-w-[1200px] mx-auto flex flex-col items-center gap-12">
+      <section className="bg-white py-16 sm:py-20 lg:py-24">
+        <div className="container-page flex flex-col items-center gap-12">
 
           <div className="flex flex-col items-center text-center gap-3 max-w-[1200px] w-full">
             <div className="flex items-center gap-3">
@@ -399,86 +399,88 @@ export default function Home() {
 
 
       {/* Upcoming forums */}
-      <section className="bg-[#0B1F44] px-4 py-12 sm:px-6 md:px-10 md:py-24 flex flex-col gap-12">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 max-w-[1200px] w-full mx-auto">
-          <div className="flex flex-col gap-4 items-start">
-            <div className="flex items-center gap-2">
-              <div className="w-16 h-[2px] bg-[#FFC107]"></div>
-              <p className="text-sm text-[#FFC107] font-medium uppercase tracking-wider">Upcoming programmes</p>
+      <section className="bg-[#0B1F44] py-12 md:py-24">
+        <div className="container-page flex flex-col gap-12">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 w-full mx-auto">
+            <div className="flex flex-col gap-4 items-start">
+              <div className="flex items-center gap-2">
+                <div className="w-16 h-[2px] bg-[#FFC107]"></div>
+                <p className="text-sm text-[#FFC107] font-medium uppercase tracking-wider">Upcoming programmes</p>
+              </div>
+              <h3 className="text-3xl sm:text-4xl md:text-[44px] text-white font-montserrat font-bold leading-tight">Upcoming Forums</h3>
             </div>
-            <h3 className="text-3xl sm:text-4xl md:text-[44px] text-white font-montserrat font-bold leading-tight">Upcoming Forums</h3>
-          </div>
 
-          <p className="max-w-[420px] text-sm sm:text-base text-white/72 leading-relaxed">
-            Explore upcoming international forums and leadership programmes bringing together emerging leaders, practitioners, and institutions from around the world.
-          </p>
-        </div>
-
-        <div className="w-full max-w-[1200px] mx-auto bg-white/[0.05] border-2 border-white/14 rounded-[20px] p-6 sm:p-8 shadow-[0px_24px_48px_rgba(0,0,0,0.25)] flex flex-col-reverse lg:flex-row items-stretch lg:items-center justify-between gap-8">
-          <div className="flex-1 flex flex-col items-start gap-4 max-w-[700px] w-full">
-            <span className="text-xs font-normal tracking-[0.08em] uppercase text-[#FFC107]">
-              Featured programme
-            </span>
-
-            <h4 className="font-montserrat text-2xl sm:text-[28px] font-semibold text-white leading-tight sm:leading-[36px]">
-              World Sustainability Forum 2027
-            </h4>
-
-            <p className="text-sm font-normal text-white/72 leading-5">
-              The World Sustainability Forum (WSF) is an international, multi-stakeholder platform that brings together young leaders, sustainability professionals, entrepreneurs, researchers, innovators, civil society representatives, and changemakers from around the world.
+            <p className="max-w-[420px] text-sm sm:text-base text-white/72 leading-relaxed">
+              Explore upcoming international forums and leadership programmes bringing together emerging leaders, practitioners, and institutions from around the world.
             </p>
-
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
-                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <path d="M14.6667 7.99967C14.6667 11.6816 11.6819 14.6663 8.00004 14.6663C4.31814 14.6663 1.33337 11.6816 1.33337 7.99967C1.33337 4.31778 4.31814 1.33301 8.00004 1.33301C11.6819 1.33301 14.6667 4.31778 14.6667 7.99967Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M8 4V8L10.6667 9.33333" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span>Application Deadline 15 February 2027</span>
-              </div>
-
-              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
-                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span>Results within one week</span>
-              </div>
-
-              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
-                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <path d="M3.33333 2.66699H12.6667C13.403 2.66699 14 3.26395 14 4.00033V13.3337C14 14.07 13.403 14.667 12.6667 14.667H3.33333C2.59695 14.667 2 14.07 2 13.3337V4.00033C2 3.26395 2.59695 2.66699 3.33333 2.66699Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M10.6667 1.33301V3.99967M5.33333 1.33301V3.99967M2 6.66634H14" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span>Event date 10–13 March 2027</span>
-              </div>
-            </div>
-
-            <div className="w-full pt-2">
-              <Button variant="primary" size="md" className="w-full justify-center">
-                Apply Now
-              </Button>
-            </div>
           </div>
+          <div className="w-full  bg-white/[0.05] border-2 border-white/14 rounded-[20px] p-6 sm:p-8 shadow-[0px_24px_48px_rgba(0,0,0,0.25)] flex flex-col-reverse lg:flex-row items-stretch lg:items-center justify-between gap-8">
+            <div className="flex-1 flex flex-col items-start gap-4 max-w-[700px] w-full">
+              <span className="text-xs font-normal tracking-[0.08em] uppercase text-[#FFC107]">
+                Featured programme
+              </span>
 
-          <div className="relative w-full lg:w-[400px] h-[240px] sm:h-[300px] lg:h-[352px] shrink-0 rounded-xl overflow-hidden shadow-lg">
-            <Image
-              src="/images/Baku photo (add image) 1.png"
-              alt="World Sustainability Forum Baku Azerbaijan"
-              fill
-              className="object-cover"
-              sizes="(max-width: 1024px) 100vw, 400px"
-              priority
-            />
+              <h4 className="font-montserrat text-2xl sm:text-[28px] font-semibold text-white leading-tight sm:leading-[36px]">
+                World Sustainability Forum 2027
+              </h4>
 
-            <div className="absolute left-4 bottom-4 flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0B1F44]/75 backdrop-blur-md border border-white/10 text-white text-xs shadow-md">
-              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M13.3333 6.66634C13.3333 10.6663 7.99996 14.6663 7.99996 14.6663C7.99996 14.6663 2.66663 10.6663 2.66663 6.66634C2.66663 5.25185 3.22853 3.8953 4.22872 2.8951C5.22892 1.89491 6.58547 1.33301 7.99996 1.33301C9.41445 1.33301 10.771 1.89491 11.7712 2.8951C12.7714 3.8953 13.3333 5.25185 13.3333 6.66634Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M10 6.66699C10 7.77156 9.10457 8.66699 8 8.66699C6.89543 8.66699 6 7.77156 6 6.66699C6 5.56242 6.89543 4.66699 8 4.66699C9.10457 4.66699 10 5.56242 10 6.66699Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span>Host country · Azerbaijan</span>
+              <p className="text-sm font-normal text-white/72 leading-5">
+                The World Sustainability Forum (WSF) is an international, multi-stakeholder platform that brings together young leaders, sustainability professionals, entrepreneurs, researchers, innovators, civil society representatives, and changemakers from around the world.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M14.6667 7.99967C14.6667 11.6816 11.6819 14.6663 8.00004 14.6663C4.31814 14.6663 1.33337 11.6816 1.33337 7.99967C1.33337 4.31778 4.31814 1.33301 8.00004 1.33301C11.6819 1.33301 14.6667 4.31778 14.6667 7.99967Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M8 4V8L10.6667 9.33333" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>Application Deadline 15 February 2027</span>
+                </div>
+
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>Results within one week</span>
+                </div>
+
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M3.33333 2.66699H12.6667C13.403 2.66699 14 3.26395 14 4.00033V13.3337C14 14.07 13.403 14.667 12.6667 14.667H3.33333C2.59695 14.667 2 14.07 2 13.3337V4.00033C2 3.26395 2.59695 2.66699 3.33333 2.66699Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M10.6667 1.33301V3.99967M5.33333 1.33301V3.99967M2 6.66634H14" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span>Event date 10–13 March 2027</span>
+                </div>
+              </div>
+
+              <div className="w-full pt-2">
+                <Button variant="primary" size="md" className="w-full justify-center">
+                  Apply Now
+                </Button>
+              </div>
+            </div>
+
+            <div className="relative w-full lg:w-[400px] h-[240px] sm:h-[300px] lg:h-[352px] shrink-0 rounded-xl overflow-hidden shadow-lg">
+              <Image
+                src="/images/Baku photo (add image) 1.png"
+                alt="World Sustainability Forum Baku Azerbaijan"
+                fill
+                className="object-cover"
+                sizes="(max-width: 1024px) 100vw, 400px"
+                priority
+              />
+
+              <div className="absolute left-4 bottom-4 flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0B1F44]/75 backdrop-blur-md border border-white/10 text-white text-xs shadow-md">
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M13.3333 6.66634C13.3333 10.6663 7.99996 14.6663 7.99996 14.6663C7.99996 14.6663 2.66663 10.6663 2.66663 6.66634C2.66663 5.25185 3.22853 3.8953 4.22872 2.8951C5.22892 1.89491 6.58547 1.33301 7.99996 1.33301C9.41445 1.33301 10.771 1.89491 11.7712 2.8951C12.7714 3.8953 13.3333 5.25185 13.3333 6.66634Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M10 6.66699C10 7.77156 9.10457 8.66699 8 8.66699C6.89543 8.66699 6 7.77156 6 6.66699C6 5.56242 6.89543 4.66699 8 4.66699C9.10457 4.66699 10 5.56242 10 6.66699Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span>Host country · Azerbaijan</span>
+              </div>
             </div>
           </div>
         </div>
+
       </section>
       <JoinGisl />
       {/* FAQ */}

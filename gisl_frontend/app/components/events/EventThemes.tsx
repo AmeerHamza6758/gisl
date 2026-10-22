@@ -267,7 +267,7 @@ export default function EventThemes({
 }: EventThemesProps) {
   return (
     <section
-      className="relative w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-6 md:px-10 overflow-hidden"
+      className="relative w-full py-16 sm:py-20 lg:py-24 overflow-hidden"
       style={{
         backgroundColor: "#F0F5FE",
         backgroundImage: `
@@ -277,7 +277,7 @@ export default function EventThemes({
         backgroundSize: "40px 40px",
       }}
     >
-      <div className="max-w-[1200px] w-full mx-auto relative z-10 flex flex-col gap-12 sm:gap-14 lg:gap-16">
+      <div className="container-page relative z-10 flex flex-col gap-12 sm:gap-14 lg:gap-16">
         
         {/* Head Section */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">

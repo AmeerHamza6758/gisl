@@ -18,8 +18,8 @@ export default function Footer() {
 
   return (
     <footer className="w-full p-4">
-      <div className="rounded-[var(--radius-md)] bg-[var(--navy-900)] overflow-hidden">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[320px_200px_392px_240px] justify-between items-start gap-8 lg:gap-0 p-12">
+      <div className="mx-auto max-w-[1248px] rounded-[var(--radius-md)] bg-[var(--navy-900)] overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[320px_200px_392px_240px] justify-between items-start gap-8 lg:gap-0 p-6 sm:p-8 lg:p-12">
 
           <div className="w-full lg:w-[320px] flex flex-col items-start gap-4">
             <img src="/icons/Logo-footer.svg" alt="GISL" className="w-16 h-16" />
@@ -27,7 +27,7 @@ export default function Footer() {
               lasting impact through leadership development, global collaboration and practical sustainability initiatives.</p>
           </div>
 
-          <div className="w-full lg:w-[200px] flex flex-col items-start gap-4 border-l border-white/12 pl-8">
+          <div className="w-full lg:w-[200px] flex flex-col items-start gap-4 md:border-l md:border-white/12 md:pl-8">
             <strong className="text-sm font-medium text-white">Quick Links</strong>
             <ul className="list-none text-sm text-white/75 leading-5 flex flex-col gap-3">
               <li className="">Home</li>
@@ -37,12 +37,12 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div className="w-full lg:w-[392px] flex flex-col gap-4 border-l border-white/12 pl-8">
+          <div className="w-full lg:w-[392px] flex flex-col gap-4 lg:border-l lg:border-white/12 lg:pl-8">
             <strong className="text-sm font-medium text-white">Get in touch</strong>
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-2">
-                <img src="/icons/mail.svg" alt="" />
-                <p className="text-sm text-white font-normal leading-5">info@globalinstituteforsustainableleadership.org</p>
+                <img src="/icons/mail.svg" alt="" className="shrink-0" />
+                <p className="text-sm text-white font-normal leading-5 break-all">info@globalinstituteforsustainableleadership.org</p>
               </div>
               <div className="flex items-center gap-2">
                 <img src="/icons/phone.svg" alt="" />
@@ -55,7 +55,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="w-full lg:w-[240px] flex flex-col gap-4 border-l border-white/12 pl-8">
+          <div className="w-full lg:w-[240px] flex flex-col gap-4 md:border-l md:border-white/12 md:pl-8">
             <strong className="text-sm font-medium text-white">Follow us</strong>
             <div className="flex items-center gap-3">
               <a href="#!" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
@@ -74,7 +74,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between px-16 py-5 bg-black/25">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between px-6 sm:px-8 lg:px-12 py-5 bg-black/25">
           <strong className="text-[12px] leading-4 text-white/70 font-normal">&copy; {year} Global Institute for Sustainable Leadership. All rights reserved.</strong>
           <div className="flex items-center gap-6">
             <button className="text-white/85 text-[12px] leading-4 cursor-pointer">Privacy Policy</button>

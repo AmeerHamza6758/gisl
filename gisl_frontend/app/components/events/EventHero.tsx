@@ -24,7 +24,7 @@ export default function EventHero({
 }: EventHeroProps) {
   return (
     <section
-      className="relative w-full min-h-[760px] flex flex-col justify-end pt-[160px] pb-12 px-4 sm:px-6 md:px-10"
+      className="relative w-full min-h-[640px] md:min-h-[760px] flex flex-col justify-end pt-32 md:pt-[160px] pb-12"
       style={{
         backgroundImage: `
           linear-gradient(180deg, rgba(11, 31, 68, 0.2) 0%, rgba(11, 31, 68, 0.95) 100%),
@@ -35,7 +35,7 @@ export default function EventHero({
         backgroundPosition: "center",
       }}
     >
-      <div className="max-w-[1200px] w-full mx-auto flex flex-col gap-12">
+      <div className="container-page flex flex-col gap-12">
         
         {/* Intro */}
         <div className="flex flex-col items-start gap-6 max-w-[800px] w-full">

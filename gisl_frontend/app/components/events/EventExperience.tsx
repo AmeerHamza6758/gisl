@@ -180,8 +180,8 @@ export default function EventExperience({
   };
 
   return (
-    <section className="relative w-full bg-[#0B1F44] py-16 sm:py-20 lg:py-24 px-4 sm:px-6 md:px-10 overflow-hidden">
-      <div className="max-w-[1200px] w-full mx-auto flex flex-col gap-12 sm:gap-14 lg:gap-16">
+    <section className="relative w-full bg-[#0B1F44] py-16 sm:py-20 lg:py-24 overflow-hidden">
+      <div className="container-page flex flex-col gap-12 sm:gap-14 lg:gap-16">
         
         {/* Head Section */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">

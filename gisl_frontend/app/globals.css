@@ -17,6 +17,7 @@
 
   /* Amber (eyebrow accents) */
   --amber-500: #E0A800;
+  --amber-600: #B38600;
 
   /* Yellow */
   --yellow-600: #D97706;
@@ -150,6 +151,27 @@
     linear-gradient(rgba(19, 48, 95, 0.2), rgba(19, 48, 95, 0.2)),
     url('/images/main-hero-img%201.png');
   background-size: cover;
+}
+
+/* Page container: 1200px content (Figma 1280 frame minus 2 x 40px), centred on wider screens.
+   Use inside a full-width <section> so backgrounds still run edge to edge. */
+.container-page {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+@media (min-width: 640px) {
+  .container-page {
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-page {
+    padding-inline: 40px;
+  }
 }
 
 .font-chivo {

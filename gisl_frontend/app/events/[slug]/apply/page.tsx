@@ -39,8 +39,8 @@ export default async function ApplyPage({ params }: ApplyPageProps) {
       />
 
       {/* Application Form Body Container */}
-      <section className="w-full py-12 px-4 sm:px-6 md:px-10">
-        <div className="max-w-[1200px] w-full mx-auto" id="application-form">
+      <section className="w-full py-12">
+        <div className="container-page" id="application-form">
           <ApplyFormClient slug={slug} />
         </div>
       </section>
