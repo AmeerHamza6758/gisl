@@ -94,21 +94,11 @@ export default function EventHero({
               Apply Now
             </Button>
 
-            <Button
-              variant="outline-dark"
-              size="lg"
-              showIcon={false}
-            >
-              Explore the forum
-            </Button>
           </div>
         </div>
 
-        {/* Key Facts */}
         <div className="w-full flex flex-col gap-4">
           <div className="w-full bg-white/[0.08] border-2 border-white/16 backdrop-blur-[12px] rounded-[20px] p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-
-            {/* Fact 1: Host country */}
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 bg-[#FFC107] rounded-xl flex items-center justify-center shrink-0 shadow-sm">
                 <svg

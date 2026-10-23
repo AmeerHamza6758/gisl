@@ -1,15 +1,24 @@
 import type { Metadata } from "next";
-import EventHero from "@/app/components/events/EventHero";
-import EventExperience from "@/app/components/events/EventExperience";
-import EventThemes from "@/app/components/events/EventThemes";
-import EventScholarships from "@/app/components/events/EventScholarships";
+
+import {
+  EventHero,
+  EventAbout,
+  EventExperience,
+  EventThemes,
+} from "@/app/components/events";
 import TimerCounter from "@/app/components/TimerCounter";
 import JoinGisl from "@/app/components/JoinGisl";
 import Faqs from "@/app/components/FAQS";
+import EventScholarships from "@/app/components/events/EventScholarships";
 
 type EventDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
+
+/** Known events are prerendered (required for `params` with Cache Components) */
+export function generateStaticParams() {
+  return [{ slug: "wsf-2027" }];
+}
 
 export async function generateMetadata({ params }: EventDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -33,6 +42,11 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   return (
     <main className="w-full">
       <EventHero slug={slug} />
+
+      {/* About the forum */}
+      <EventAbout />
+
+      {/* The Forum Experience */}
       <EventExperience />
       <EventThemes />
       <EventScholarships slug={slug} />

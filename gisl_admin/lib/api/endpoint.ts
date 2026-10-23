@@ -22,6 +22,17 @@ export const ENDPOINTS = {
     BASE: "/admin/backup",
     STATUS: "/admin/backup/status",
   },
+  ADMIN_PACKAGES: {
+    BASE: "/admin/packages",
+    DETAIL: (id: number | string) => `/admin/packages/${id}`,
+  },
+  ADMIN_APPLICATIONS: {
+    BASE: "/admin/applications",
+    EXPORT: "/admin/applications/export",
+    DETAIL: (id: number | string) => `/admin/applications/${id}`,
+    STATUS: (id: number | string) => `/admin/applications/${id}/status`,
+    CV: (id: number | string) => `/admin/applications/${id}/cv`,
+  },
 } as const;
 
 export default ENDPOINTS;

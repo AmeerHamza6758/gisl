@@ -78,3 +78,6 @@ uploads/
 # OS
 .DS_Store
 Thumbs.db
+
+# Uploaded files (CVs) - private, never commit
+/storage

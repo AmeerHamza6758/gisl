@@ -16,3 +16,10 @@ export interface EventTheme {
   icon: "building" | "cloud" | "cpu" | "recycle" | "trend" | "droplet" | "grad" | "wind" | string;
   variant?: "blue" | "yellow";
 }
+
+export interface EventPillar {
+  id: string;
+  title: string;
+  icon: "message" | "users" | "book" | "bulb" | string;
+  variant: "blue" | "yellow";
+}

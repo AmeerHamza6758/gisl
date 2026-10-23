@@ -6,6 +6,7 @@ import TimerCounter from "./components/TimerCounter";
 import SustainableGoals from "./components/SustainableGoals";
 import JoinGisl from "./components/JoinGisl";
 import WhoWeAre from "./components/WhoWeAre";
+import PackagePriceList from "./components/events/PackagePriceList";
 
 const tickerItems = [
   "Sustainable Cities",
@@ -249,24 +250,7 @@ export default function Home() {
                 </h3>
               </div>
 
-              <div className="flex flex-col gap-2 w-full">
-                <div className="bg-white border-2 border-[#FFC107] shadow-[0px_8px_24px_rgba(11,31,68,0.05)] rounded-lg px-3 py-1.5 flex items-center justify-between">
-                  <span className="text-sm font-medium text-[#0B1F44]">Fully Funded</span>
-                  <span className="text-sm font-medium text-[#B38600]">$18.49 fee</span>
-                </div>
-                <div className="bg-white shadow-[0px_8px_24px_rgba(11,31,68,0.05)] rounded-lg px-3 py-1.5 flex items-center justify-between">
-                  <span className="text-sm font-medium text-[#0B1F44]">Forum Access</span>
-                  <span className="text-sm font-medium text-[#B38600]">$199</span>
-                </div>
-                <div className="bg-white shadow-[0px_8px_24px_rgba(11,31,68,0.05)] rounded-lg px-3 py-1.5 flex items-center justify-between">
-                  <span className="text-sm font-medium text-[#0B1F44]">Direct Entrance</span>
-                  <span className="text-sm font-medium text-[#B38600]">$600</span>
-                </div>
-                <div className="bg-white shadow-[0px_8px_24px_rgba(11,31,68,0.05)] rounded-lg px-3 py-1.5 flex items-center justify-between">
-                  <span className="text-sm font-medium text-[#0B1F44]">Invitation Letter</span>
-                  <span className="text-sm font-medium text-[#B38600]">$99</span>
-                </div>
-              </div>
+              <PackagePriceList eventSlug="wsf-2027" />
             </div>
 
             <div className="lg:col-span-4 bg-[#F4F6FA] border border-[#0B1F44]/[0.06] rounded-[20px] p-6 sm:p-8 flex flex-col justify-between gap-6 min-h-[360px]">

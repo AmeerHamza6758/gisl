@@ -33,6 +33,7 @@ export default function Sidebar({
   const isEventsRoute = pathname.startsWith("/events");
   const isFaqRoute = pathname.startsWith("/faqs");
   const isMessagesRoute = pathname.startsWith("/enquiries");
+  const isPackagesRoute = pathname.startsWith("/packages");
   const isSettingsRoute = pathname.startsWith("/backup");
 
   const adminInitials = user?.name
@@ -440,6 +441,36 @@ export default function Sidebar({
                 </div>
               )}
             </div>
+
+            <Link
+              href="/packages"
+              onClick={onMobileClose}
+              title="Packages"
+              className={`
+                flex items-center gap-3 px-3 py-2 rounded-xl transition-colors
+                ${isCollapsed ? "justify-center px-0 h-10" : "h-10"}
+                ${
+                  isPackagesRoute
+                    ? "bg-white/16 text-white font-medium"
+                    : "text-white/80 hover:text-white hover:bg-white/10"
+                }
+              `}
+            >
+              <svg className="w-[18px] h-[18px] opacity-80 shrink-0" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path
+                  d="M1.5 6.75a1.5 1.5 0 0 0 0 4.5v1.5A1.5 1.5 0 0 0 3 14.25h12a1.5 1.5 0 0 0 1.5-1.5v-1.5a1.5 1.5 0 0 1 0-4.5v-1.5A1.5 1.5 0 0 0 15 3.75H3a1.5 1.5 0 0 0-1.5 1.5v1.5Z"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinejoin="round"
+                />
+                <path d="M10.5 3.75v10.5" stroke="currentColor" strokeWidth="1.5" strokeDasharray="1.5 1.5" />
+              </svg>
+              {!isCollapsed && (
+                <span className="font-chivo font-medium text-[14px] leading-5 flex-1 truncate">
+                  Packages
+                </span>
+              )}
+            </Link>
 
             <Link
               href="/enquiries"

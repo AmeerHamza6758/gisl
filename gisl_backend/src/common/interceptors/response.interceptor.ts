@@ -3,17 +3,24 @@ import {
   ExecutionContext,
   Injectable,
   NestInterceptor,
+  StreamableFile,
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ResponseModel } from './response.js';
 
 @Injectable()
-export class ResponseInterceptor<T> implements NestInterceptor<T, ResponseModel<T>> {
-  intercept(context: ExecutionContext, next: CallHandler): Observable<ResponseModel<T>> {
+export class ResponseInterceptor<T>
+  implements NestInterceptor<T, ResponseModel<T> | StreamableFile>
+{
+  intercept(
+    context: ExecutionContext,
+    next: CallHandler,
+  ): Observable<ResponseModel<T> | StreamableFile> {
     return next.handle().pipe(
       map((res) => {
-        if (res instanceof ResponseModel) {
+        // File downloads (CV, CSV export) must reach the client untouched
+        if (res instanceof ResponseModel || res instanceof StreamableFile) {
           return res;
         }
 

@@ -22,6 +22,14 @@ export const ENDPOINTS = {
     BASE: "/admin/backup",
     STATUS: "/admin/backup/status",
   },
+  PACKAGES: {
+    BASE: "/packages",
+    DETAIL: (slug: string) => `/packages/${encodeURIComponent(slug)}`,
+  },
+  APPLICATIONS: {
+    CREATE: (eventSlug: string) => `/events/${encodeURIComponent(eventSlug)}/applications`,
+    STATUS: (reference: string) => `/applications/${encodeURIComponent(reference)}/status`,
+  },
 } as const;
 
 export default ENDPOINTS;

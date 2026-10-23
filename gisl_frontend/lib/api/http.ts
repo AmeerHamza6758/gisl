@@ -1,8 +1,7 @@
 import axios from "axios";
+import { API_BASE_URL } from "./config";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
-  "http://localhost:3000/api/v1";
+export { API_BASE_URL };
 
 const http = axios.create({
   baseURL: API_BASE_URL,

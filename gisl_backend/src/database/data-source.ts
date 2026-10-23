@@ -3,6 +3,9 @@ import { config as dotenvConfig } from 'dotenv';
 import { DataSource } from 'typeorm';
 import { UserEntity } from '../auth/entities/user.entity.js';
 import { FaqEntity } from '../faqs/entities/faq.entity.js';
+import { ContactEnquiryEntity } from '../contact/entities/contact-enquiry.entity.js';
+import { EventPackageEntity } from '../packages/entities/event-package.entity.js';
+import { ApplicationEntity } from '../applications/entities/application.entity.js';
 
 dotenvConfig();
 
@@ -13,7 +16,7 @@ export const AppDataSource = new DataSource({
   username: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  entities: [UserEntity, FaqEntity],
+  entities: [UserEntity, FaqEntity, ContactEnquiryEntity, EventPackageEntity, ApplicationEntity],
   migrations: ['src/database/migrations/*.ts'],
   synchronize: false,
   logging: true,
