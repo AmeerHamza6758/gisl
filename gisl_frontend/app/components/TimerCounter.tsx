@@ -1,5 +1,6 @@
 import Button from "./Button";
 import CountdownTimer from "./CountdownTimer";
+import { ROUTES } from "@/lib/routes";
 
 interface TimerCounterProps {
     /** Application deadline, e.g. "2027-02-15T23:59:59" */
@@ -54,7 +55,7 @@ export default function TimerCounter({
                         <p className="text-sm text-[#0B1F44] font-normal">{location}</p>
                     </div>
                 </div>
-                <Button variant="primary" size="lg" iconPosition="right" icon={true}>
+                <Button variant="primary" size="lg" iconPosition="right" icon={true} href={ROUTES.eventPackages()}>
                     Apply Now
                 </Button>
             </div>

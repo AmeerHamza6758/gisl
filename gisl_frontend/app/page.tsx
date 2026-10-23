@@ -7,6 +7,8 @@ import SustainableGoals from "./components/SustainableGoals";
 import JoinGisl from "./components/JoinGisl";
 import WhoWeAre from "./components/WhoWeAre";
 import PackagePriceList from "./components/events/PackagePriceList";
+import Link from "next/link";
+import { ROUTES, SECTION_IDS } from "@/lib/routes";
 
 const tickerItems = [
   "Sustainable Cities",
@@ -37,7 +39,7 @@ export default function Home() {
 
             <p className="text-base leading-6 sm:text-[18px] sm:leading-7 text-white/80">GISL brings people together to learn, lead, and act on the world’s most pressing sustainability challenges through dialogue, collaboration, and long-term thinking.</p>
 
-            <Button variant="primary" iconPosition="right">
+            <Button variant="primary" iconPosition="right" href={ROUTES.eventPackages()}>
               Apply Now
             </Button>
 
@@ -70,7 +72,7 @@ export default function Home() {
             <p className="text-sm leading-5 font-normal text-white/85">A 4-day flagship gathering of young leaders, sustainability practitioners and policy experts in Baku, Azerbaijan.</p>
             <div className="h-px bg-white/16 w-full"></div>
             <p className="text-sm leading-5 font-medium text-[var(--color-yellow-600)]">Applications close 15 Feb 2027</p>
-            <button className="flex items-center gap-2 text-sm font-medium leading-5 text-white cursor-pointer">See forum details <img src={'/icons/arrow-right-light.svg'} alt="" width={20} height={20} /></button>
+            <Link href={ROUTES.event()} className="flex items-center gap-2 text-sm font-medium leading-5 text-white cursor-pointer hover:underline">See forum details <img src={'/icons/arrow-right-light.svg'} alt="" width={20} height={20} /></Link>
           </div>
 
 
@@ -383,7 +385,7 @@ export default function Home() {
 
 
       {/* Upcoming forums */}
-      <section className="bg-[#0B1F44] py-12 md:py-24">
+      <section id={SECTION_IDS.upcomingForums} className="bg-[#0B1F44] py-12 md:py-24 scroll-mt-4">
         <div className="container-page flex flex-col gap-12">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 w-full mx-auto">
             <div className="flex flex-col gap-4 items-start">
@@ -438,7 +440,7 @@ export default function Home() {
               </div>
 
               <div className="w-full pt-2">
-                <Button variant="primary" size="md" className="w-full justify-center">
+                <Button variant="primary" size="md" className="w-full justify-center" href={ROUTES.eventPackages()}>
                   Apply Now
                 </Button>
               </div>

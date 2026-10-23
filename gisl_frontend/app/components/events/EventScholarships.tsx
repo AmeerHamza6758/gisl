@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getEventPackages, type EventPackage, type PackageIconType } from "@/lib/api/packages";
 import { formatPrice } from "@/lib/format";
+import { SECTION_IDS } from "@/lib/routes";
 
 export interface EventScholarshipsProps {
   slug?: string;
@@ -25,7 +26,7 @@ const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Sev
 /** "Participation categories" section; packages and prices come from the API */
 export default function EventScholarships(props: EventScholarshipsProps) {
   return (
-    <section className="relative w-full py-20 lg:py-24 bg-[#F0F5FE]">
+    <section id={SECTION_IDS.packages} className="relative w-full py-20 lg:py-24 bg-[#F0F5FE] scroll-mt-4">
       <Suspense fallback={<ScholarshipsSkeleton />}>
         <ScholarshipsContent {...props} />
       </Suspense>

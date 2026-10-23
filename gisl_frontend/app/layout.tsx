@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Toaster from "./components/ui/Toaster";
+import HashScrollEffects from "./components/HashScrollEffects";
 
 // const geistSans = Geist({
 //   variable: "--font-geist-sans",
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <Toaster />
+        <HashScrollEffects />
         <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />

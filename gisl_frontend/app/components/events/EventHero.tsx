@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Button from "../Button";
+import { ROUTES } from "@/lib/routes";
 
 export interface EventHeroProps {
   title?: string;
@@ -40,7 +41,7 @@ export default function EventHero({
 
           <div className="flex items-center gap-3 flex-wrap">
             <Link
-              href="/events"
+              href={ROUTES.upcomingForums}
               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.08] border-2 border-white/16 text-xs text-white/72 hover:bg-white/[0.12] transition-colors"
             >
               <span>Programmes</span>
@@ -89,7 +90,7 @@ export default function EventHero({
             <Button
               variant="primary"
               size="lg"
-              href={`/events/${slug}/apply`}
+              href={ROUTES.eventPackages(slug)}
             >
               Apply Now
             </Button>

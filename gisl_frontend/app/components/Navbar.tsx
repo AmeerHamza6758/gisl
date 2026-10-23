@@ -5,10 +5,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
 import Button from "./Button";
+import { ROUTES } from "@/lib/routes";
 
-const navLinks = [
+interface NavLink {
+  label: string;
+  href: string;
+  /** Path that marks the link active, when it differs from `href` */
+  activePath?: string;
+}
+
+const navLinks: NavLink[] = [
   { label: "Home", href: "/" },
-  { label: "Programmes & Events", href: "/events" },
+  // Lands on the home page's "Upcoming Forums" section; highlighted on /events/* pages
+  { label: "Programmes & Events", href: ROUTES.upcomingForums, activePath: "/events" },
   { label: "About Us", href: "/about" },
   { label: "Contact Us", href: "/contact" },
 ];
@@ -35,7 +44,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             {/* Visibility on a wrapper: Button.css (unlayered) would override a `hidden` utility */}
             <div className="hidden sm:block">
-              <Button variant="primary" size="md">
+              <Button variant="primary" size="md" href={ROUTES.upcomingForums}>
                 Upcomming Forums
               </Button>
             </div>
@@ -70,7 +79,13 @@ export default function Navbar() {
               <ActiveNavLinks mobile onNavigate={() => setMobileMenuOpen(false)} />
             </Suspense>
             <div className="mt-3 sm:hidden">
-              <Button variant="primary" size="md" className="w-full">
+              <Button
+                variant="primary"
+                size="md"
+                className="w-full"
+                href={ROUTES.upcomingForums}
+                onClick={() => setMobileMenuOpen(false)}
+              >
                 Upcomming Forums
               </Button>
             </div>
@@ -92,9 +107,11 @@ function ActiveNavLinks(props: NavLinksProps) {
 
 function NavLinks({ pathname, mobile = false, onNavigate }: NavLinksProps & { pathname: string | null }) {
   // Nested routes (e.g. /events/wsf-2027) keep their section highlighted
-  const isActive = (href: string) =>
-    pathname !== null &&
-    (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  const isActive = ({ href, activePath }: NavLink) => {
+    if (pathname === null) return false;
+    const path = activePath ?? href;
+    return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
+  };
 
   return (
     <ul className={mobile ? "flex flex-col gap-1" : "hidden items-center gap-1 lg:flex"}>
@@ -103,11 +120,11 @@ function NavLinks({ pathname, mobile = false, onNavigate }: NavLinksProps & { pa
           <Link
             href={link.href}
             onClick={onNavigate}
-            aria-current={isActive(link.href) ? "page" : undefined}
+            aria-current={isActive(link) ? "page" : undefined}
             className={`text-sm font-medium leading-5 px-4 py-2 rounded-[var(--radius-sm)] transition-colors hover:bg-[var(--blue-100)] hover:text-[var(--color-primary)] ${
               mobile ? "block py-3" : ""
             } ${
-              isActive(link.href)
+              isActive(link)
                 ? "bg-[var(--blue-100)] text-[var(--color-primary)]"
                 : "text-[var(--color-text-main)]"
             }`}

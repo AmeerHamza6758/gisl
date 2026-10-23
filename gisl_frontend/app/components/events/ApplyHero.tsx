@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { ROUTES } from "@/lib/routes";
 
 export interface ApplyHeroProps {
   slug?: string;
@@ -77,7 +78,9 @@ export default function ApplyHero({
               <path d="M4.5 2.5L8 6L4.5 9.5" />
             </svg>
 
-            <span>Apply</span>
+            <Link href={ROUTES.eventPackages(slug)} className="hover:text-white transition-colors">
+              Packages
+            </Link>
 
             <svg
               className="w-3 h-3 shrink-0 text-[#FFC107]"
@@ -94,6 +97,13 @@ export default function ApplyHero({
 
             <span className="text-white font-medium">{packageType}</span>
           </div>
+
+          <Link
+            href={ROUTES.eventPackages(slug)}
+            className="font-chivo text-sm font-medium text-[#FFC107] underline-offset-4 hover:underline"
+          >
+            Change package
+          </Link>
         </div>
 
         {/* Heading & Subtitle */}
@@ -110,9 +120,11 @@ export default function ApplyHero({
         {/* Steps Progress Indicator */}
         <div className="flex flex-wrap items-center gap-2 pt-1">
           
-          {/* Step 1: Choose package (Completed) */}
-          <div
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg ${
+          {/* Step 1: Choose package (Completed) — goes back to the packages section */}
+          <Link
+            href={ROUTES.eventPackages(slug)}
+            title="Choose a different package"
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg transition-colors hover:bg-white/[0.16] ${
               currentStep > 1
                 ? "bg-white/[0.08] border-2 border-white/16 text-white"
                 : currentStep === 1
@@ -149,7 +161,7 @@ export default function ApplyHero({
             <span className="font-chivo text-sm font-medium leading-5">
               Choose package
             </span>
-          </div>
+          </Link>
 
           {/* Divider */}
           <div className="hidden sm:block w-8 h-[2px] bg-white/30" />
