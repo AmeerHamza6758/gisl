@@ -1,39 +1,50 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
-import Button from "@/components/ui/Button";
+import { useState, type FormEvent } from "react";
+import { Button, Input, Textarea, Toggle } from "@/components/ui";
+import PackageIcon from "@/components/common/PackageIcon";
 import type { EventPackage, PackageIconType, PackagePayload } from "@/hooks/usePackagesAdmin";
+import type { EventItem } from "@/hooks/useEventsAdmin";
 
 interface PackageFormModalProps {
   initial: EventPackage | null;
   nextOrder: number;
+  events?: EventItem[];
+  defaultEventSlug?: string;
   onClose: () => void;
   onSubmit: (payload: PackagePayload) => Promise<void>;
 }
 
-const ICON_OPTIONS: { value: PackageIconType; label: string }[] = [
-  { value: "AWARD", label: "Award (featured / scholarship)" },
-  { value: "TICKET", label: "Ticket (blue)" },
-  { value: "PRESENTATION", label: "Presentation (navy)" },
-  { value: "MAIL", label: "Mail (yellow)" },
+const ICON_OPTIONS: { value: PackageIconType; label: string; hint: string }[] = [
+  { value: "AWARD", label: "Award", hint: "Gold scheme" },
+  { value: "TICKET", label: "Ticket", hint: "Royal blue scheme" },
+  { value: "PRESENTATION", label: "Presentation", hint: "Navy scheme" },
+  { value: "MAIL", label: "Mail", hint: "Amber scheme" },
 ];
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-const inputClass =
-  "w-full px-4 py-2.5 rounded-xl border border-[#D1D5DB] focus:border-2 focus:border-[#1E4FB8] outline-none";
-
 const toSlug = (value: string) =>
   value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
-/** Create/edit form. Price is typed in dollars and sent to the API in cents. */
-export default function PackageFormModal({ initial, nextOrder, onClose, onSubmit }: PackageFormModalProps) {
+export default function PackageFormModal({
+  initial,
+  nextOrder,
+  events = [],
+  defaultEventSlug = "",
+  onClose,
+  onSubmit,
+}: PackageFormModalProps) {
+  const initialEventSlug = initial?.eventSlug ?? defaultEventSlug ?? events[0]?.slug ?? "";
+  const initialEvent = events.find((e) => e.slug === initialEventSlug);
+
   const [form, setForm] = useState({
+    eventSlug: initialEventSlug,
+    eventId: initial?.eventId ?? (initialEvent?.id || null),
     name: initial?.name ?? "",
-    shortName: initial?.shortName ?? "",
-    slug: initial?.slug ?? "",
     badge: initial?.badge ?? "",
     subBadge: initial?.subBadge ?? "",
+    totalSeats: initial?.totalSeats ? String(initial.totalSeats) : "",
     price: initial ? (initial.price / 100).toString() : "",
     currency: initial?.currency ?? "USD",
     priceNote: initial?.priceNote ?? "",
@@ -53,28 +64,40 @@ export default function PackageFormModal({ initial, nextOrder, onClose, onSubmit
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const priceInCents = Math.round(Number(form.price) * 100);
-    const slug = form.slug.trim();
 
+    const generatedSlug = toSlug(form.badge) || toSlug(form.name);
+    const slug = ((initial ? initial.slug : "") || generatedSlug).trim();
+
+    if (!slug) {
+      return setError("Please provide a badge name or package name to generate a valid slug.");
+    }
     if (!SLUG_PATTERN.test(slug)) {
-      return setError("Slug may only contain lowercase letters, numbers and dashes.");
+      return setError("Generated slug contains invalid characters. Please check the badge name.");
     }
     if (!Number.isFinite(priceInCents) || priceInCents < 0) {
       return setError("Please enter a valid price.");
+    }
+
+    const totalSeatsNum = form.totalSeats.trim() ? Number(form.totalSeats) : null;
+    if (totalSeatsNum !== null && (!Number.isInteger(totalSeatsNum) || totalSeatsNum < 1)) {
+      return setError("Total seats must be a positive integer.");
     }
 
     setError(null);
     setSubmitting(true);
     try {
       await onSubmit({
+        eventSlug: form.eventSlug,
+        eventId: form.eventId,
         slug,
         name: form.name.trim(),
-        shortName: form.shortName.trim(),
         badge: form.badge.trim(),
-        subBadge: form.subBadge.trim() || undefined,
+        subBadge: form.subBadge.trim() ? form.subBadge.trim() : null,
+        totalSeats: totalSeatsNum !== null ? totalSeatsNum : null,
         price: priceInCents,
         currency: form.currency.trim().toUpperCase(),
-        priceNote: form.priceNote.trim() || undefined,
-        notice: form.notice.trim() || undefined,
+        priceNote: form.priceNote.trim() ? form.priceNote.trim() : null,
+        notice: form.isFeatured && form.notice.trim() ? form.notice.trim() : null,
         features: form.features.split("\n").map((f) => f.trim()).filter(Boolean),
         iconType: form.iconType,
         order: Number(form.order) || 0,
@@ -83,7 +106,6 @@ export default function PackageFormModal({ initial, nextOrder, onClose, onSubmit
       });
       onClose();
     } catch {
-      // The hook already shows a toast; keep the modal open so nothing is lost
     } finally {
       setSubmitting(false);
     }
@@ -91,102 +113,202 @@ export default function PackageFormModal({ initial, nextOrder, onClose, onSubmit
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white w-full max-w-2xl max-h-[calc(100vh-32px)] overflow-y-auto rounded-[24px] shadow-2xl p-6 sm:p-8 flex flex-col gap-6 border border-[#E2E8F0]">
+      <div className="bg-white w-full max-w-3xl max-h-[calc(100vh-32px)] overflow-y-auto rounded-[24px] shadow-2xl p-6 sm:p-8 flex flex-col gap-6 border border-[#E2E8F0]">
         <div className="flex items-center justify-between pb-4 border-b border-[#F1F5F9]">
           <h2 className="font-montserrat font-bold text-xl text-[#0B1F44]">
             {initial ? "Edit package" : "Create package"}
           </h2>
-          <button type="button" onClick={onClose} className="text-[#94A3B8] hover:text-[#0B1F44] p-1 cursor-pointer" aria-label="Close">
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-[#94A3B8] hover:text-[#0B1F44] p-1 cursor-pointer transition-colors"
+            aria-label="Close"
+          >
             ✕
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 font-chivo text-sm">
-          <Field label="Package name *">
-            <input
-              required
-              maxLength={200}
-              value={form.name}
-              onChange={(e) => set("name", e.target.value)}
-              placeholder="e.g. Participate in the World Sustainability Forum"
-              className={inputClass}
-            />
-          </Field>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Short name *" hint="Used in price lists and the apply page">
-              <input
-                required
-                maxLength={100}
-                value={form.shortName}
+          {events.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <label className="font-chivo text-xs font-semibold text-[#0B1F44] uppercase tracking-wider">
+                Choose Event <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={form.eventSlug}
                 onChange={(e) => {
-                  set("shortName", e.target.value);
-                  if (!initial) set("slug", toSlug(e.target.value));
+                  const slug = e.target.value;
+                  const selected = events.find((ev) => ev.slug === slug);
+                  set("eventSlug", slug);
+                  set("eventId", selected ? selected.id : null);
                 }}
-                placeholder="e.g. Forum Access"
-                className={inputClass}
-              />
-            </Field>
-            <Field label="Slug *" hint={initial ? "Changing it breaks existing ?tier= links" : "Used in ?tier= links"}>
-              <input
-                required
-                maxLength={100}
-                value={form.slug}
-                onChange={(e) => set("slug", e.target.value.toLowerCase())}
-                placeholder="forum-access"
-                className={inputClass}
-              />
-            </Field>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Badge *">
-              <input required maxLength={100} value={form.badge} onChange={(e) => set("badge", e.target.value)} placeholder="FORUM ACCESS" className={inputClass} />
-            </Field>
-            <Field label="Sub-badge">
-              <input maxLength={100} value={form.subBadge} onChange={(e) => set("subBadge", e.target.value)} placeholder="Limited places" className={inputClass} />
-            </Field>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Field label="Price *" hint="In dollars, e.g. 18.49">
-              <input required type="number" min="0" step="0.01" value={form.price} onChange={(e) => set("price", e.target.value)} className={inputClass} />
-            </Field>
-            <Field label="Currency *">
-              <input required maxLength={3} minLength={3} value={form.currency} onChange={(e) => set("currency", e.target.value.toUpperCase())} className={inputClass} />
-            </Field>
-            <Field label="Price note">
-              <input maxLength={150} value={form.priceNote} onChange={(e) => set("priceNote", e.target.value)} placeholder="Application fee" className={inputClass} />
-            </Field>
-          </div>
-
-          <Field label="Features" hint="One per line — shown on the card and the apply page">
-            <textarea rows={6} value={form.features} onChange={(e) => set("features", e.target.value)} className={`${inputClass} resize-y`} />
-          </Field>
-
-          <Field label="Notice" hint="Optional note on the featured card">
-            <textarea rows={2} maxLength={1000} value={form.notice} onChange={(e) => set("notice", e.target.value)} className={`${inputClass} resize-y`} />
-          </Field>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Card style">
-              <select value={form.iconType} onChange={(e) => set("iconType", e.target.value as PackageIconType)} className={`${inputClass} bg-white cursor-pointer`}>
-                {ICON_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+                className="h-11 px-3.5 bg-white border border-[#D1D5DB] rounded-xl font-chivo text-sm text-[#0B1F44] outline-none focus:border-[#1E4FB8] focus:ring-2 focus:ring-[#1E4FB8]/10 cursor-pointer shadow-xs"
+              >
+                {events.map((ev) => (
+                  <option key={ev.id} value={ev.slug}>
+                    {ev.shortName || ev.name} ({ev.slug}) [{ev.status}]
+                  </option>
                 ))}
               </select>
-            </Field>
-            <Field label="Display order">
-              <input type="number" min="0" value={form.order} onChange={(e) => set("order", Number(e.target.value))} className={inputClass} />
-            </Field>
+              <span className="font-chivo text-xs text-[#94A3B8]">
+                Select which event this package is for.
+              </span>
+            </div>
+          )}
+
+          <Input
+            label="Package name"
+            required
+            maxLength={200}
+            value={form.name}
+            onChange={(e) => set("name", e.target.value)}
+            placeholder="e.g. Participate in the World Sustainability Forum"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Badge Name"
+              required
+              maxLength={100}
+              value={form.badge}
+              onChange={(e) => set("badge", e.target.value)}
+              placeholder="e.g. Fully Funded"
+              helperText={`Displayed on package cards and tables${initial?.slug
+                ? ` · URL slug: ${initial.slug}`
+                : toSlug(form.badge)
+                  ? ` · Auto-slug: ?tier=${toSlug(form.badge)}`
+                  : ""
+                }`}
+            />
+            <Input
+              label="Display order"
+              type="number"
+              min="0"
+              value={form.order}
+              onChange={(e) => set("order", Number(e.target.value))}
+              helperText="Lower numbers appear first"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <Input
+              label="Price"
+              required
+              type="number"
+              min="0"
+              step="0.01"
+              value={form.price}
+              onChange={(e) => set("price", e.target.value)}
+              helperText="In dollars, e.g. 18.49"
+            />
+            <Input
+              label="Currency"
+              required
+              maxLength={3}
+              minLength={3}
+              value={form.currency}
+              onChange={(e) => set("currency", e.target.value.toUpperCase())}
+            />
+            <Input
+              label="Price note"
+              maxLength={150}
+              value={form.priceNote}
+              onChange={(e) => set("priceNote", e.target.value)}
+              placeholder="Application fee"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Sub-badge"
+              maxLength={100}
+              value={form.subBadge}
+              onChange={(e) => set("subBadge", e.target.value)}
+              placeholder="e.g. Limited places"
+              helperText="Custom tag text (e.g. Limited places). If empty, displays '{N} SEATS' if set"
+            />
+            <Input
+              label="Total Seats"
+              type="number"
+              min="1"
+              value={form.totalSeats}
+              onChange={(e) => set("totalSeats", e.target.value)}
+              placeholder="e.g. 100"
+              helperText="e.g. 100. Displayed automatically if no custom sub-badge is entered"
+            />
+          </div>
+
+
+
+          <Textarea
+            label="Features"
+            rows={5}
+            value={form.features}
+            onChange={(e) => set("features", e.target.value)}
+            helperText="One per line — shown on the card and the apply page"
+          />
+
+          <div className="flex flex-col gap-1.5">
+            <span className="font-chivo text-sm font-semibold text-[#0B1F44]">Card Icon & Theme</span>
+            <span className="font-chivo text-xs text-[#94A3B8]">Visual style and icon displayed on the card</span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              {ICON_OPTIONS.map((o) => {
+                const active = form.iconType === o.value;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    onClick={() => set("iconType", o.value)}
+                    className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all text-left cursor-pointer ${active
+                      ? "border-[#1E4FB8] bg-[#E6EEFC]/50 text-[#0B1F44] shadow-xs"
+                      : "border-[#E2E8F0] bg-white text-[#64748B] hover:border-[#CBD5E1]"
+                      }`}
+                  >
+                    <div
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${active ? "bg-[#1E4FB8] text-white" : "bg-[#F1F5F9] text-[#64748B]"
+                        }`}
+                    >
+                      <PackageIcon type={o.value} color={active ? "#FFFFFF" : "#64748B"} size={18} />
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="font-montserrat font-bold text-xs leading-4">{o.label}</span>
+                      <span className="font-chivo text-[11px] text-[#94A3B8] truncate">{o.hint}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 pt-2">
-            <Toggle id="isFeatured" label="Featured (large card)" checked={form.isFeatured} onChange={(v) => set("isFeatured", v)} />
-            <Toggle id="isActive" label="Active (open for applications)" checked={form.isActive} onChange={(v) => set("isActive", v)} />
+            <Toggle
+              id="isFeatured"
+              label="Featured (large card)"
+              checked={form.isFeatured}
+              onChange={(v) => set("isFeatured", v)}
+            />
+            <Toggle
+              id="isActive"
+              label="Active (open for applications)"
+              checked={form.isActive}
+              onChange={(v) => set("isActive", v)}
+            />
           </div>
 
-          {error && <p role="alert" className="text-sm text-[#DC2626]">{error}</p>}
+          {form.isFeatured && (
+            <div className="p-4 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] flex flex-col gap-2 transition-all">
+              <Textarea
+                label="Featured Note / Notice"
+                rows={2}
+                maxLength={1000}
+                value={form.notice}
+                onChange={(e) => set("notice", e.target.value)}
+                placeholder="e.g. Fully funded places are limited and awarded through the official selection process..."
+                helperText="Notice note displayed at the bottom of the featured card on the website"
+                className="bg-white"
+              />
+            </div>
+          )}
+
+          {error && <p role="alert" className="text-sm font-medium text-[#DC2626]">{error}</p>}
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#F1F5F9]">
             <Button type="button" variant="ghost" size="md" showIcon={false} onClick={onClose}>
@@ -198,25 +320,6 @@ export default function PackageFormModal({ initial, nextOrder, onClose, onSubmit
           </div>
         </form>
       </div>
-    </div>
-  );
-}
-
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1.5">
-      <span className="font-semibold text-[#0B1F44]">{label}</span>
-      {children}
-      {hint && <span className="text-xs text-[#94A3B8]">{hint}</span>}
-    </label>
-  );
-}
-
-function Toggle({ id, label, checked, onChange }: { id: string; label: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <div className="flex items-center gap-2">
-      <input type="checkbox" id={id} checked={checked} onChange={(e) => onChange(e.target.checked)} className="w-4 h-4 rounded text-[#1E4FB8]" />
-      <label htmlFor={id} className="font-medium text-[#0B1F44] cursor-pointer">{label}</label>
     </div>
   );
 }

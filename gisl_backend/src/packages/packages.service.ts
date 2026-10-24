@@ -5,11 +5,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { isForeignKeyViolation, isUniqueViolation } from '../common/utils/db-errors.js';
+import { FindOptionsWhere, Repository } from 'typeorm';
+import { isUniqueViolation } from '../common/utils/db-errors.js';
 import { CreatePackageDto } from './dto/create-package.dto.js';
 import { UpdatePackageDto } from './dto/update-package.dto.js';
 import { EventPackageEntity } from './entities/event-package.entity.js';
+
+import { EventEntity } from '../events/entities/event.entity.js';
 
 const DISPLAY_ORDER = { order: 'ASC', id: 'ASC' } as const;
 
@@ -18,30 +20,63 @@ export class PackagesService {
   constructor(
     @InjectRepository(EventPackageEntity)
     private readonly packageRepository: Repository<EventPackageEntity>,
+    @InjectRepository(EventEntity)
+    private readonly eventRepository: Repository<EventEntity>,
   ) {}
 
   /* ---------- Public ---------- */
 
-  findPublic(eventSlug: string): Promise<EventPackageEntity[]> {
+  findPublic(eventSlug?: string, eventId?: number): Promise<EventPackageEntity[]> {
+    if (eventId) {
+      return this.packageRepository.find({
+        where: { eventId, isActive: true },
+        relations: { event: true },
+        order: DISPLAY_ORDER,
+      });
+    }
+
+    if (eventSlug) {
+      const slug = eventSlug.toLowerCase();
+      return this.packageRepository.find({
+        where: [
+          { eventSlug: slug, isActive: true },
+          { event: { slug }, isActive: true },
+        ],
+        relations: { event: true },
+        order: DISPLAY_ORDER,
+      });
+    }
+
     return this.packageRepository.find({
-      where: { eventSlug, isActive: true },
+      where: { isActive: true },
+      relations: { event: true },
       order: DISPLAY_ORDER,
     });
   }
 
-  async findPublicBySlug(eventSlug: string, slug: string): Promise<EventPackageEntity> {
+  async findPublicBySlug(eventSlug: string | undefined, slug: string): Promise<EventPackageEntity> {
+    const where: FindOptionsWhere<EventPackageEntity> = { slug, isActive: true };
+    if (eventSlug) {
+      where.eventSlug = eventSlug.toLowerCase();
+    }
     const pkg = await this.packageRepository.findOne({
-      where: { eventSlug, slug, isActive: true },
+      where,
+      relations: { event: true },
     });
     if (!pkg) {
-      throw new NotFoundException(`Package "${slug}" not found for event "${eventSlug}"`);
+      throw new NotFoundException(
+        `Package "${slug}" not found${eventSlug ? ` for event "${eventSlug}"` : ''}`,
+      );
     }
     return pkg;
   }
 
   /** Used by applications: the package must exist and be open for applications */
   async getPurchasable(eventSlug: string, slug: string): Promise<EventPackageEntity> {
-    const pkg = await this.packageRepository.findOne({ where: { eventSlug, slug } });
+    const pkg = await this.packageRepository.findOne({
+      where: { eventSlug, slug },
+      relations: { event: true },
+    });
     if (!pkg) {
       throw new NotFoundException(`Package "${slug}" not found for event "${eventSlug}"`);
     }
@@ -53,12 +88,20 @@ export class PackagesService {
 
   /* ---------- Admin ---------- */
 
-  findAll(eventSlug: string): Promise<EventPackageEntity[]> {
-    return this.packageRepository.find({ where: { eventSlug }, order: DISPLAY_ORDER });
+  findAll(eventSlug?: string): Promise<EventPackageEntity[]> {
+    const where = eventSlug ? { eventSlug } : {};
+    return this.packageRepository.find({
+      where,
+      relations: { event: true },
+      order: DISPLAY_ORDER,
+    });
   }
 
   async findOne(id: number): Promise<EventPackageEntity> {
-    const pkg = await this.packageRepository.findOne({ where: { id } });
+    const pkg = await this.packageRepository.findOne({
+      where: { id },
+      relations: { event: true },
+    });
     if (!pkg) {
       throw new NotFoundException(`Package with ID ${id} not found`);
     }
@@ -66,29 +109,56 @@ export class PackagesService {
   }
 
   async create(dto: CreatePackageDto): Promise<EventPackageEntity> {
-    const pkg = this.packageRepository.create(dto);
+    const slug =
+      dto.slug?.trim() ||
+      (dto.badge || dto.name)
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+    let eventId = dto.eventId ?? null;
+    let eventSlug = dto.eventSlug?.trim()?.toLowerCase() || '';
+
+    if (eventSlug && !eventId) {
+      const event = await this.eventRepository.findOne({ where: { slug: eventSlug } });
+      if (event) {
+        eventId = event.id;
+      }
+    } else if (eventId && !eventSlug) {
+      const event = await this.eventRepository.findOne({ where: { id: eventId } });
+      if (event) {
+        eventSlug = event.slug;
+      }
+    }
+
+    const pkg = this.packageRepository.create({
+      ...dto,
+      slug,
+      eventSlug,
+      eventId,
+    });
     return this.saveOrConflict(pkg);
   }
 
   async update(id: number, dto: UpdatePackageDto): Promise<EventPackageEntity> {
     const pkg = await this.findOne(id);
     Object.assign(pkg, dto);
+
+    if (dto.eventId !== undefined && dto.eventId !== null) {
+      pkg.eventId = dto.eventId;
+      const event = await this.eventRepository.findOne({ where: { id: dto.eventId } });
+      if (event) {
+        pkg.eventSlug = event.slug;
+      }
+    }
+
     return this.saveOrConflict(pkg);
   }
 
   async remove(id: number): Promise<{ message: string }> {
     const pkg = await this.findOne(id);
-    try {
-      await this.packageRepository.remove(pkg);
-    } catch (error) {
-      // applications.packageId references this row (ON DELETE RESTRICT)
-      if (isForeignKeyViolation(error)) {
-        throw new ConflictException(
-          'This package has applications and cannot be deleted. Deactivate it instead.',
-        );
-      }
-      throw error;
-    }
+    await this.packageRepository.softDelete(pkg.id);
     return { message: `Package with ID ${id} deleted successfully` };
   }
 

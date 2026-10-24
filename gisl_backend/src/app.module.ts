@@ -16,6 +16,8 @@ import { CountriesModule } from './countries/countries.module.js';
 import { ContactModule } from './contact/contact.module.js';
 import { PackagesModule } from './packages/packages.module.js';
 import { ApplicationsModule } from './applications/applications.module.js';
+import { EventsModule } from './events/events.module.js';
+import { StorageModule } from './common/storage/storage.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -27,6 +29,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       envFilePath: ['.env'],
       cache: true,
     }),
+    StorageModule,
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) =>
@@ -40,6 +43,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ContactModule,
     PackagesModule,
     ApplicationsModule,
+    EventsModule,
   ],
   controllers: [],
   providers: [],

@@ -5,7 +5,7 @@ import AdminLayout from "@/components/layout/AdminLayout";
 import http from "@/lib/api/http";
 import { ENDPOINTS } from "@/lib/api/endpoint";
 import { toaster } from "@/lib/utils/toaster";
-import Button from "@/components/ui/Button";
+import { Button, Input } from "@/components/ui";
 
 interface BackupAdminData {
   id?: number;
@@ -123,43 +123,32 @@ export default function BackupAdminPage() {
           </div>
         ) : (
           <form onSubmit={handleSave} className="flex flex-col gap-5 font-chivo text-sm">
-            <div className="flex flex-col gap-1.5">
-              <label className="font-semibold text-[#0B1F44]">Name</label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Backup Administrator"
-                className="w-full px-4 py-2.5 rounded-xl border border-[#D1D5DB] focus:border-2 focus:border-[#1E4FB8] outline-none"
-              />
-            </div>
+            <Input
+              label="Name"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Backup Administrator"
+            />
 
-            <div className="flex flex-col gap-1.5">
-              <label className="font-semibold text-[#0B1F44]">Email Address</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="backup.admin@gisl.org"
-                className="w-full px-4 py-2.5 rounded-xl border border-[#D1D5DB] focus:border-2 focus:border-[#1E4FB8] outline-none"
-              />
-            </div>
+            <Input
+              label="Email Address"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="backup.admin@gisl.org"
+            />
 
-            <div className="flex flex-col gap-1.5">
-              <label className="font-semibold text-[#0B1F44]">
-                {data?.id ? "New Password (leave blank to keep current)" : "Password *"}
-              </label>
-              <input
-                type="password"
-                required={!data?.id}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full px-4 py-2.5 rounded-xl border border-[#D1D5DB] focus:border-2 focus:border-[#1E4FB8] outline-none"
-              />
-            </div>
+            <Input
+              label={data?.id ? "New Password" : "Password"}
+              type="password"
+              required={!data?.id}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••••"
+              helperText={data?.id ? "Leave blank to keep current password" : undefined}
+            />
 
             <div className="pt-4 border-t border-[#F1F5F9] flex justify-end">
               <Button

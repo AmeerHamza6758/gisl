@@ -1,10 +1,12 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { resolve } from 'node:path';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: ['error', 'warn', 'log'],
     // Keeps req.rawBody for Stripe webhook signature verification
     rawBody: true,
@@ -14,8 +16,14 @@ async function bootstrap() {
   const port = config.get<number>('app.port') || 3000;
   const apiPrefix = config.get<string>('app.apiPrefix') || 'api/v1';
   const frontendUrl = config.get<string>('app.frontendUrl') || 'http://localhost:3001';
+  const storageDir = resolve(config.get<string>('storage.localDir') || 'storage');
 
   app.setGlobalPrefix(apiPrefix);
+
+  // Serve static assets from storage directory for uploads
+  app.useStaticAssets(storageDir, {
+    prefix: '/uploads/',
+  });
 
   const allowedOrigins: (string | RegExp)[] = [
     frontendUrl,

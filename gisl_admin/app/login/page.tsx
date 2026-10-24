@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import Button from "@/components/ui/Button";
+import { Button, Input } from "@/components/ui";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function LoginPage() {
@@ -81,56 +81,44 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-6 w-full">
-            <div className="flex flex-col gap-2">
-              <label className="flex items-center gap-1 font-chivo font-medium text-[14px] leading-5 text-[#0B1F44]">
-                <span>Email</span>
-                <span className="text-[#DC2626]">*</span>
-              </label>
-              <div className="w-full h-12 bg-white border-2 border-[#D1D5DB] rounded-xl px-4 flex items-center gap-3 focus-within:border-[#1E4FB8] transition-colors">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5 w-full">
+            <Input
+              label="Email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@globalinstituteforsustainableleadership.org"
+              leftIcon={
                 <Image
                   src="/icons/mail.svg"
                   alt="Email"
                   width={16}
                   height={16}
-                  className="shrink-0"
                 />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@globalinstituteforsustainableleadership.org"
-                  className="w-full bg-transparent font-chivo text-[15px] sm:text-[16px] text-[#0B1F44] placeholder-[#868D99] focus:outline-none"
-                />
-              </div>
-            </div>
+              }
+            />
 
-            <div className="flex flex-col gap-2">
-              <label className="flex items-center gap-1 font-chivo font-medium text-[14px] leading-5 text-[#0B1F44]">
-                <span>Password</span>
-                <span className="text-[#DC2626]">*</span>
-              </label>
-              <div className="w-full h-12 bg-white border-2 border-[#D1D5DB] rounded-xl px-4 flex items-center gap-3 focus-within:border-[#1E4FB8] transition-colors">
+            <Input
+              label="Password"
+              type={showPassword ? "text" : "password"}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••"
+              leftIcon={
                 <Image
                   src="/icons/lock.svg"
                   alt="Lock"
                   width={16}
                   height={16}
-                  className="shrink-0"
                 />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••"
-                  className="w-full bg-transparent font-chivo text-[15px] sm:text-[16px] text-[#0B1F44] placeholder-[#868D99] focus:outline-none"
-                />
+              }
+              rightIcon={
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="p-1 text-[#6B7280] hover:text-[#0B1F44] transition-colors cursor-pointer shrink-0"
+                  className="p-1 text-[#6B7280] hover:text-[#0B1F44] transition-colors cursor-pointer"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   <Image
@@ -140,8 +128,8 @@ export default function LoginPage() {
                     height={16}
                   />
                 </button>
-              </div>
-            </div>
+              }
+            />
 
             <Button
               type="submit"

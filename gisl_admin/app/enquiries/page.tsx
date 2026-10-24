@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import AdminLayout from "@/components/layout/AdminLayout";
-import Pagination from "@/components/ui/Pagination";
-import { useContactAdmin } from "@/hooks/useContactAdmin";
+import Pagination from "@/components/common/Pagination";
+import { useContactAdmin, type ContactEnquiry } from "@/hooks/useContactAdmin";
+import { useCountryNames } from "@/hooks/useCountryNames";
 import Button from "@/components/ui/Button";
+import EnquiryDrawer from "./_components/EnquiryDrawer";
 
 const STATUS_FILTERS = [
   { label: "All", value: "" },
@@ -16,6 +19,8 @@ const STATUS_FILTERS = [
 
 export default function EnquiriesPage() {
   const [selectedStatus, setSelectedStatus] = useState("");
+  const [selectedEnquiry, setSelectedEnquiry] = useState<ContactEnquiry | null>(null);
+  const { nameOf } = useCountryNames();
   const {
     enquiries,
     pagination,
@@ -33,6 +38,22 @@ export default function EnquiriesPage() {
       status: status || undefined,
       page: 1,
     });
+  };
+
+  const handleStatusUpdate = async (id: number, status: string) => {
+    await updateStatus(id, status);
+    if (selectedEnquiry && selectedEnquiry.id === id) {
+      setSelectedEnquiry((prev) =>
+        prev ? { ...prev, status: status as ContactEnquiry["status"] } : null
+      );
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    await deleteEnquiry(id);
+    if (selectedEnquiry && selectedEnquiry.id === id) {
+      setSelectedEnquiry(null);
+    }
   };
 
   return (
@@ -60,11 +81,10 @@ export default function EnquiriesPage() {
                   key={f.label}
                   type="button"
                   onClick={() => handleFilterChange(f.value)}
-                  className={`px-3.5 py-1.5 rounded-xl font-chivo text-xs font-semibold transition-all cursor-pointer ${
-                    isSelected
-                      ? "bg-[#1E4FB8] text-white shadow-xs"
-                      : "bg-[#F8FAFC] text-[#6B7280] hover:bg-[#E2E8F0] hover:text-[#0B1F44]"
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-xl font-chivo text-xs font-semibold transition-all cursor-pointer ${isSelected
+                    ? "bg-[#1E4FB8] text-white shadow-xs"
+                    : "bg-[#F8FAFC] text-[#6B7280] hover:bg-[#E2E8F0] hover:text-[#0B1F44]"
+                    }`}
                 >
                   {f.label}
                 </button>
@@ -90,54 +110,44 @@ export default function EnquiriesPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
-                    <th className="py-4 px-6">Sender Details</th>
-                    <th className="py-4 px-6">Reason</th>
-                    <th className="py-4 px-6">Message</th>
-                    <th className="py-4 px-6">Status</th>
+                  <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-sm font-bold uppercase tracking-wider text-[#6B7280]">
+                    <th className="py-4 px-6 text-left">Full Name</th>
+                    <th className="py-4 px-6 text-left">Email</th>
+                    <th className="py-4 px-6 text-left">Country</th>
+                    <th className="py-4 px-6 text-left">Reason</th>
+                    <th className="py-4 px-6 text-left">Status</th>
                     <th className="py-4 px-6 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F5F9] font-chivo text-sm">
                   {enquiries.map((e) => (
                     <tr key={e.id} className="hover:bg-[#F8FAFC]/80 transition-colors">
-                      <td className="py-4 px-6 align-top">
-                        <div className="flex flex-col">
-                          <span className="font-montserrat font-bold text-[#0B1F44]">
-                            {e.fullName}
-                          </span>
-                          <span className="text-xs text-[#6B7280]">{e.email}</span>
-                          <span className="text-[11px] text-[#94A3B8] mt-1 font-mono">
-                            Country: {e.countryCode}
-                          </span>
-                        </div>
+                      <td className="py-4 px-6 text-xs text-[#0B1F44] font-medium">
+                        {e.fullName}
                       </td>
+                      <td className="py-4 px-6 text-xs text-[#6B7280]">{e.email}</td>
 
-                      <td className="py-4 px-6 align-top">
+                      <td className="py-4 px-6 text-xs text-[#6B7280]">
+                        {nameOf(e.countryCode)}
+                      </td>
+                      <td className="py-4 px-6">
                         <span className="inline-block px-2.5 py-1 rounded-md text-xs font-semibold bg-[#F0F5FE] text-[#1E4FB8] border border-[#E6EEFC]">
                           {e.reason}
                         </span>
                       </td>
 
-                      <td className="py-4 px-6 align-top max-w-md">
-                        <p className="text-xs text-[#334155] leading-relaxed line-clamp-3">
-                          {e.message}
-                        </p>
-                      </td>
-
-                      <td className="py-4 px-6 align-top">
+                      <td className="py-4 px-6 align-middle">
                         <select
                           value={e.status}
-                          onChange={(ev) => updateStatus(e.id, ev.target.value)}
-                          className={`text-xs font-bold rounded-lg px-2.5 py-1.5 border outline-none cursor-pointer ${
-                            e.status === "NEW"
-                              ? "bg-[#FFF6D6] text-[#D97706] border-[#FFD34D]"
-                              : e.status === "IN_PROGRESS"
+                          onChange={(ev) => handleStatusUpdate(e.id, ev.target.value)}
+                          className={`text-xs font-bold rounded-lg px-2.5 py-1.5 border outline-none cursor-pointer ${e.status === "NEW"
+                            ? "bg-[#FFF6D6] text-[#D97706] border-[#FFD34D]"
+                            : e.status === "IN_PROGRESS"
                               ? "bg-[#E6EEFC] text-[#1E4FB8] border-[#93C5FD]"
                               : e.status === "RESOLVED"
-                              ? "bg-green-100 text-green-700 border-green-300"
-                              : "bg-gray-100 text-gray-600 border-gray-300"
-                          }`}
+                                ? "bg-green-100 text-green-700 border-green-300"
+                                : "bg-gray-100 text-gray-600 border-gray-300"
+                            }`}
                         >
                           <option value="NEW">NEW</option>
                           <option value="IN_PROGRESS">IN_PROGRESS</option>
@@ -146,22 +156,31 @@ export default function EnquiriesPage() {
                         </select>
                       </td>
 
-                      <td className="py-4 px-6 align-top text-right">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (window.confirm("Are you sure you want to delete this enquiry?")) {
-                              deleteEnquiry(e.id);
-                            }
-                          }}
-                          className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                          aria-label="Delete enquiry"
-                        >
-                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="3 6 5 6 21 6" />
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                          </svg>
-                        </button>
+                      <td className="py-4 px-6 align-middle text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedEnquiry(e)}
+                            className="p-1.5 text-[#1E4FB8] hover:bg-[#F0F5FE] rounded-lg transition-colors cursor-pointer"
+                            aria-label="View enquiry details"
+                            title="View enquiry details"
+                          >
+                            <Image src="/icons/view.svg" alt="View" width={18} height={18} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm("Are you sure you want to delete this enquiry?")) {
+                                handleDelete(e.id);
+                              }
+                            }}
+                            className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            aria-label="Delete enquiry"
+                            title="Delete enquiry"
+                          >
+                            <Image src="/icons/delete.svg" alt="Delete" width={18} height={18} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -180,6 +199,17 @@ export default function EnquiriesPage() {
           )}
         </div>
       </div>
+
+      {selectedEnquiry && (
+        <EnquiryDrawer
+          enquiry={selectedEnquiry}
+          countryName={nameOf(selectedEnquiry.countryCode)}
+          onClose={() => setSelectedEnquiry(null)}
+          onUpdateStatus={handleStatusUpdate}
+          onDelete={handleDelete}
+        />
+      )}
     </AdminLayout>
   );
 }
+

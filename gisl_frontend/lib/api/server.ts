@@ -1,6 +1,4 @@
-import { API_BASE_URL } from "./config";
 
-/** Error thrown by server-side API calls; `status` lets pages map 404 → notFound() */
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -17,12 +15,8 @@ interface ApiEnvelope<T> {
   message: string;
 }
 
-/**
- * GET from the backend in Server Components. Uncached on purpose (prices and
- * availability change from the admin panel), so callers render it inside <Suspense>.
- */
 export async function serverGet<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
     headers: { Accept: "application/json" },
   });
   const body = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;

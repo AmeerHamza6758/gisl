@@ -19,7 +19,7 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 @UseGuards(JwtAuthGuard)
 @Controller('faqs')
 export class FaqsController {
-  constructor(private readonly faqsService: FaqsService) {}
+  constructor(private readonly faqsService: FaqsService) { }
 
   @Post()
   create(@Body() createFaqDto: CreateFaqDto) {
@@ -28,9 +28,11 @@ export class FaqsController {
 
   @Public()
   @Get()
-  findAll(@Query('all') all?: string) {
+  findAll(
+    @Query('eventId') eventId?: string,
+  ) {
     return this.faqsService.findAll({
-      all: all === 'true',
+      eventId: eventId && !isNaN(Number(eventId)) ? parseInt(eventId, 10) : undefined,
     });
   }
 

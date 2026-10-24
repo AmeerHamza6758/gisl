@@ -4,13 +4,23 @@ import { useState } from "react";
 import { useFaqs } from "@/hooks/useFaqs";
 
 
-export default function Faqs() {
+interface FaqsProps {
+  eventId?: number;
+  title?: string;
+  subtitle?: string;
+}
+
+export default function Faqs({ eventId, title, subtitle }: FaqsProps = {}) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const { faqs, isLoading } = useFaqs();
+  const { faqs, isLoading } = useFaqs(eventId);
 
   const toggleFAQ = (index: number) => {
     setActiveIndex(activeIndex === index ? null : index);
   };
+
+  const defaultSubtitle = eventId
+    ? "Quick answers about this event and applications."
+    : "Quick answers about GISL and our programmes.";
 
   return (
     <section className="py-16 lg:py-24">
@@ -21,12 +31,13 @@ export default function Faqs() {
             FAQ
           </div>
           <h2 className="text-[32px] leading-10 lg:text-[44px] lg:leading-normal font-bold text-[#0B1F44] font-montserrat">
-            Frequently Asked Questions
+            {title || "Frequently Asked Questions"}
           </h2>
           <p className="font-normal text-sm text-[#6B7280]">
-            Quick answers about taking part in the World Sustainability Forum 2027.
+            {subtitle || defaultSubtitle}
           </p>
         </div>
+
 
         <div className="w-full lg:w-[70%]">
           {isLoading && faqs.length === 0 ? (

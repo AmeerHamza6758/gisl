@@ -68,11 +68,7 @@ function PillarIcon({ name, color }: { name: string; color: string }) {
 export default function EventAbout({
   eyebrow = "About the forum",
   heading = "A platform built on dialogue, not competition",
-  paragraphs = [
-    "The World Sustainability Forum (WSF) is an international, multi-stakeholder platform that brings together young leaders, sustainability professionals, entrepreneurs, researchers, innovators, civil society representatives, and changemakers from around the world.",
-    "Hosted in Baku, Azerbaijan, the Forum is a space for open dialogue on the environmental, economic, technological, and social challenges shaping our future. Participants explore how governments, businesses, universities, communities, and young people can work together to accelerate sustainable development.",
-    "The Forum also gives participants opportunities to exchange experiences, present ideas and initiatives, build international connections, and explore pathways for turning sustainability discussions into meaningful action.",
-  ],
+  paragraphs = [],
   pillars = defaultEventPillars,
 }: EventAboutProps) {
   const [lead, ...rest] = paragraphs;
@@ -96,10 +92,10 @@ export default function EventAbout({
 
           <div className="flex flex-1 flex-col gap-4">
             {lead && (
-              <p className="text-base leading-7 text-[var(--grey-900)] md:text-lg md:leading-7">{lead}</p>
+              <p className="text-base leading-7 text-[var(--grey-900)] md:text-lg md:leading-7 whitespace-pre-wrap">{lead}</p>
             )}
-            {rest.map((paragraph) => (
-              <p key={paragraph.slice(0, 32)} className="text-base leading-6 text-[var(--grey-600)]">
+            {rest.map((paragraph, idx) => (
+              <p key={`${idx}-${paragraph.slice(0, 16)}`} className="text-base leading-6 text-[var(--grey-600)] whitespace-pre-wrap">
                 {paragraph}
               </p>
             ))}

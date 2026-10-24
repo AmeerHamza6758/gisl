@@ -75,7 +75,7 @@ function ApplyForm({
   const form = useApplyForm();
   const checkout = useApplicationCheckout(slug, pkg.slug);
   const amountLabel = formatPrice(pkg.price, pkg.currency);
-  const feeTitle = `${pkg.shortName} · ${pkg.priceNote ?? "Fee"}`;
+  const feeTitle = `${pkg.badge} · ${pkg.priceNote ?? "Fee"}`;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

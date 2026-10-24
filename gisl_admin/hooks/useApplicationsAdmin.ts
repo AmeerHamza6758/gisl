@@ -17,7 +17,7 @@ export interface Application {
   reference: string;
   eventSlug: string;
   packageId: number;
-  package: Pick<EventPackage, "id" | "slug" | "shortName"> & Partial<EventPackage>;
+  package: Pick<EventPackage, "id" | "slug" | "badge"> & Partial<EventPackage>;
   fullName: string;
   email: string;
   phoneCode: string;

@@ -9,7 +9,7 @@ export class PackagesController {
 
   @Get()
   findAll(@Query() query: QueryPackagesDto) {
-    return this.packagesService.findPublic(query.event);
+    return this.packagesService.findPublic(query.event, query.eventId);
   }
 
   @Get(':slug')

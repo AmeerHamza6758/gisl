@@ -17,7 +17,7 @@ export class CreatePackagesAndApplications1792071388805 implements MigrationInte
       createEnum('event_packages_icontype_enum', ['AWARD', 'TICKET', 'PRESENTATION', 'MAIL']),
     );
     await queryRunner.query(`
-      CREATE TABLE "event_packages" (
+      CREATE TABLE IF NOT EXISTS "event_packages" (
         "id" SERIAL NOT NULL,
         "eventSlug" character varying(100) NOT NULL,
         "slug" character varying(100) NOT NULL,
@@ -41,7 +41,7 @@ export class CreatePackagesAndApplications1792071388805 implements MigrationInte
       )
     `);
     await queryRunner.query(
-      `CREATE INDEX "IDX_event_packages_eventSlug" ON "event_packages" ("eventSlug")`,
+      `CREATE INDEX IF NOT EXISTS "IDX_event_packages_eventSlug" ON "event_packages" ("eventSlug")`,
     );
 
     /* ---------- applications ---------- */
@@ -68,7 +68,7 @@ export class CreatePackagesAndApplications1792071388805 implements MigrationInte
       ]),
     );
     await queryRunner.query(`
-      CREATE TABLE "applications" (
+      CREATE TABLE IF NOT EXISTS "applications" (
         "id" SERIAL NOT NULL,
         "reference" character varying(40) NOT NULL,
         "eventSlug" character varying(100) NOT NULL,
@@ -100,20 +100,20 @@ export class CreatePackagesAndApplications1792071388805 implements MigrationInte
       )
     `);
     await queryRunner.query(
-      `CREATE UNIQUE INDEX "UQ_applications_reference" ON "applications" ("reference")`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS "UQ_applications_reference" ON "applications" ("reference")`,
     );
     await queryRunner.query(
-      `CREATE UNIQUE INDEX "UQ_applications_stripePaymentIntentId" ON "applications" ("stripePaymentIntentId")`,
+      `CREATE UNIQUE INDEX IF NOT EXISTS "UQ_applications_stripePaymentIntentId" ON "applications" ("stripePaymentIntentId")`,
     );
     await queryRunner.query(
-      `CREATE INDEX "IDX_applications_event_email" ON "applications" ("eventSlug", "email")`,
+      `CREATE INDEX IF NOT EXISTS "IDX_applications_event_email" ON "applications" ("eventSlug", "email")`,
     );
     await queryRunner.query(
-      `CREATE INDEX "IDX_applications_status" ON "applications" ("status")`,
+      `CREATE INDEX IF NOT EXISTS "IDX_applications_status" ON "applications" ("status")`,
     );
     // One paid application per email per event
     await queryRunner.query(`
-      CREATE UNIQUE INDEX "UQ_applications_paid_event_email" ON "applications" ("eventSlug", "email")
+      CREATE UNIQUE INDEX IF NOT EXISTS "UQ_applications_paid_event_email" ON "applications" ("eventSlug", "email")
       WHERE "paymentStatus" = 'PAID'
     `);
   }

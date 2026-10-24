@@ -11,9 +11,9 @@ const PACKAGES: DeepPartial<EventPackageEntity>[] = [
   {
     slug: 'fully-funded',
     name: 'Apply for Consideration as a Fully Funded Participant',
-    shortName: 'Fully Funded',
-    badge: 'FULLY FUNDED',
-    subBadge: 'Limited places',
+    badge: 'Fully Funded',
+    subBadge: 'Limited seats',
+    totalSeats: 100,
     price: 1849,
     priceNote: 'Application fee',
     notice:
@@ -39,8 +39,8 @@ const PACKAGES: DeepPartial<EventPackageEntity>[] = [
   {
     slug: 'forum-delegate',
     name: 'Secure Your Place as a Forum Delegate',
-    shortName: 'Direct Entrance',
-    badge: 'DIRECT ENTRANCE',
+    badge: 'Direct Entrance',
+    totalSeats: 100,
     price: 60000,
     iconType: PackageIconType.TICKET,
     order: 1,
@@ -60,8 +60,8 @@ const PACKAGES: DeepPartial<EventPackageEntity>[] = [
   {
     slug: 'forum-access',
     name: 'Participate in the World Sustainability Forum',
-    shortName: 'Forum Access',
-    badge: 'FORUM ACCESS',
+    badge: 'Forum Access',
+    totalSeats: 250,
     price: 19900,
     iconType: PackageIconType.PRESENTATION,
     order: 2,
@@ -80,8 +80,7 @@ const PACKAGES: DeepPartial<EventPackageEntity>[] = [
   {
     slug: 'invitation-letter',
     name: 'Get invitation letter',
-    shortName: 'Invitation Letter',
-    badge: 'INVITATION LETTER',
+    badge: 'Invitation Letter',
     price: 9900,
     iconType: PackageIconType.MAIL,
     order: 3,

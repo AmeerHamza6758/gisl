@@ -13,21 +13,28 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { trim, trimLower, trimUpper } from '../../common/utils/transforms.js';
+import { emptyOrIntToNull, emptyToNull, trim, trimLower, trimUpper } from '../../common/utils/transforms.js';
 import { PackageIconType } from '../entities/event-package.entity.js';
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export class CreatePackageDto {
   @Transform(trimLower)
+  @IsOptional()
   @Matches(SLUG_PATTERN, { message: 'eventSlug must be lowercase letters, numbers and dashes' })
   @MaxLength(100)
-  eventSlug: string;
+  eventSlug?: string;
+
+  @IsOptional()
+  @IsInt()
+  eventId?: number | null;
 
   @Transform(trimLower)
+
+  @IsOptional()
   @Matches(SLUG_PATTERN, { message: 'slug must be lowercase letters, numbers and dashes' })
   @MaxLength(100)
-  slug: string;
+  slug?: string;
 
   @Transform(trim)
   @IsString()
@@ -39,21 +46,20 @@ export class CreatePackageDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)
-  shortName: string;
-
-  @Transform(trim)
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(100)
   badge: string;
 
-  @Transform(trim)
-  @IsString()
+  @Transform(emptyToNull)
   @IsOptional()
+  @IsString()
   @MaxLength(100)
-  subBadge?: string;
+  subBadge?: string | null;
 
-  /** In cents: 1849 = $18.49 */
+  @Transform(emptyOrIntToNull)
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  totalSeats?: number | null;
+
   @IsInt()
   @Min(0)
   price: number;
@@ -64,17 +70,17 @@ export class CreatePackageDto {
   @IsOptional()
   currency?: string;
 
-  @Transform(trim)
-  @IsString()
+  @Transform(emptyToNull)
   @IsOptional()
+  @IsString()
   @MaxLength(150)
-  priceNote?: string;
+  priceNote?: string | null;
 
-  @Transform(trim)
-  @IsString()
+  @Transform(emptyToNull)
   @IsOptional()
+  @IsString()
   @MaxLength(1000)
-  notice?: string;
+  notice?: string | null;
 
   @IsArray()
   @ArrayMaxSize(30)

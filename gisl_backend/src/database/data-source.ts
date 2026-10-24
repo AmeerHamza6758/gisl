@@ -6,6 +6,7 @@ import { FaqEntity } from '../faqs/entities/faq.entity.js';
 import { ContactEnquiryEntity } from '../contact/entities/contact-enquiry.entity.js';
 import { EventPackageEntity } from '../packages/entities/event-package.entity.js';
 import { ApplicationEntity } from '../applications/entities/application.entity.js';
+import { EventEntity } from '../events/entities/event.entity.js';
 
 dotenvConfig();
 
@@ -16,7 +17,14 @@ export const AppDataSource = new DataSource({
   username: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  entities: [UserEntity, FaqEntity, ContactEnquiryEntity, EventPackageEntity, ApplicationEntity],
+  entities: [
+    UserEntity,
+    FaqEntity,
+    ContactEnquiryEntity,
+    EventPackageEntity,
+    ApplicationEntity,
+    EventEntity,
+  ],
   migrations: ['src/database/migrations/*.ts'],
   synchronize: false,
   logging: true,

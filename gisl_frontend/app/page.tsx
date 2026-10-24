@@ -9,6 +9,7 @@ import WhoWeAre from "./components/WhoWeAre";
 import PackagePriceList from "./components/events/PackagePriceList";
 import Link from "next/link";
 import { ROUTES, SECTION_IDS } from "@/lib/routes";
+import { getFeaturedEvent, getEvents } from "@/lib/api/events";
 
 const tickerItems = [
   "Sustainable Cities",
@@ -21,7 +22,55 @@ const tickerItems = [
   "Green Transition",
 ];
 
-export default function Home() {
+function formatEventDates(startDate?: string, endDate?: string): string | undefined {
+  if (!startDate || !endDate) return undefined;
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) return undefined;
+
+  const startDay = start.getDate();
+  const endDay = end.getDate();
+  const month = end.toLocaleDateString("en-GB", { month: "long" });
+  const year = end.getFullYear();
+
+  if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
+    return `${startDay}–${endDay} ${month} ${year}`;
+  }
+  return `${startDay} ${start.toLocaleDateString("en-GB", { month: "short" })} – ${endDay} ${month} ${year}`;
+}
+
+function formatDeadline(deadline?: string): string | undefined {
+  if (!deadline) return undefined;
+  const d = new Date(deadline);
+  if (isNaN(d.getTime())) return undefined;
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export default async function Home() {
+  const [featuredEvent, allEvents] = await Promise.all([
+    getFeaturedEvent().catch(() => null),
+    getEvents().catch(() => null),
+  ]);
+  const activeEvent = featuredEvent || (allEvents && allEvents.length > 0 ? allEvents[0] : null);
+
+  const eventDates = formatEventDates(activeEvent?.startDate, activeEvent?.endDate);
+  const deadlineLabel = formatDeadline(activeEvent?.applicationDeadline);
+  const locationLabel =
+    activeEvent?.hostCity && activeEvent?.hostCountry
+      ? `${activeEvent.hostCity}, ${activeEvent.hostCountry}`
+      : undefined;
+
+  const durationDays =
+    activeEvent?.startDate && activeEvent?.endDate
+      ? Math.max(
+        1,
+        Math.round(
+          (new Date(activeEvent.endDate).getTime() - new Date(activeEvent.startDate).getTime()) /
+          86_400_000
+        ) + 1
+      )
+      : null;
+
   return (
     <main>
 
@@ -31,7 +80,9 @@ export default function Home() {
           <div className="flex items-start gap-6 flex-col sm:gap-8">
             <div className="flex items-center gap-3">
               <div className="w-16 h-0.5 shrink-0 bg-[var(--color-yellow-600)]"></div>
-              <strong className="font-medium text-sm leading-5 uppercase text-white/90 font-chivo">WORLD SUSTAINABILITY FORUM 2027</strong>
+              <strong className="font-medium text-sm leading-5 uppercase text-white/90 font-chivo">
+                {activeEvent?.name?.toUpperCase() ?? ""}
+              </strong>
             </div>
             <h1 className="text-[36px] leading-[44px] sm:text-[48px] sm:leading-[56px] lg:text-[56px] lg:leading-16 font-bold text-white font-montserrat">
               Leading Today. <br /> <span className="text-[var(--color-yellow-600)]">Sustaining Tomorrow.</span>
@@ -39,7 +90,7 @@ export default function Home() {
 
             <p className="text-base leading-6 sm:text-[18px] sm:leading-7 text-white/80">GISL brings people together to learn, lead, and act on the world’s most pressing sustainability challenges through dialogue, collaboration, and long-term thinking.</p>
 
-            <Button variant="primary" iconPosition="right" href={ROUTES.eventPackages()}>
+            <Button variant="primary" iconPosition="right" href={ROUTES.eventPackages(activeEvent?.slug ?? "")}>
               Apply Now
             </Button>
 
@@ -48,7 +99,9 @@ export default function Home() {
             </div>
             <div className="grid w-full grid-cols-2 gap-6 sm:flex sm:w-auto sm:items-center sm:gap-12">
               <div className="flex flex-col gap-1">
-                <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">4 Days</p>
+                <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">
+                  {durationDays ? `${durationDays} ${durationDays === 1 ? "Day" : "Days"}` : "4 Days"}
+                </p>
                 <p className="text-[12px] text-white/60 leading-4">OF DIALOGUE & WORKSHOPS</p>
               </div>
               <div className="flex flex-col gap-1">
@@ -56,29 +109,65 @@ export default function Home() {
                 <p className="text-[12px] text-white/60 leading-4">KEY FORUM THEMES</p>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">10–13</p>
-                <p className="text-[12px] text-white/60 leading-4">MARCH 2027</p>
+                <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">
+                  {activeEvent?.startDate && activeEvent?.endDate
+                    ? `${new Date(activeEvent.startDate).getDate()}–${new Date(activeEvent.endDate).getDate()}`
+                    : ""}
+                </p>
+                <p className="text-[12px] text-white/60 leading-4">
+                  {activeEvent?.endDate
+                    ? new Date(activeEvent.endDate)
+                      .toLocaleDateString("en-GB", { month: "long", year: "numeric" })
+                      .toUpperCase()
+                    : ""}
+                </p>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">Baku</p>
-                <p className="text-[12px] text-white/60 leading-4">AZERBAIJAN</p>
+                <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">
+                  {activeEvent?.hostCity ?? ""}
+                </p>
+                <p className="text-[12px] text-white/60 leading-4">
+                  {activeEvent?.hostCountry?.toUpperCase() ?? ""}
+                </p>
               </div>
             </div>
           </div>
-          <div className="w-full p-6 sm:p-8 lg:w-auto rounded-[var(--radius-md)] border border-white/16 bg-[var(--navy-900)]/60 backdrop-blur-xl 
-        flex flex-col items-start gap-4">
-            <p className="text-[12px] text-white/70 ">FEATURED PROGRAMME</p>
-            <h2 className="text-[36px] leading-11 sm:text-[44px] sm:leading-13 font-bold font-montserrat text-white">WSF 2027</h2>
-            <p className="text-sm leading-5 font-normal text-white/85">A 4-day flagship gathering of young leaders, sustainability practitioners and policy experts in Baku, Azerbaijan.</p>
-            <div className="h-px bg-white/16 w-full"></div>
-            <p className="text-sm leading-5 font-medium text-[var(--color-yellow-600)]">Applications close 15 Feb 2027</p>
-            <Link href={ROUTES.event()} className="flex items-center gap-2 text-sm font-medium leading-5 text-white cursor-pointer hover:underline">See forum details <img src={'/icons/arrow-right-light.svg'} alt="" width={20} height={20} /></Link>
+          <div className="box-border flex flex-col items-start p-[32px] gap-[16px] w-[340px] max-w-full h-[315px] bg-[rgba(11,31,68,0.6)] border border-[rgba(255,255,255,0.16)] backdrop-blur-[12px] rounded-[12px] shrink-0">
+            <span className="font-chivo font-normal text-[12px] leading-[16px] text-white opacity-70 h-[16px] flex-none">
+              FEATURED PROGRAMME
+            </span>
+            <h2 className="font-montserrat font-bold text-[44px] leading-[52px] text-white h-[52px] flex-none truncate max-w-full">
+              {activeEvent?.shortName ?? ""}
+            </h2>
+            <p className="font-chivo font-normal text-[14px] leading-[20px] text-white opacity-[0.85] self-stretch w-full max-w-[274px] h-[60px] line-clamp-3 overflow-hidden flex-none">
+              {activeEvent?.description ?? ""}
+            </p>
+            <div className="self-stretch w-full h-[1px] bg-[rgba(255,255,255,0.16)] shrink-0 flex-none" />
+            <p className="font-chivo font-medium text-[14px] leading-[20px] text-[#E0A800] h-[20px] flex-none truncate">
+              {activeEvent
+                ? activeEvent.isActive
+                  ? `Applications close ${deadlineLabel ?? ""}`
+                  : "Applications closed"
+                : ""}
+            </p>
+            <Link
+              href={ROUTES.event(activeEvent?.slug ?? "")}
+              className="flex flex-row items-center gap-[8px] p-0 h-[20px] flex-none group cursor-pointer hover:underline"
+            >
+              <span className="font-chivo font-medium text-[14px] leading-[20px] text-white flex-none">
+                See forum details
+              </span>
+              <img
+                src="/icons/arrow-right-light.svg"
+                alt=""
+                width={16}
+                height={16}
+                className="w-[16px] h-[16px] shrink-0 flex-none"
+              />
+            </Link>
           </div>
-
-
-
         </div>
-        {/* Slider / Continuous Marquee (Left to Right) */}
+        {/* Slider */}
         <div className="w-full overflow-hidden border-t border-white/10 bg-[#030A1ABF]/75 py-4">
           <style dangerouslySetInnerHTML={{
             __html: `
@@ -138,7 +227,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-
 
       {/* Whoe We are */}
       <WhoWeAre />
@@ -252,7 +340,10 @@ export default function Home() {
                 </h3>
               </div>
 
-              <PackagePriceList eventSlug="wsf-2027" />
+              <PackagePriceList
+                eventSlug={activeEvent?.slug}
+                initialPackages={activeEvent?.packages}
+              />
             </div>
 
             <div className="lg:col-span-4 bg-[#F4F6FA] border border-[#0B1F44]/[0.06] rounded-[20px] p-6 sm:p-8 flex flex-col justify-between gap-6 min-h-[360px]">
@@ -341,7 +432,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* 5. Credentials linked to demonstrable achievement */}
             <div className="lg:col-span-4 bg-[#F0F5FE] border border-[#0B1F44]/[0.06] rounded-[20px] p-6 sm:p-8 flex flex-col justify-between gap-6 min-h-[360px]">
               <div className="flex flex-col items-start gap-3">
                 <div className="w-12 h-12 bg-white rounded-xl shadow-[0px_8px_24px_rgba(11,31,68,0.06)] flex items-center justify-center shrink-0">
@@ -367,7 +457,7 @@ export default function Home() {
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="text-sm font-medium text-[#0B1F44] leading-tight truncate">Certificate of Participation</span>
-                  <span className="text-xs text-[#6B7280] truncate">World Sustainability Forum 2027</span>
+                  <span className="text-xs text-[#6B7280] truncate">{activeEvent?.name ?? "World Sustainability Forum"}</span>
                 </div>
               </div>
             </div>
@@ -378,7 +468,14 @@ export default function Home() {
       </section>
 
       {/* Counter */}
-      <TimerCounter deadline="2027-02-15T23:59:59" />
+      <TimerCounter
+        deadline={activeEvent?.applicationDeadline}
+        eventDates={eventDates}
+        location={locationLabel}
+        description={activeEvent?.resultsNotice ?? undefined}
+        eventSlug={activeEvent?.slug}
+        eventName={activeEvent?.shortName || activeEvent?.name}
+      />
       {/* 17 Goals */}
 
       <SustainableGoals />
@@ -400,58 +497,78 @@ export default function Home() {
               Explore upcoming international forums and leadership programmes bringing together emerging leaders, practitioners, and institutions from around the world.
             </p>
           </div>
-          <div className="w-full  bg-white/[0.05] border-2 border-white/14 rounded-[20px] p-6 sm:p-8 shadow-[0px_24px_48px_rgba(0,0,0,0.25)] flex flex-col-reverse lg:flex-row items-stretch lg:items-center justify-between gap-8">
-            <div className="flex-1 flex flex-col items-start gap-4 max-w-[700px] w-full">
+          <div className="upcoming-card w-full p-6 sm:p-8 flex flex-col-reverse lg:flex-row items-stretch lg:items-center justify-between gap-8 group">
+            <div className="relative z-10 flex-1 flex flex-col items-start gap-4 max-w-[700px] w-full">
               <span className="text-xs font-normal tracking-[0.08em] uppercase text-[#FFC107]">
                 Featured programme
               </span>
 
-              <h4 className="font-montserrat text-2xl sm:text-[28px] font-semibold text-white leading-tight sm:leading-[36px]">
-                World Sustainability Forum 2027
-              </h4>
+              <div className="flex items-center gap-3 flex-wrap">
+                {activeEvent?.logoUrl && (
+                  <img
+                    src={activeEvent.logoUrl}
+                    alt={activeEvent.shortName}
+                    className="w-9 h-9 rounded-lg object-contain bg-white/10 p-1 shrink-0"
+                  />
+                )}
+                <h4 className="font-montserrat text-2xl sm:text-[28px] font-semibold text-white leading-tight sm:leading-[36px]">
+                  {activeEvent?.name ?? ""}
+                </h4>
+              </div>
 
-              <p className="text-sm font-normal text-white/72 leading-5">
-                The World Sustainability Forum (WSF) is an international, multi-stakeholder platform that brings together young leaders, sustainability professionals, entrepreneurs, researchers, innovators, civil society representatives, and changemakers from around the world.
+              <p className="text-sm font-normal text-white/72 leading-relaxed line-clamp-3">
+                {activeEvent?.description ?? ""}
               </p>
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
-                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M14.6667 7.99967C14.6667 11.6816 11.6819 14.6663 8.00004 14.6663C4.31814 14.6663 1.33337 11.6816 1.33337 7.99967C1.33337 4.31778 4.31814 1.33301 8.00004 1.33301C11.6819 1.33301 14.6667 4.31778 14.6667 7.99967Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M8 4V8L10.6667 9.33333" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  <span>Application Deadline 15 February 2027</span>
-                </div>
+                {deadlineLabel && (
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
+                    <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path d="M14.6667 7.99967C14.6667 11.6816 11.6819 14.6663 8.00004 14.6663C4.31814 14.6663 1.33337 11.6816 1.33337 7.99967C1.33337 4.31778 4.31814 1.33301 8.00004 1.33301C11.6819 1.33301 14.6667 4.31778 14.6667 7.99967Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M8 4V8L10.6667 9.33333" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <span>Application Deadline {deadlineLabel}</span>
+                  </div>
+                )}
 
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
-                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  <span>Results within one week</span>
-                </div>
+                {activeEvent?.resultsNotice && (
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
+                    <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path d="M13.3333 4L6 11.3333L2.66667 8" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <span>{activeEvent.resultsNotice}</span>
+                  </div>
+                )}
 
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
-                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M3.33333 2.66699H12.6667C13.403 2.66699 14 3.26395 14 4.00033V13.3337C14 14.07 13.403 14.667 12.6667 14.667H3.33333C2.59695 14.667 2 14.07 2 13.3337V4.00033C2 3.26395 2.59695 2.66699 3.33333 2.66699Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M10.6667 1.33301V3.99967M5.33333 1.33301V3.99967M2 6.66634H14" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  <span>Event date 10–13 March 2027</span>
-                </div>
+                {eventDates && (
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
+                    <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path d="M3.33333 2.66699H12.6667C13.403 2.66699 14 3.26395 14 4.00033V13.3337C14 14.07 13.403 14.667 12.6667 14.667H3.33333C2.59695 14.667 2 14.07 2 13.3337V4.00033C2 3.26395 2.59695 2.66699 3.33333 2.66699Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M10.6667 1.33301V3.99967M5.33333 1.33301V3.99967M2 6.66634H14" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <span>Event date {eventDates}</span>
+                  </div>
+                )}
               </div>
 
               <div className="w-full pt-2">
-                <Button variant="primary" size="md" className="w-full justify-center" href={ROUTES.eventPackages()}>
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="w-full justify-center"
+                  href={ROUTES.eventPackages(activeEvent?.slug ?? "")}
+                >
                   Apply Now
                 </Button>
               </div>
             </div>
 
-            <div className="relative w-full lg:w-[400px] h-[240px] sm:h-[300px] lg:h-[352px] shrink-0 rounded-xl overflow-hidden shadow-lg">
+            <div className="relative z-10 w-full lg:w-[400px] h-[240px] sm:h-[300px] lg:h-[352px] shrink-0 rounded-xl overflow-hidden shadow-lg group-hover:shadow-[0px_12px_32px_rgba(255,193,7,0.15)] transition-shadow duration-300">
               <Image
                 src="/images/Baku photo (add image) 1.png"
-                alt="World Sustainability Forum Baku Azerbaijan"
+                alt={activeEvent?.name ?? "World Sustainability Forum"}
                 fill
-                className="object-cover"
+                className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 sizes="(max-width: 1024px) 100vw, 400px"
                 priority
               />
@@ -461,7 +578,7 @@ export default function Home() {
                   <path d="M13.3333 6.66634C13.3333 10.6663 7.99996 14.6663 7.99996 14.6663C7.99996 14.6663 2.66663 10.6663 2.66663 6.66634C2.66663 5.25185 3.22853 3.8953 4.22872 2.8951C5.22892 1.89491 6.58547 1.33301 7.99996 1.33301C9.41445 1.33301 10.771 1.89491 11.7712 2.8951C12.7714 3.8953 13.3333 5.25185 13.3333 6.66634Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
                   <path d="M10 6.66699C10 7.77156 9.10457 8.66699 8 8.66699C6.89543 8.66699 6 7.77156 6 6.66699C6 5.56242 6.89543 4.66699 8 4.66699C9.10457 4.66699 10 5.56242 10 6.66699Z" stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <span>Host country · Azerbaijan</span>
+                <span>Host country · {activeEvent?.hostCountry ?? "Azerbaijan"}</span>
               </div>
             </div>
           </div>

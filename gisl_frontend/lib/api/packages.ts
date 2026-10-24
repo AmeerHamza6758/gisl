@@ -3,16 +3,14 @@ import { serverGet } from "./server";
 
 export type PackageIconType = "AWARD" | "TICKET" | "PRESENTATION" | "MAIL";
 
-/** A participation category for an event, as returned by `GET /packages` */
 export interface EventPackage {
   id: number;
   eventSlug: string;
   slug: string;
   name: string;
-  shortName: string;
   badge: string;
   subBadge: string | null;
-  /** In cents: 1849 = $18.49 */
+  totalSeats: number | null;
   price: number;
   currency: string;
   priceNote: string | null;
@@ -24,14 +22,13 @@ export interface EventPackage {
   isActive: boolean;
 }
 
-const eventQuery = (eventSlug: string) => `?event=${encodeURIComponent(eventSlug)}`;
+const eventQuery = (eventSlug?: string) =>
+  eventSlug ? `?event=${encodeURIComponent(eventSlug)}` : "";
 
-/** Active packages for an event, in display order (Server Components only) */
-export function getEventPackages(eventSlug: string): Promise<EventPackage[]> {
+export function getEventPackages(eventSlug?: string): Promise<EventPackage[]> {
   return serverGet<EventPackage[]>(`${ENDPOINTS.PACKAGES.BASE}${eventQuery(eventSlug)}`);
 }
 
-/** One active package by slug, e.g. `?tier=forum-access` (Server Components only) */
 export function getEventPackage(eventSlug: string, slug: string): Promise<EventPackage> {
   return serverGet<EventPackage>(
     `${ENDPOINTS.PACKAGES.DETAIL(slug)}${eventQuery(eventSlug)}`,

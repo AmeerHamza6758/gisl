@@ -59,7 +59,7 @@ export default function ApplicationDrawer({
 
         <div className="p-6 flex flex-col gap-6 font-chivo text-sm">
           <Section title="Package & payment">
-            <Row label="Package">{a.package?.shortName ?? "—"}</Row>
+            <Row label="Package">{a.package?.badge ?? "—"}</Row>
             <Row label="Amount">{formatPrice(a.amount, a.currency)}</Row>
             <Row label="Paid at">{formatDate(a.paidAt)}</Row>
             <Row label="Submitted">{formatDate(a.createdAt)}</Row>

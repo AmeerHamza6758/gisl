@@ -1,10 +1,16 @@
 import axios from "axios";
-import { API_BASE_URL } from "./config";
+import { loader } from "@/lib/utils/loader";
 
-export { API_BASE_URL };
+declare module "axios" {
+  export interface AxiosRequestConfig {
+    showLoader?: boolean;
+    loaderText?: string;
+    loaderDelay?: number;
+  }
+}
 
 const http = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
   timeout: 30000,
   headers: {
     "Content-Type": "application/json",
@@ -12,8 +18,22 @@ const http = axios.create({
   },
 });
 
+http.interceptors.request.use((config) => {
+  if (typeof window !== "undefined" && config.showLoader) {
+    loader.show({
+      delay: config.loaderDelay ?? 300,
+      text: config.loaderText ?? "Loading...",
+    });
+  }
+  return config;
+});
+
 http.interceptors.response.use(
   (response) => {
+    if (typeof window !== "undefined" && response.config.showLoader) {
+      loader.hide();
+    }
+
     if (
       response.data &&
       typeof response.data === "object" &&
@@ -26,6 +46,10 @@ http.interceptors.response.use(
     return response;
   },
   (error) => {
+    if (typeof window !== "undefined" && error.config?.showLoader) {
+      loader.hide();
+    }
+
     const raw = error.response?.data?.message || error.message || "An unexpected error occurred";
     const formatted = Array.isArray(raw) ? raw.join(", ") : raw;
     return Promise.reject(new Error(formatted));
@@ -33,3 +57,4 @@ http.interceptors.response.use(
 );
 
 export default http;
+

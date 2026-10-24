@@ -115,7 +115,7 @@ export class ApplicationsService {
           amount: saved.amount,
           currency: saved.currency,
           receiptEmail: saved.email,
-          description: `${pkg.shortName} · ${saved.reference}`,
+          description: `${pkg.badge} · ${saved.reference}`,
           metadata: {
             applicationId: String(saved.id),
             reference: saved.reference,
@@ -166,7 +166,7 @@ export class ApplicationsService {
 
     return {
       reference: application.reference,
-      packageName: application.package.shortName,
+      packageName: application.package.badge,
       amount: application.amount,
       currency: application.currency,
       paymentStatus: application.paymentStatus,

@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Toaster from "./components/ui/Toaster";
+import GlobalLoaderHost from "./components/ui/GlobalLoaderHost";
 import HashScrollEffects from "./components/HashScrollEffects";
 
 // const geistSans = Geist({
@@ -38,6 +39,11 @@ const davidLibre = David_Libre({
 export const metadata: Metadata = {
   title: "GISL",
   description: "GISL — Official Website",
+  icons: {
+    icon: "/favicon.svg",
+    shortcut: "/favicon.svg",
+    apple: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -47,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${chivo.variable} ${montserrat.variable} ${davidLibre.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <GlobalLoaderHost />
         <Toaster />
         <HashScrollEffects />
         <Navbar />

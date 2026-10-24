@@ -8,22 +8,77 @@ export interface EventScholarshipsProps {
   slug?: string;
   eyebrow?: string;
   heading?: string;
-  /** Defaults to "{N} ways to join {eventShortName}. …" based on the packages */
   description?: string;
   eventShortName?: string;
 }
 
-/** Card colours per package icon type (the featured package has its own dark layout) */
-const TIER_STYLES: Record<PackageIconType, { border: string; tileBg: string; tileColor: string }> = {
-  AWARD: { border: "#FFC107", tileBg: "#FFF6D6", tileColor: "#0B1F44" },
-  TICKET: { border: "#1E4FB8", tileBg: "#E6EEFC", tileColor: "#1E4FB8" },
-  PRESENTATION: { border: "#0B1F44", tileBg: "#E6EEFC", tileColor: "#0B1F44" },
-  MAIL: { border: "#FFC107", tileBg: "#FFF6D6", tileColor: "#0B1F44" },
+interface TierStyle {
+  border: string;
+  tileBg: string;
+  tileColor: string;
+  badgeBg: string;
+  badgeText: string;
+  badgeBorder?: string;
+  badgeBoxText?: string;
+  tickBg: string;
+  tickColor: string;
+  priceColor: string;
+  buttonClass: string;
+}
+
+const TIER_STYLES: Record<PackageIconType, TierStyle> = {
+  AWARD: {
+    border: "#FFC107",
+    tileBg: "#FFC107",
+    tileColor: "#0B1F44",
+    badgeBg: "#FFC107",
+    badgeText: "#0B1F44",
+    badgeBoxText: "#FFC107",
+    tickBg: "#0B1F44",
+    tickColor: "#FFC107",
+    priceColor: "#FFC107",
+    buttonClass: "border-[#FFC107] text-[#FFC107] hover:bg-[#FFC107] hover:text-[#0B1F44]",
+  },
+  TICKET: {
+    border: "#1E4FB8",
+    tileBg: "#E6EEFC",
+    tileColor: "#1E4FB8",
+    badgeBg: "#1E4FB8",
+    badgeText: "#FFFFFF",
+    badgeBoxText: "#1E4FB8",
+    tickBg: "#1E4FB8",
+    tickColor: "#FFFFFF",
+    priceColor: "#1E4FB8",
+    buttonClass: "border-[#1E4FB8] text-[#1E4FB8] hover:bg-[#1E4FB8] hover:text-white",
+  },
+  PRESENTATION: {
+    border: "#0B1F44",
+    tileBg: "#E6EEFC",
+    tileColor: "#0B1F44",
+    badgeBg: "#0B1F44",
+    badgeText: "#FFFFFF",
+    badgeBoxText: "#0B1F44",
+    tickBg: "#0B1F44",
+    tickColor: "#FFFFFF",
+    priceColor: "#0B1F44",
+    buttonClass: "border-[#0B1F44] text-[#0B1F44] hover:bg-[#0B1F44] hover:text-white",
+  },
+  MAIL: {
+    border: "#FFC107",
+    tileBg: "#FFF6D6",
+    tileColor: "#0B1F44",
+    badgeBg: "#FFC107",
+    badgeText: "#0B1F44",
+    badgeBorder: "transparent",
+    badgeBoxText: "#B38600",
+    tickBg: "#FFC107",
+    tickColor: "#0B1F44",
+    priceColor: "#B38600",
+    buttonClass: "border-[#B38600] text-[#B38600] hover:bg-[#FFC107] hover:border-[#FFC107] hover:text-[#0B1F44]",
+  },
 };
 
 const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
-
-/** "Participation categories" section; packages and prices come from the API */
 export default function EventScholarships(props: EventScholarshipsProps) {
   return (
     <section id={SECTION_IDS.packages} className="relative w-full py-20 lg:py-24 bg-[#F0F5FE] scroll-mt-4">
@@ -93,23 +148,25 @@ async function ScholarshipsContent({
 }
 
 function FeaturedCard({ pkg, applyUrl }: { pkg: EventPackage; applyUrl: string }) {
+  const displaySubBadge = pkg.subBadge?.trim() || (pkg.totalSeats ? `${pkg.totalSeats} SEATS` : null);
+
   return (
     <div className="w-full bg-[#13305F] shadow-[0px_24px_48px_rgba(11,31,68,0.25)] rounded-[20px] overflow-hidden flex flex-col lg:flex-row items-stretch">
       <div className="w-full lg:w-[456px] bg-[#0B1F44] p-8 flex flex-col justify-between gap-6 shrink-0">
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-[#FFC107] flex items-center justify-center shrink-0">
-              <PackageIcon type="AWARD" color="#0B1F44" />
+              <PackageIcon type={pkg.iconType} color="#0B1F44" />
             </div>
             <div className="border-2 border-white/30 rounded-lg px-3 py-1">
               <span className="font-chivo font-medium text-sm leading-5 tracking-[0.08em] uppercase text-white">
                 {pkg.badge}
               </span>
             </div>
-            {pkg.subBadge && (
+            {displaySubBadge && (
               <div className="bg-[#FFC107] rounded-lg px-3 py-1">
                 <span className="font-chivo font-medium text-sm leading-5 text-[#0B1F44]">
-                  {pkg.subBadge}
+                  {displaySubBadge}
                 </span>
               </div>
             )}
@@ -151,7 +208,6 @@ function FeaturedCard({ pkg, applyUrl }: { pkg: EventPackage; applyUrl: string }
         )}
       </div>
 
-      {/* Ticket perforation */}
       <div className="hidden lg:flex relative w-6 flex-col items-center justify-between self-stretch shrink-0">
         <div className="w-6 h-6 rounded-full bg-[#F0F5FE] -mt-3" />
         <div className="h-full border-r-2 border-dashed border-white/25 my-2" />
@@ -180,18 +236,39 @@ function FeaturedCard({ pkg, applyUrl }: { pkg: EventPackage; applyUrl: string }
 
 function TierCard({ pkg, applyUrl }: { pkg: EventPackage; applyUrl: string }) {
   const style = TIER_STYLES[pkg.iconType];
+  const displaySubBadge = pkg.subBadge?.trim() || (pkg.totalSeats ? `${pkg.totalSeats} SEATS` : null);
 
   return (
     <div className="bg-white rounded-[20px] shadow-[0px_16px_40px_rgba(11,31,68,0.1)] flex flex-col justify-between overflow-hidden">
       <div className="p-6 flex flex-col gap-4" style={{ borderTop: `6px solid ${style.border}` }}>
         <div className="flex items-center justify-between gap-3">
-          <div className="border-2 border-[#0B1F44]/20 rounded-lg px-3 py-1">
-            <span className="font-chivo font-medium text-sm leading-5 tracking-[0.08em] uppercase text-[#0B1F44]">
-              {pkg.badge}
-            </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="border-2 rounded-md px-3 py-1"
+              style={{ borderColor: `${style.border}33` }}
+            >
+              <span
+                className="font-chivo font-medium text-sm leading-5 tracking-[0.08em] uppercase"
+                style={{ color: style.badgeBoxText ?? style.border }}
+              >
+                {pkg.badge}
+              </span>
+            </div>
+            {displaySubBadge && (
+              <div
+                className="rounded-md px-2.5 py-1 font-chivo font-semibold text-xs leading-4 uppercase shadow-xs"
+                style={{
+                  backgroundColor: style.badgeBg,
+                  color: style.badgeText,
+                  border: style.badgeBorder ? `1px solid ${style.badgeBorder}` : "none",
+                }}
+              >
+                {displaySubBadge}
+              </div>
+            )}
           </div>
           <div
-            className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+            className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-xs"
             style={{ backgroundColor: style.tileBg }}
           >
             <PackageIcon type={pkg.iconType} color={style.tileColor} />
@@ -203,7 +280,10 @@ function TierCard({ pkg, applyUrl }: { pkg: EventPackage; applyUrl: string }) {
         </h3>
 
         <div className="flex items-baseline gap-2">
-          <span className="font-montserrat font-bold text-[44px] leading-[52px] text-[#1E4FB8]">
+          <span
+            className="font-montserrat font-bold text-[44px] leading-[52px]"
+            style={{ color: style.priceColor }}
+          >
             {formatPrice(pkg.price, pkg.currency)}
           </span>
           {pkg.priceNote && (
@@ -226,7 +306,7 @@ function TierCard({ pkg, applyUrl }: { pkg: EventPackage; applyUrl: string }) {
           <ul className="flex flex-col gap-3">
             {pkg.features.map((feature) => (
               <li key={feature} className="flex items-center gap-3">
-                <GoldenTick />
+                <GoldenTick bgColor={style.tickBg} tickColor={style.tickColor} />
                 <span className="font-chivo font-normal text-sm leading-5 text-[#1A1A1A]">{feature}</span>
               </li>
             ))}
@@ -235,7 +315,7 @@ function TierCard({ pkg, applyUrl }: { pkg: EventPackage; applyUrl: string }) {
 
         <Link
           href={applyUrl}
-          className="w-full h-14 py-4 px-8 border-2 border-[#1E4FB8] rounded-xl font-chivo font-medium text-base leading-4 text-[#1E4FB8] hover:bg-[#1E4FB8] hover:text-white transition-colors flex items-center justify-center gap-2 mt-auto"
+          className={`w-full h-14 py-4 px-8 border-2 rounded-xl font-chivo font-medium text-base leading-4 transition-colors flex items-center justify-center gap-2 mt-auto cursor-pointer ${style.buttonClass}`}
         >
           <span>Apply Now</span>
           <ArrowIcon />
@@ -259,14 +339,29 @@ function ScholarshipsSkeleton() {
   );
 }
 
-function GoldenTick({ dark = false }: { dark?: boolean }) {
+function GoldenTick({
+  dark = false,
+  bgColor,
+  tickColor = "#FFC107",
+}: {
+  dark?: boolean;
+  bgColor?: string;
+  tickColor?: string;
+}) {
+  const defaultBg = dark ? "bg-white/[0.08]" : "bg-[#0B1F44]";
   return (
     <div
-      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-        dark ? "bg-white/[0.08]" : "bg-[#FFF6D6]"
-      }`}
+      className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 shadow-xs ${!bgColor ? defaultBg : ""
+        }`}
+      style={bgColor ? { backgroundColor: bgColor } : undefined}
     >
-      <svg className="w-4 h-4 text-[#FFC107]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <svg
+        className="w-3 h-3 shrink-0"
+        style={{ color: tickColor }}
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        aria-hidden="true"
+      >
         <path
           fillRule="evenodd"
           d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"

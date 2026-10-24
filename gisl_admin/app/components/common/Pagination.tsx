@@ -1,7 +1,5 @@
 "use client";
 
-import React from "react";
-
 export interface PaginationProps {
   currentPage: number;
   totalPages: number;
@@ -82,7 +80,7 @@ export default function Pagination({
           type="button"
           onClick={() => onPageChange(Math.max(1, currentPage - 1))}
           disabled={currentPage <= 1}
-          className="w-8 h-8 rounded-lg border-2 border-[#D1D5DB] flex items-center justify-center text-[#0B1F44] hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-sm border-2 border-[#D1D5DB] flex items-center justify-center text-[#0B1F44] hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
           aria-label="Previous page"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -101,7 +99,7 @@ export default function Pagination({
             return (
               <div
                 key={`ellipsis-${index}`}
-                className="w-8 h-8 rounded-lg border-2 border-[#D1D5DB] flex items-center justify-center font-chivo text-[12px] text-[#0B1F44]"
+                className="w-8 h-8 rounded-sm border-2 border-[#D1D5DB] flex items-center justify-center font-chivo text-[12px] text-[#0B1F44]"
               >
                 …
               </div>
@@ -114,11 +112,10 @@ export default function Pagination({
               key={p}
               type="button"
               onClick={() => onPageChange(p)}
-              className={`w-8 h-8 rounded-lg font-chivo text-[12px] font-normal transition-colors cursor-pointer ${
-                isActive
-                  ? "bg-[#1E4FB8] text-white"
-                  : "border-2 border-[#D1D5DB] text-[#0B1F44] hover:bg-gray-50"
-              }`}
+              className={`w-8 h-8 rounded-sm font-chivo text-[12px] font-normal transition-colors cursor-pointer ${isActive
+                ? "bg-[#1E4FB8] text-white"
+                : "border-2 border-[#D1D5DB] text-[#0B1F44] hover:bg-gray-50"
+                }`}
             >
               {p}
             </button>
@@ -129,7 +126,7 @@ export default function Pagination({
           type="button"
           onClick={() => onPageChange(Math.min(effectiveTotalPages, currentPage + 1))}
           disabled={currentPage >= effectiveTotalPages}
-          className="w-8 h-8 rounded-lg border-2 border-[#D1D5DB] flex items-center justify-center text-[#0B1F44] hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-sm border-2 border-[#D1D5DB] flex items-center justify-center text-[#0B1F44] hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
           aria-label="Next page"
         >
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none">

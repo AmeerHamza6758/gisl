@@ -10,12 +10,12 @@ export type PackageIconType = "AWARD" | "TICKET" | "PRESENTATION" | "MAIL";
 export interface EventPackage {
   id: number;
   eventSlug: string;
+  eventId?: number | null;
   slug: string;
   name: string;
-  shortName: string;
   badge: string;
   subBadge: string | null;
-  /** In cents */
+  totalSeats: number | null;
   price: number;
   currency: string;
   priceNote: string | null;
@@ -27,29 +27,36 @@ export interface EventPackage {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  event?: {
+    id: number;
+    name: string;
+    shortName: string;
+    slug: string;
+  } | null;
 }
 
 export interface PackagePayload {
-  slug: string;
+  slug?: string;
   name: string;
-  shortName: string;
   badge: string;
-  subBadge?: string;
+  subBadge?: string | null;
+  totalSeats?: number | null;
   price: number;
   currency?: string;
-  priceNote?: string;
-  notice?: string;
+  priceNote?: string | null;
+  notice?: string | null;
   features: string[];
   iconType: PackageIconType;
   isFeatured: boolean;
   order: number;
   isActive: boolean;
+  eventSlug?: string;
+  eventId?: number | null;
 }
 
 const errorMessage = (err: unknown, fallback: string) =>
   err instanceof Error ? err.message : fallback;
 
-/** Packages of one event, including inactive ones */
 export function usePackagesAdmin(eventSlug: string) {
   const [packages, setPackages] = useState<EventPackage[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
@@ -58,7 +65,7 @@ export function usePackagesAdmin(eventSlug: string) {
   const isLoading = loadedKey !== requestKey;
 
   useEffect(() => {
-    let ignore = false; // drop responses that arrive after a newer request started
+    let ignore = false;
     http
       .get<EventPackage[]>(ENDPOINTS.ADMIN_PACKAGES.BASE, { params: { event: eventSlug } })
       .then((res) => {
@@ -79,7 +86,8 @@ export function usePackagesAdmin(eventSlug: string) {
 
   const createPackage = async (payload: PackagePayload) => {
     try {
-      await http.post(ENDPOINTS.ADMIN_PACKAGES.BASE, { ...payload, eventSlug });
+      const slugToSend = payload.eventSlug || eventSlug;
+      await http.post(ENDPOINTS.ADMIN_PACKAGES.BASE, { ...payload, eventSlug: slugToSend });
       toaster.success("Package created");
       fetchPackages();
     } catch (err) {

@@ -233,7 +233,7 @@ export default function ContactForm() {
           </p>
         )}
 
-        <div className="flex items-center justify-between">
+        <div className="flex items-baseline md:items-center justify-between gap-4 flex-col md:flex-row">
           <p className="flex items-center gap-2 text-xs leading-4 text-[var(--color-text-muted)]">
             <ShieldCheckIcon className="shrink-0 text-[var(--color-primary)]" />
             We usually reply within 24 hours (Mon–Fri).
@@ -247,8 +247,6 @@ export default function ContactForm() {
           >
             {isSubmitting ? "Sending…" : "Send message"}
           </Button>
-
-
         </div>
       </form>
     </div>

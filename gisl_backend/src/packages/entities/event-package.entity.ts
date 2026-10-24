@@ -1,14 +1,17 @@
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
+import { EventEntity } from '../../events/entities/event.entity.js';
 
-/** Drives the card's icon and colour scheme on the website */
 export enum PackageIconType {
   AWARD = 'AWARD',
   TICKET = 'TICKET',
@@ -16,10 +19,6 @@ export enum PackageIconType {
   MAIL = 'MAIL',
 }
 
-/**
- * A participation category (Fully Funded, Forum Access, ...) for one event.
- * Events are not in the database yet, so packages reference them by slug.
- */
 @Entity({ name: 'event_packages' })
 @Unique('UQ_event_packages_event_slug', ['eventSlug', 'slug'])
 export class EventPackageEntity {
@@ -30,6 +29,16 @@ export class EventPackageEntity {
   @Column({ type: 'varchar', length: 100 })
   eventSlug: string;
 
+  @Column({ type: 'int', nullable: true })
+  eventId: number | null;
+
+  @ManyToOne(() => EventEntity, (event) => event.packages, {
+    nullable: true,
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'eventId' })
+  event?: EventEntity | null;
+
   @Column({ type: 'varchar', length: 100 })
   slug: string;
 
@@ -37,15 +46,14 @@ export class EventPackageEntity {
   name: string;
 
   @Column({ type: 'varchar', length: 100 })
-  shortName: string;
-
-  @Column({ type: 'varchar', length: 100 })
   badge: string;
 
   @Column({ type: 'varchar', length: 100, nullable: true, default: null })
   subBadge: string | null;
 
-  /** Amount in the smallest currency unit (cents): 1849 = $18.49 */
+  @Column({ type: 'int', nullable: true, default: null })
+  totalSeats: number | null;
+
   @Column({ type: 'int' })
   price: number;
 
@@ -78,4 +86,7 @@ export class EventPackageEntity {
 
   @UpdateDateColumn({ type: 'timestamp' })
   updatedAt: Date;
+
+  @DeleteDateColumn({ type: 'timestamp', nullable: true })
+  deletedAt?: Date | null;
 }

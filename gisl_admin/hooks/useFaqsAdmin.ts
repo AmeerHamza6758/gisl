@@ -9,6 +9,14 @@ export interface Faq {
   id: number;
   question: string;
   answer: string;
+  category: string;
+  eventId: number | null;
+  event?: {
+    id: number;
+    name: string;
+    shortName: string;
+    slug: string;
+  } | null;
   order: number;
   isActive: boolean;
   createdAt: string;
@@ -18,24 +26,26 @@ export interface Faq {
 export interface CreateFaqDto {
   question: string;
   answer: string;
+  eventId?: number | null;
   order?: number;
   isActive?: boolean;
 }
 
 export type UpdateFaqDto = Partial<CreateFaqDto>;
 
-export function useFaqsAdmin() {
+export function useFaqsAdmin(initialEventId?: number) {
   const [faqs, setFaqs] = useState<Faq[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedEventId, setSelectedEventId] = useState<number | undefined>(initialEventId);
 
   const fetchFaqs = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await http.get<Faq[]>(ENDPOINTS.FAQS.BASE, {
-        params: { all: true },
-      });
+      const params: Record<string, unknown> = { all: true };
+      if (selectedEventId) params.eventId = selectedEventId;
+      const res = await http.get<Faq[]>(ENDPOINTS.FAQS.BASE, { params });
       setFaqs(Array.isArray(res.data) ? res.data : []);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to load FAQs";
@@ -44,7 +54,7 @@ export function useFaqsAdmin() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [selectedEventId]);
 
   useEffect(() => {
     fetchFaqs();
@@ -92,6 +102,8 @@ export function useFaqsAdmin() {
     faqs,
     isLoading,
     error,
+    selectedEventId,
+    setSelectedEventId,
     refetch: fetchFaqs,
     createFaq,
     updateFaq,

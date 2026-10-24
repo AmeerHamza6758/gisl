@@ -1,12 +1,8 @@
 import axios from "axios";
 import { getCookie, removeCookie, ADMIN_TOKEN_COOKIE, ADMIN_REFRESH_TOKEN_COOKIE } from "@/lib/utils/cookies";
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ||
-  "http://localhost:3000/api/v1";
-
 const http = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: process.env.NEXT_PUBLIC_API_URL,
   timeout: 30000,
   withCredentials: true,
   headers: {

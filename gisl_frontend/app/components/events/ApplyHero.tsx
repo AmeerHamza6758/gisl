@@ -11,10 +11,10 @@ export interface ApplyHeroProps {
 }
 
 export default function ApplyHero({
-  slug = "wsf-2027",
-  eventName = "Apply for WSF 2027",
-  eventSubtitle = "World Sustainability Forum 2027 · Baku, Azerbaijan · 10–13 March 2027",
-  packageType = "Fully Funded",
+  slug,
+  eventName,
+  eventSubtitle,
+  packageType,
   currentStep = 2,
 }: ApplyHeroProps) {
   return (

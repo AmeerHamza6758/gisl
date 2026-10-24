@@ -19,6 +19,7 @@ export enum EnquiryStatus {
   NEW = 'NEW',
   IN_PROGRESS = 'IN_PROGRESS',
   RESOLVED = 'RESOLVED',
+  ARCHIVED = 'ARCHIVED',
 }
 
 @Entity({ name: 'contact_enquiries' })

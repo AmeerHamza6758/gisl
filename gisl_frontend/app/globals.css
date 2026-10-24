@@ -203,9 +203,11 @@
   0% {
     box-shadow: inset 0 0 0 0 rgba(255, 193, 7, 0);
   }
+
   25% {
     box-shadow: inset 0 0 0 4px rgba(255, 193, 7, 0.85), inset 0 0 60px rgba(255, 193, 7, 0.18);
   }
+
   100% {
     box-shadow: inset 0 0 0 0 rgba(255, 193, 7, 0), inset 0 0 0 rgba(255, 193, 7, 0);
   }
@@ -217,17 +219,76 @@
   }
 }
 
+/* Upcoming card: eye-catchy top-to-bottom yellow theme gradient border & background on hover */
+.upcoming-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  box-shadow: 0px 24px 48px rgba(0, 0, 0, 0.25);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.upcoming-card::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 20px;
+  padding: 2px;
+  background: linear-gradient(180deg,
+      #FFD34D 0%,
+      #FFC107 35%,
+      rgba(255, 193, 7, 0.45) 70%,
+      rgba(255, 255, 255, 0.1) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 1;
+}
+
+.upcoming-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(180deg,
+      rgba(255, 193, 7, 0.18) 0%,
+      rgba(255, 193, 7, 0.06) 45%,
+      rgba(11, 31, 68, 0) 100%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 0;
+}
+
+.upcoming-card:hover {
+  border-color: transparent;
+  box-shadow:
+    0px 0px 42px rgba(255, 193, 7, 0.25),
+    0px 24px 48px rgba(0, 0, 0, 0.35);
+  transform: translateY(-2px);
+}
+
+.upcoming-card:hover::before,
+.upcoming-card:hover::after {
+  opacity: 1;
+}
+
 body {
   background: var(--color-bg-page);
   color: var(--color-text-main);
   font-family: var(--font-chivo), Arial, Helvetica, sans-serif;
 }
 
-/* Continuous marquee ticker animations */
 @keyframes marquee-ltr {
   0% {
     transform: translate3d(-50%, 0, 0);
   }
+
   100% {
     transform: translate3d(0%, 0, 0);
   }
@@ -237,6 +298,7 @@ body {
   0% {
     transform: translate3d(0%, 0, 0);
   }
+
   100% {
     transform: translate3d(-50%, 0, 0);
   }
@@ -246,4 +308,77 @@ body {
 .animate-marquee-ltr {
   animation: marquee-ltr 25s linear infinite;
   will-change: transform;
+}
+
+/* ========================================
+   Circle Loader Animations
+   ======================================== */
+@keyframes gisl-circle-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gisl-circle-rotate-reverse {
+  0% {
+    transform: rotate(360deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes gisl-circle-dash {
+  0% {
+    stroke-dasharray: 1, 280;
+    stroke-dashoffset: 0;
+  }
+
+  50% {
+    stroke-dasharray: 190, 280;
+    stroke-dashoffset: -55;
+  }
+
+  100% {
+    stroke-dasharray: 190, 280;
+    stroke-dashoffset: -276;
+  }
+}
+
+@keyframes gisl-pulse-glow {
+
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+
+  50% {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+}
+
+.animate-gisl-circle-rotate {
+  animation: gisl-circle-rotate 1.8s linear infinite;
+  transform-origin: center;
+}
+
+.animate-gisl-circle-reverse {
+  animation: gisl-circle-rotate-reverse 2.4s linear infinite;
+  transform-origin: center;
+}
+
+.animate-gisl-circle-dash {
+  animation: gisl-circle-dash 1.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-gisl-pulse-glow {
+  animation: gisl-pulse-glow 2.4s ease-in-out infinite;
 }

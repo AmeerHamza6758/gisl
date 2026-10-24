@@ -108,7 +108,6 @@ export default function AboutPage() {
                 </div>
               </div>
             </div>
-            {/* 560 × 402 from 1280px; scales between 1024–1279; full width when stacked */}
             <div className="w-full shrink-0 bg-[#0B1F44] rounded-lg p-6 sm:p-12 shadow-[0px_24px_48px_0px_#0B1F4433] lg:w-[46%] xl:w-[560px] xl:h-[402px]">
               <div className="flex flex-col items-start gap-6">
                 <div className="h-12 w-12 rounded-md bg-[#FFC107] flex items-center justify-center">
@@ -190,18 +189,18 @@ export default function AboutPage() {
             {coreValues.map((value) => (
               <div
                 key={value.title}
-                className="flex w-full flex-col items-start gap-4 rounded-[var(--radius-lg)] bg-white px-6 py-8 shadow-[0px_8px_24px_rgba(11,31,68,0.06)]"
+                className="group flex w-full flex-col items-start gap-4 rounded-[var(--radius-lg)] border border-transparent bg-white px-6 py-8 shadow-[0px_8px_24px_rgba(11,31,68,0.06)] hover:border-[var(--amber-500)]/40 hover:bg-[var(--yellow-50)] hover:shadow-[0px_12px_32px_rgba(11,31,68,0.09)] hover:-translate-y-1 transition-all duration-300 ease-out cursor-default"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-md)] bg-[var(--grey-100)]">
+                <div className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-md)] bg-[var(--grey-100)] group-hover:bg-white group-hover:shadow-sm group-hover:scale-105 transition-all duration-300">
                   <img src={value.icon} alt="" width={28} height={28} />
                 </div>
-                <h3 className="font-montserrat text-lg font-semibold leading-6 text-[var(--amber-600)]">{value.title}</h3>
+                <h3 className="font-montserrat text-lg font-semibold leading-6 text-[var(--amber-600)] group-hover:text-[var(--amber-500)] transition-colors duration-300">{value.title}</h3>
                 <p className="text-sm leading-5 text-[var(--color-text-main)] opacity-85">{value.description}</p>
               </div>
             ))}
 
             {/* Why Choose GISL — spans two card columns on desktop */}
-            <div className="flex w-full flex-col items-start gap-4 rounded-[var(--radius-lg)] border border-[rgba(179,134,0,0.3)] bg-[var(--yellow-100)] p-6 sm:p-8 md:col-span-2">
+            <div className="flex w-full flex-col items-start gap-4 rounded-[var(--radius-lg)] border border-[rgba(179,134,0,0.3)] bg-[var(--yellow-100)] p-6 sm:p-8 md:col-span-2 hover:border-[rgba(179,134,0,0.55)] hover:bg-[#FFF3C4] hover:shadow-[0px_12px_32px_rgba(179,134,0,0.1)] hover:-translate-y-1 transition-all duration-300 ease-out">
               <h3 className="font-montserrat text-[22px] font-semibold leading-7 text-[var(--navy-900)]">Why Choose GISL</h3>
               <ul className="grid w-full grid-cols-1 items-start gap-3 sm:grid-cols-2">
                 {whyChooseGisl.map((item) => (

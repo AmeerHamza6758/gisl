@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import AdminLayout from "@/components/layout/AdminLayout";
-import Button from "@/components/ui/Button";
-import Pagination from "@/components/ui/Pagination";
+import { Button, Input } from "@/components/ui";
+import Pagination from "@/components/common/Pagination";
 import {
   useApplicationsAdmin,
   type Application,
@@ -23,7 +24,6 @@ import { APPLICATION_STATUS, PAYMENT_STATUS, StatusBadge } from "./_components/S
 const PAGE_SIZE = 10;
 const SEARCH_DEBOUNCE_MS = 300;
 
-/** Sidebar links use friendly names: /applications?status=pending|accepted|rejected */
 const STATUS_FROM_URL: Record<string, ApplicationStatus> = {
   pending: "SUBMITTED",
   accepted: "ACCEPTED",
@@ -50,6 +50,14 @@ interface Filters {
 const NO_FILTERS: Filters = { status: "", paymentStatus: "", packageId: "", countryCode: "" };
 
 export default function ApplicationsPage() {
+  return (
+    <Suspense fallback={null}>
+      <ApplicationsContent />
+    </Suspense>
+  );
+}
+
+function ApplicationsContent() {
   const searchParams = useSearchParams();
   const statusFromUrl = STATUS_FROM_URL[searchParams?.get("status") ?? ""] ?? "";
 
@@ -130,18 +138,19 @@ export default function ApplicationsPage() {
 
         {/* Toolbar */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 w-full">
-          <div className="relative w-full md:w-[320px] h-12 bg-white border-2 border-[#D1D5DB] rounded-xl px-4 flex items-center gap-3 focus-within:border-[#1E4FB8] transition-colors">
-            <svg className="w-4 h-4 text-[#6B7280] shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <circle cx="7" cy="7" r="5" stroke="currentColor" strokeWidth="1.33" />
-              <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" />
-            </svg>
-            <input
+          <div className="w-full md:w-[320px]">
+            <Input
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search name, email or reference..."
               aria-label="Search applications"
-              className="w-full bg-transparent font-chivo text-[15px] text-[#0B1F44] placeholder-[#868D99] focus:outline-none"
+              leftIcon={
+                <svg className="w-4 h-4 text-[#6B7280] shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="7" cy="7" r="5" stroke="currentColor" strokeWidth="1.33" />
+                  <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.33" strokeLinecap="round" />
+                </svg>
+              }
             />
           </div>
 
@@ -150,7 +159,7 @@ export default function ApplicationsPage() {
               placeholder="Package"
               value={filters.packageId}
               onChange={(v) => setFilter("packageId", v)}
-              options={packages.map((p) => ({ value: String(p.id), label: p.shortName }))}
+              options={packages.map((p) => ({ value: String(p.id), label: p.badge }))}
             />
             <FilterSelect
               placeholder="Status"
@@ -212,7 +221,7 @@ export default function ApplicationsPage() {
                       <td className="py-3 px-4 font-chivo text-[14px] leading-5 text-[#1A1A1A]">{nameOf(app.countryCode)}</td>
                       <td className="py-3 px-4">
                         <div className="flex flex-col">
-                          <span className="font-chivo text-[14px] leading-5 text-[#1A1A1A]">{app.package?.shortName ?? "—"}</span>
+                          <span className="font-chivo text-[14px] leading-5 text-[#1A1A1A]">{app.package?.badge ?? "—"}</span>
                           <span className="font-chivo text-[12px] leading-4 text-[#6B7280]">{formatPrice(app.amount, app.currency)}</span>
                         </div>
                       </td>
@@ -223,9 +232,12 @@ export default function ApplicationsPage() {
                         <button
                           type="button"
                           onClick={() => setSelected(app)}
-                          className="px-3 py-1.5 rounded-lg font-chivo font-medium text-[13px] text-[#1E4FB8] hover:bg-[#F0F5FE] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-chivo font-medium text-[13px] text-[#1E4FB8] hover:bg-[#F0F5FE] transition-colors cursor-pointer"
+                          aria-label="View application"
+                          title="View application"
                         >
-                          View
+                          <Image src="/icons/view.svg" alt="View" width={16} height={16} />
+                          <span>View</span>
                         </button>
                       </td>
                     </tr>

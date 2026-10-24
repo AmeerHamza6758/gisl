@@ -17,7 +17,6 @@
   cursor: pointer;
   transition:
     background 0.2s ease,
-    box-shadow 0.2s ease,
     border-color 0.2s ease,
     opacity 0.2s ease;
   outline: none;
@@ -34,6 +33,7 @@
   font-size: 18px;
   line-height: 24px;
 }
+
 .btn-xl .btn-icon {
   width: 32px;
   height: 32px;
@@ -45,6 +45,7 @@
   font-size: 16px;
   line-height: 24px;
 }
+
 .btn-lg .btn-icon {
   width: 24px;
   height: 24px;
@@ -56,6 +57,7 @@
   font-size: 16px;
   line-height: 20px;
 }
+
 .btn-md .btn-icon {
   width: 20px;
   height: 20px;
@@ -67,6 +69,7 @@
   font-size: 14px;
   line-height: 20px;
 }
+
 .btn-sm .btn-icon {
   width: 16px;
   height: 16px;
@@ -80,17 +83,21 @@
   background: var(--color-button-primary-bg);
   color: var(--color-button-primary-text);
 }
+
 .btn-primary:hover:not(:disabled) {
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.06)),
     var(--color-button-primary-bg);
 }
+
 .btn-primary:active:not(:disabled) {
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.14)),
     var(--color-button-primary-bg);
 }
+
 .btn-primary:focus-visible:not(:disabled) {
   box-shadow: 0px 0px 0px 4px var(--color-focus-ring);
 }
+
 .btn-primary:disabled {
   background: var(--color-button-disabled-bg);
   color: var(--color-button-disabled-text);
@@ -105,17 +112,21 @@
   background: var(--color-button-secondary-bg);
   color: var(--color-button-secondary-text);
 }
+
 .btn-secondary:hover:not(:disabled) {
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.06)),
     var(--color-button-secondary-bg);
 }
+
 .btn-secondary:active:not(:disabled) {
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.14)),
     var(--color-button-secondary-bg);
 }
+
 .btn-secondary:focus-visible:not(:disabled) {
   box-shadow: 0px 0px 0px 4px var(--color-focus-ring);
 }
+
 .btn-secondary:disabled {
   background: var(--color-button-disabled-bg);
   color: var(--color-button-disabled-text);
@@ -131,16 +142,20 @@
   color: var(--color-button-outline-text);
   border: 2px solid var(--color-button-outline-border);
 }
+
 .btn-outline:hover:not(:disabled) {
   background: var(--color-button-hover-bg);
 }
+
 .btn-outline:active:not(:disabled) {
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.06)),
     var(--color-button-hover-bg);
 }
+
 .btn-outline:focus-visible:not(:disabled) {
   box-shadow: 0px 0px 0px 4px var(--color-focus-ring);
 }
+
 .btn-outline:disabled {
   background: transparent;
   color: var(--color-button-disabled-text);
@@ -157,19 +172,23 @@
   color: var(--white);
   border: 2px solid rgba(255, 255, 255, 0.5);
 }
+
 .btn-outline-dark:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.1);
   border-color: var(--white);
   color: var(--white);
 }
+
 .btn-outline-dark:active:not(:disabled) {
   background: linear-gradient(0deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.16));
   border-color: var(--white);
   color: var(--white);
 }
+
 .btn-outline-dark:focus-visible:not(:disabled) {
   box-shadow: 0px 0px 0px 4px rgba(255, 255, 255, 0.3);
 }
+
 .btn-outline-dark:disabled {
   background: transparent;
   color: rgba(255, 255, 255, 0.4);
@@ -186,16 +205,20 @@
   color: var(--color-button-outline-text);
   border: none;
 }
+
 .btn-ghost:hover:not(:disabled) {
   background: var(--color-button-hover-bg);
 }
+
 .btn-ghost:active:not(:disabled) {
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.06)),
     var(--color-button-hover-bg);
 }
+
 .btn-ghost:focus-visible:not(:disabled) {
   box-shadow: 0px 0px 0px 4px var(--color-focus-ring);
 }
+
 .btn-ghost:disabled {
   color: var(--color-button-disabled-text);
   cursor: not-allowed;

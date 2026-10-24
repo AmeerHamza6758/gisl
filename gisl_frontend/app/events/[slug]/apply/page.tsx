@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ApplyHero from "@/app/components/events/ApplyHero";
 import { getEventPackage, getEventPackages, type EventPackage } from "@/lib/api/packages";
+import { getEventBySlug } from "@/lib/api/events";
 import { ApiError } from "@/lib/api/server";
 import ApplyFormClient from "./ApplyFormClient";
 
@@ -11,21 +12,21 @@ interface ApplyPageProps {
   searchParams: Promise<{ tier?: string }>;
 }
 
-/** Event data is still hardcoded; it moves to the Events API later */
-const EVENT = {
-  name: "World Sustainability Forum 2027",
-  shortName: "WSF 2027",
-  subtitle: "World Sustainability Forum 2027 · Baku, Azerbaijan · 10–13 March 2027",
-};
-
 export function generateStaticParams() {
   return [{ slug: "wsf-2027" }];
 }
 
-export const metadata: Metadata = {
-  title: `Apply for ${EVENT.shortName} | GISL`,
-  description: `Complete your application for the ${EVENT.name} in Baku, Azerbaijan.`,
-};
+export async function generateMetadata({ params }: ApplyPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const event = await getEventBySlug(slug).catch(() => null);
+  const shortName = event?.shortName ?? "";
+  const name = event?.name ?? "";
+
+  return {
+    title: `Apply for ${shortName} | GISL`,
+    description: `Complete your application for ${name}.`,
+  };
+}
 
 export default function ApplyPage({ params, searchParams }: ApplyPageProps) {
   return (
@@ -41,20 +42,35 @@ export default function ApplyPage({ params, searchParams }: ApplyPageProps) {
 async function ApplyContent({ params, searchParams }: ApplyPageProps) {
   const { slug } = await params;
   const { tier } = await searchParams;
-  const pkg = await resolvePackage(slug, tier);
+  const [pkg, event] = await Promise.all([
+    resolvePackage(slug, tier),
+    getEventBySlug(slug).catch(() => null),
+  ]);
+
+  const eventName = event?.name ?? "";
+  const eventShortName = event?.shortName ?? "";
+  const dates =
+    event?.startDate && event?.endDate
+      ? `${new Date(event.startDate).getDate()}–${new Date(event.endDate).getDate()} ${new Date(event.endDate).toLocaleDateString("en-GB", { month: "long" })} ${new Date(event.endDate).getFullYear()}`
+      : "";
+  const location =
+    event?.hostCity && event?.hostCountry
+      ? `${event.hostCity}, ${event.hostCountry}`
+      : "";
+  const eventSubtitle = [eventName, location, dates].filter(Boolean).join(" · ");
 
   return (
     <>
       <ApplyHero
         slug={slug}
-        eventName={`Apply for ${EVENT.shortName}`}
-        eventSubtitle={EVENT.subtitle}
-        packageType={pkg.shortName}
+        eventName={`Apply for ${eventShortName}`}
+        eventSubtitle={eventSubtitle}
+        packageType={pkg.badge}
         currentStep={2}
       />
       <section className="w-full py-12">
         <div className="container-page" id="application-form">
-          <ApplyFormClient slug={slug} eventName={EVENT.name} pkg={pkg} />
+          <ApplyFormClient slug={slug} eventName={eventName} pkg={pkg} />
         </div>
       </section>
     </>

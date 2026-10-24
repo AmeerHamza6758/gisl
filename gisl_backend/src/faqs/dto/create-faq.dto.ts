@@ -19,6 +19,10 @@ export class CreateFaqDto {
   answer: string;
 
   @IsInt()
+  @IsOptional()
+  eventId?: number | null;
+
+  @IsInt()
   @Min(0)
   @IsOptional()
   order?: number;

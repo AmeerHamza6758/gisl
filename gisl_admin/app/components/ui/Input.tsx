@@ -22,7 +22,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       helperText,
       error,
       required = false,
-      placeholder = "Enter your full name",
+      placeholder,
       disabled = false,
       prefix,
       leftIcon,
@@ -38,14 +38,16 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       id || (label ? label.toLowerCase().replace(/[^a-z0-9]+/g, "-") : undefined);
 
     return (
-      <div className={`flex flex-col items-start gap-2 w-full ${containerClassName}`}>
+      <div className={`flex flex-col items-start gap-1.5 w-full ${containerClassName}`}>
         {label && (
           <label
             htmlFor={inputId}
-            className="w-full font-chivo text-sm font-medium text-[#0B1F44] leading-5 select-none flex items-center gap-1"
+            className="w-full font-chivo text-sm font-semibold text-[#0B1F44] select-none flex items-center justify-between gap-1"
           >
-            <span>{label}</span>
-            {required && <span className="text-[#DC2626] font-bold">*</span>}
+            <span>
+              {label}
+              {required && <span className="text-[#DC2626] font-bold ml-1">*</span>}
+            </span>
           </label>
         )}
 
@@ -70,18 +72,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             required={required}
             placeholder={placeholder}
             className={`
-              w-full h-[50px] rounded-[12px] px-4 py-3
-              font-chivo text-base text-[#1A1A1A] leading-6 bg-white
-              placeholder:text-[#868D99] placeholder:font-normal placeholder:text-base
-              outline-none transition-all duration-200
+              w-full h-[46px] rounded-xl px-4 py-2.5
+              font-chivo text-sm text-[#1A1A1A] bg-white
+              placeholder:text-[#94A3B8] placeholder:font-normal placeholder:text-sm
+              outline-none transition-all duration-150
               ${prefix ? "pl-[92px]" : leftIcon ? "pl-11" : ""}
               ${error || rightIcon ? "pr-11" : ""}
               ${disabled
                 ? "bg-[#F4F6FA] text-[#6B7280] cursor-not-allowed border border-[#D1D5DB]"
                 : error
-                  ? "border-2 border-[#DC2626] p-[11px_15px]"
-                  : `border border-[#D1D5DB] hover:border-[#6B7280]
-                     focus:border-2 focus:border-[#1E4FB8] focus:p-[11px_15px]`
+                  ? "border-2 border-[#DC2626] p-[9px_15px]"
+                  : `border border-[#D1D5DB] hover:border-[#94A3B8]
+                     focus:border-2 focus:border-[#1E4FB8] focus:p-[9px_15px]`
               }
               ${className}
             `}
@@ -94,35 +96,35 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               aria-hidden="true"
             >
               <svg
-                width="20"
-                height="20"
+                width="18"
+                height="18"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="#DC2626"
-                strokeWidth="1.67"
+                strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-                <line x1="12" y1="9" x2="12" y2="13" />
-                <line x1="12" y1="17" x2="12.01" y2="17" />
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
             </div>
           ) : rightIcon ? (
-            <div className="absolute right-4 text-[#6B7280] pointer-events-none flex items-center justify-center shrink-0">
+            <div className="absolute right-4 text-[#6B7280] flex items-center justify-center shrink-0">
               {rightIcon}
             </div>
           ) : null}
         </div>
 
         {(error || helperText) && (
-          <div className="min-h-[20px] font-chivo text-sm leading-5">
+          <div className="font-chivo text-xs leading-4">
             {error ? (
-              <p className="text-[#DC2626]" role="alert">
+              <p className="text-[#DC2626] font-medium" role="alert">
                 {error}
               </p>
             ) : (
-              <p className="text-[#6B7280]">{helperText}</p>
+              <p className="text-[#94A3B8]">{helperText}</p>
             )}
           </div>
         )}

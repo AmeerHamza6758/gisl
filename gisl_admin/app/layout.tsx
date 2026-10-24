@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Chivo, Montserrat } from "next/font/google";
-import Toaster from "@/components/ui/Toaster";
+import Toaster from "@/components/common/Toaster";
 import "./globals.css";
 
 const chivo = Chivo({
@@ -18,6 +18,11 @@ const montserrat = Montserrat({
 export const metadata: Metadata = {
   title: "GISL Admin Portal",
   description: "Global Institute for Sustainable Leadership - Administration Portal",
+  icons: {
+    icon: "/icons/favicon.svg",
+    shortcut: "/icons/favicon.svg",
+    apple: "/icons/favicon.svg",
+  },
 };
 
 export default function RootLayout({

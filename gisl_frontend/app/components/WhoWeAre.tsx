@@ -20,22 +20,19 @@ export default function WhoWeAre() {
           </div>
           <div className="flex flex-col sm:flex-row items-stretch gap-4 w-full">
 
-            <div className="flex-1 bg-white rounded-lg border-2
-                     border-[var(--color-yellow-200)] p-6 flex flex-col gap-3 items-start">
+            <div className="flex-1 bg-white hover:bg-[var(--color-yellow-50)] rounded-lg border-2 border-[var(--color-yellow-200)] hover:border-white p-6 flex flex-col gap-3 items-start transition-all duration-300 ease-out hover:shadow-[0px_8px_24px_rgba(11,31,68,0.06)] group cursor-default">
               {/* icon */}
-              <div className="h-[40px] w-[40px] rounded-md bg-[var(--color-blue-100)] flex items-center justify-center">
-                <img src={'/icons/mission.svg'} alt="Mission" width={20} height={20} />
+              <div className="h-[40px] w-[40px] rounded-md bg-[var(--color-blue-100)] group-hover:bg-white flex items-center justify-center transition-colors duration-300">
+                <img src="/icons/mission.svg" alt="Mission" width={20} height={20} />
               </div>
               <h3 className="font-semibold text-[18px] leading-6 text-[var(--color-primary)] font-montserrat">Our mission</h3>
               <strong className="text-sm font-normal text-[var(--color-text-muted)]">To equip leaders with the skills and network to turn sustainability goals into action.</strong>
             </div>
 
-
-            <div className="flex-1 bg-white rounded-lg border-2
-                     border-[var(--color-yellow-200)] p-6 flex flex-col gap-3 items-start">
+            <div className="flex-1 bg-white hover:bg-[var(--color-yellow-50)] rounded-lg border-2 border-[var(--color-yellow-200)] hover:border-white p-6 flex flex-col gap-3 items-start transition-all duration-300 ease-out hover:shadow-[0px_8px_24px_rgba(11,31,68,0.06)] group cursor-default">
               {/* icon */}
-              <div className="h-[40px] w-[40px] rounded-md bg-[var(--color-blue-100)] flex items-center justify-center">
-                <img src={'/icons/eye.svg'} alt="Vision" width={20} height={20} />
+              <div className="h-[40px] w-[40px] rounded-md bg-[var(--color-blue-100)] group-hover:bg-white flex items-center justify-center transition-colors duration-300">
+                <img src="/icons/eye.svg" alt="Vision" width={20} height={20} />
               </div>
               <h3 className="font-semibold text-[18px] leading-6 text-[var(--color-primary)] font-montserrat">Our vision</h3>
               <strong className="text-sm font-normal text-[var(--color-text-muted)]">A world where leaders think in decades, not quarters, and sustainability drives ambition.</strong>

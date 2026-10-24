@@ -21,9 +21,9 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       helperText,
       error,
       required = false,
-      placeholder = "Tell us in a few lines...",
-      maxLength = 500,
-      showCharCount = true,
+      placeholder,
+      maxLength,
+      showCharCount = false,
       disabled = false,
       value,
       defaultValue,
@@ -54,19 +54,19 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     const currentCount = typeof value === "string" ? value.length : charLength;
 
     return (
-      <div className={`flex flex-col items-start gap-2 w-full ${containerClassName}`}>
-        {/* Label */}
+      <div className={`flex flex-col items-start gap-1.5 w-full ${containerClassName}`}>
         {label && (
           <label
             htmlFor={textareaId}
-            className="w-full font-chivo text-sm font-medium text-[#0B1F44] leading-5 select-none flex items-center gap-1"
+            className="w-full font-chivo text-sm font-semibold text-[#0B1F44] select-none flex items-center justify-between gap-1"
           >
-            <span>{label}</span>
-            {required && <span className="text-[#DC2626] font-bold">*</span>}
+            <span>
+              {label}
+              {required && <span className="text-[#DC2626] font-bold ml-1">*</span>}
+            </span>
           </label>
         )}
 
-        {/* Textarea Field */}
         <div className="relative w-full">
           <textarea
             ref={ref}
@@ -80,19 +80,19 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             onChange={handleChange}
             placeholder={placeholder}
             className={`
-              w-full h-[128px] min-h-[128px] rounded-[12px] p-[12px_16px]
-              text-base text-[#1A1A1A] leading-6 bg-white
-              placeholder:text-[#6B7280] placeholder:font-normal placeholder:text-base
-              outline-none transition-all duration-200 resize-none
+              w-full rounded-xl px-4 py-2.5
+              font-chivo text-sm text-[#1A1A1A] bg-white
+              placeholder:text-[#94A3B8] placeholder:font-normal placeholder:text-sm
+              outline-none transition-all duration-150 resize-y
               ${
                 error
-                  ? "border-2 border-[#DC3545]"
-                  : `border border-[#D1D5DB] hover:border-[#9CA3AF]
-                     focus:border-2 focus:border-[#1E4FB8] focus:p-[11px_15px]`
+                  ? "border-2 border-[#DC2626] p-[9px_15px]"
+                  : `border border-[#D1D5DB] hover:border-[#94A3B8]
+                     focus:border-2 focus:border-[#1E4FB8] focus:p-[9px_15px]`
               }
               ${
                 disabled
-                  ? "bg-[#F4F6FA] text-[#9CA3AF] cursor-not-allowed border-[#E5E7EB] hover:border-[#E5E7EB]"
+                  ? "bg-[#F4F6FA] text-[#6B7280] cursor-not-allowed border-[#E5E7EB]"
                   : ""
               }
               ${className}
@@ -101,22 +101,25 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           />
         </div>
 
-        {/* Helper / Character count / Error */}
-        <div className="flex items-center justify-between w-full min-h-[16px] text-xs leading-4">
-          {error ? (
-            <span className="text-[#DC3545]">{error}</span>
-          ) : helperText ? (
-            <span className="text-[#6B7280]">{helperText}</span>
-          ) : (
-            <span />
-          )}
+        {(error || helperText || (showCharCount && maxLength !== undefined)) && (
+          <div className="flex items-center justify-between w-full min-h-[16px] font-chivo text-xs leading-4">
+            {error ? (
+              <span className="text-[#DC2626] font-medium" role="alert">
+                {error}
+              </span>
+            ) : helperText ? (
+              <span className="text-[#94A3B8]">{helperText}</span>
+            ) : (
+              <span />
+            )}
 
-          {showCharCount && maxLength !== undefined && (
-            <span className="text-[#6B7280] ml-auto select-none tabular-nums">
-              {currentCount} / {maxLength} characters
-            </span>
-          )}
-        </div>
+            {showCharCount && maxLength !== undefined && (
+              <span className="text-[#94A3B8] ml-auto select-none tabular-nums">
+                {currentCount} / {maxLength}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     );
   }
