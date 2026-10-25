@@ -42,7 +42,9 @@ export class CreateApplicationDto {
   phoneCode: string;
 
   @Transform(trim)
-  @Matches(/^[0-9][0-9\s-]{4,19}$/, { message: 'phoneNumber must contain 5–20 digits' })
+  @Matches(/^(\+)?[0-9][0-9\s-]{4,24}$/, {
+    message: 'phoneNumber must contain 5–24 digits (e.g. +1 555-0123 or national number)',
+  })
   phoneNumber: string;
 
   @Transform(trimUpper)

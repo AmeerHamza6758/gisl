@@ -8,6 +8,8 @@ import jwtConfig from './config/jwt.config.js';
 import redisConfig from './config/redis.config.js';
 import storageConfig from './config/storage.config.js';
 import stripeConfig from './config/stripe.config.js';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { CommonModule } from './common/common.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { FaqsModule } from './faqs/faqs.module.js';
@@ -21,12 +23,18 @@ import { StorageModule } from './common/storage/storage.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
+const envFilePaths = [
+  fileURLToPath(new URL('../.env', import.meta.url)),
+  resolve(process.cwd(), '.env'),
+  resolve(process.cwd(), 'gisl_backend', '.env'),
+];
+
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       load: [appConfig, databaseConfig, jwtConfig, redisConfig, storageConfig, stripeConfig],
-      envFilePath: ['.env'],
+      envFilePath: envFilePaths,
       cache: true,
     }),
     StorageModule,

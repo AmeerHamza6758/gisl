@@ -5,25 +5,26 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
+  type Relation,
 } from 'typeorm';
+import { EventEntity } from '../../events/entities/event.entity.js';
 import { EventPackageEntity } from '../../packages/entities/event-package.entity.js';
+import { ApplicantEntity } from './applicant.entity.js';
+import { ApplicationStatusLogEntity } from './application-status-log.entity.js';
+import { PaymentEntity, PaymentStatus } from '../../payments/entities/payment.entity.js';
 
 export enum ApplicationStatus {
-  /** Form submitted, waiting for Stripe to confirm the payment */
-  PENDING_PAYMENT = 'PENDING_PAYMENT',
-  /** Paid; waiting for the selection team */
-  SUBMITTED = 'SUBMITTED',
-  ACCEPTED = 'ACCEPTED',
-  REJECTED = 'REJECTED',
-}
-
-export enum PaymentStatus {
-  UNPAID = 'UNPAID',
-  PAID = 'PAID',
-  FAILED = 'FAILED',
-  REFUNDED = 'REFUNDED',
+  PENDING_PAYMENT = 'pending_payment',
+  PAID = 'paid',
+  UNDER_REVIEW = 'under_review',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+  EXPIRED = 'expired',
+  CANCELLED = 'cancelled',
+  REFUNDED = 'refunded',
 }
 
 /** "How did you hear about us?" options on the apply form */
@@ -39,10 +40,9 @@ export enum ReferralSource {
 
 @Entity({ name: 'applications' })
 @Index('IDX_applications_event_email', ['eventSlug', 'email'])
-// One paid application per email per event, enforced by the database as well
 @Index('UQ_applications_paid_event_email', ['eventSlug', 'email'], {
   unique: true,
-  where: `"paymentStatus" = 'PAID'`,
+  where: `"status" NOT IN ('pending_payment', 'expired', 'cancelled', 'refunded')`,
 })
 export class ApplicationEntity {
   @PrimaryGeneratedColumn({ primaryKeyConstraintName: 'PK_applications' })
@@ -53,6 +53,29 @@ export class ApplicationEntity {
   @Column({ type: 'varchar', length: 40 })
   reference: string;
 
+  /* ---------- Relations ---------- */
+
+  @Index('IDX_applications_applicant_id')
+  @Column({ type: 'int' })
+  applicantId: number;
+
+  @ManyToOne(() => ApplicantEntity, (applicant) => applicant.applications, {
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'applicantId', foreignKeyConstraintName: 'FK_applications_applicant' })
+  applicant?: Relation<ApplicantEntity>;
+
+  @Column({ type: 'int', nullable: true, default: null })
+  eventId: number | null;
+
+  @ManyToOne(() => EventEntity, (event) => event.applications, {
+    nullable: true,
+    onDelete: 'RESTRICT',
+  })
+  @JoinColumn({ name: 'eventId', foreignKeyConstraintName: 'FK_applications_event' })
+  event?: Relation<EventEntity> | null;
+
+  @Index('IDX_applications_eventSlug')
   @Column({ type: 'varchar', length: 100 })
   eventSlug: string;
 
@@ -61,9 +84,9 @@ export class ApplicationEntity {
 
   @ManyToOne(() => EventPackageEntity, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'packageId', foreignKeyConstraintName: 'FK_applications_package' })
-  package: EventPackageEntity;
+  package: Relation<EventPackageEntity>;
 
-  /* ---------- Applicant ---------- */
+  /* ---------- Applicant Form Data ---------- */
 
   @Column({ type: 'varchar', length: 120 })
   fullName: string;
@@ -71,10 +94,10 @@ export class ApplicationEntity {
   @Column({ type: 'varchar', length: 254 })
   email: string;
 
-  @Column({ type: 'varchar', length: 6 })
-  phoneCode: string;
+  @Column({ type: 'varchar', length: 6, nullable: true, default: null })
+  phoneCode: string | null;
 
-  @Column({ type: 'varchar', length: 20 })
+  @Column({ type: 'varchar', length: 25 })
   phoneNumber: string;
 
   /** ISO 3166-1 alpha-2, see countries module */
@@ -93,7 +116,7 @@ export class ApplicationEntity {
   @Column({ type: 'text' })
   motivation: string;
 
-  @Column({ type: 'enum', enum: ReferralSource })
+  @Column({ type: 'enum', enum: ReferralSource, default: ReferralSource.OTHER })
   referralSource: ReferralSource;
 
   /** Storage key of the private CV file; never exposed to the public API */
@@ -103,32 +126,60 @@ export class ApplicationEntity {
   @Column({ type: 'varchar', length: 255 })
   cvOriginalName: string;
 
-  @Column({ type: 'timestamptz' })
-  privacyAcceptedAt: Date;
+  @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
+  consentAt: Date;
 
-  /* ---------- Payment (price is copied from the package at application time) ---------- */
+  /* ---------- Payment Snapshot ---------- */
 
   @Column({ type: 'int' })
-  amount: number;
+  priceMinorAtApply: number;
 
-  @Column({ type: 'char', length: 3 })
+  /** Backward-compatible alias for priceMinorAtApply */
+  get amount(): number {
+    return this.priceMinorAtApply;
+  }
+  set amount(val: number) {
+    this.priceMinorAtApply = val;
+  }
+
+  @Column({ type: 'char', length: 3, default: 'USD' })
   currency: string;
-
-  @Column({ type: 'enum', enum: PaymentStatus, default: PaymentStatus.UNPAID })
-  paymentStatus: PaymentStatus;
 
   @Index('UQ_applications_stripePaymentIntentId', { unique: true })
   @Column({ type: 'varchar', length: 255, nullable: true, default: null })
   stripePaymentIntentId: string | null;
 
+  @Column({ type: 'varchar', length: 255, nullable: true, default: null })
+  stripeSessionId: string | null;
+
   @Column({ type: 'timestamptz', nullable: true, default: null })
   paidAt: Date | null;
 
-  /* ---------- Review ---------- */
+  /* ---------- Status ---------- */
+
+  @Index('IDX_applications_payment_status')
+  @Column({
+    type: 'enum',
+    enum: PaymentStatus,
+    default: PaymentStatus.PENDING,
+  })
+  paymentStatus: PaymentStatus;
 
   @Index('IDX_applications_status')
-  @Column({ type: 'enum', enum: ApplicationStatus, default: ApplicationStatus.PENDING_PAYMENT })
+  @Column({
+    type: 'enum',
+    enum: ApplicationStatus,
+    default: ApplicationStatus.PENDING_PAYMENT,
+  })
   status: ApplicationStatus;
+
+  /* ---------- Child Collections ---------- */
+
+  @OneToMany(() => PaymentEntity, (p) => p.application)
+  payments?: Relation<PaymentEntity>[];
+
+  @OneToMany(() => ApplicationStatusLogEntity, (log) => log.application)
+  statusLogs?: Relation<ApplicationStatusLogEntity>[];
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

@@ -46,7 +46,6 @@ const coreValues = [
   },
 ];
 
-// Row-major order so the two-column list reads as in the design
 const whyChooseGisl = [
   "Applied projects with real deliverables",
   "Transparent fee structures and funding options",
@@ -147,7 +146,6 @@ export default function AboutPage() {
               </div>
               <small className="text-xs text-[#FFC107]">01 / LEADERSHIP</small>
             </div>
-            {/* Dividers: horizontal when stacked, vertical in the 3-column row */}
             <div className="p-6 sm:p-8 flex flex-col justify-between gap-y-10 md:gap-y-26 border-y md:border-y-0 md:border-x border-white/14">
               <div className="flex flex-col items-start gap-4">
                 <img src="/icons/policy.svg" alt="" />
@@ -172,7 +170,6 @@ export default function AboutPage() {
       {/* What we stand for */}
       <section className="bg-[var(--grey-100)] py-16 md:py-24">
         <div className="container-page flex flex-col gap-12">
-          {/* Heading */}
           <div className="flex flex-col items-center gap-3">
             <div className="flex items-center gap-3">
               <div className="h-[2px] w-8 bg-[var(--amber-600)]"></div>
@@ -183,15 +180,13 @@ export default function AboutPage() {
             </h2>
           </div>
 
-          {/* Grid — cards keep their natural height (items-start), as in the design */}
-          {/* auto-rows-fr: every row (and so every card) matches the tallest card */}
           <div className="grid grid-cols-1 gap-6 md:auto-rows-fr md:grid-cols-2 lg:grid-cols-3">
             {coreValues.map((value) => (
               <div
                 key={value.title}
-                className="group flex w-full flex-col items-start gap-4 rounded-[var(--radius-lg)] border border-transparent bg-white px-6 py-8 shadow-[0px_8px_24px_rgba(11,31,68,0.06)] hover:border-[var(--amber-500)]/40 hover:bg-[var(--yellow-50)] hover:shadow-[0px_12px_32px_rgba(11,31,68,0.09)] hover:-translate-y-1 transition-all duration-300 ease-out cursor-default"
+                className="group flex w-full flex-col items-start gap-4 rounded-[var(--radius-lg)] border border-transparent bg-white px-6 py-8 shadow-[0px_8px_24px_rgba(11,31,68,0.06)] hover:border-[var(--amber-500)]/40 hover:bg-[var(--yellow-50)] hover:shadow-[0px_12px_32px_rgba(11,31,68,0.09)] transition-all duration-300 ease-out cursor-default"
               >
-                <div className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-md)] bg-[var(--grey-100)] group-hover:bg-white group-hover:shadow-sm group-hover:scale-105 transition-all duration-300">
+                <div className="flex h-14 w-14 items-center justify-center rounded-[var(--radius-md)] bg-[var(--grey-100)] group-hover:bg-white group-hover:shadow-sm transition-all duration-300">
                   <img src={value.icon} alt="" width={28} height={28} />
                 </div>
                 <h3 className="font-montserrat text-lg font-semibold leading-6 text-[var(--amber-600)] group-hover:text-[var(--amber-500)] transition-colors duration-300">{value.title}</h3>
@@ -199,7 +194,6 @@ export default function AboutPage() {
               </div>
             ))}
 
-            {/* Why Choose GISL — spans two card columns on desktop */}
             <div className="flex w-full flex-col items-start gap-4 rounded-[var(--radius-lg)] border border-[rgba(179,134,0,0.3)] bg-[var(--yellow-100)] p-6 sm:p-8 md:col-span-2 hover:border-[rgba(179,134,0,0.55)] hover:bg-[#FFF3C4] hover:shadow-[0px_12px_32px_rgba(179,134,0,0.1)] hover:-translate-y-1 transition-all duration-300 ease-out">
               <h3 className="font-montserrat text-[22px] font-semibold leading-7 text-[var(--navy-900)]">Why Choose GISL</h3>
               <ul className="grid w-full grid-cols-1 items-start gap-3 sm:grid-cols-2">

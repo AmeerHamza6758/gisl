@@ -4,12 +4,17 @@ import {
   DeleteDateColumn,
   Entity,
   Index,
+  JoinColumn,
+  ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
+  type Relation,
 } from 'typeorm';
 import { EventPackageEntity } from '../../packages/entities/event-package.entity.js';
 import { FaqEntity } from '../../faqs/entities/faq.entity.js';
+import { UserEntity } from '../../auth/entities/user.entity.js';
+import { ApplicationEntity } from '../../applications/entities/application.entity.js';
 
 export enum EventStatus {
   DRAFT = 'DRAFT',
@@ -73,11 +78,21 @@ export class EventEntity {
   @Column({ type: 'varchar', length: 255, nullable: true })
   resultsNotice: string | null;
 
+  @Column({ type: 'int', nullable: true, default: null })
+  createdById: number | null;
+
+  @ManyToOne(() => UserEntity, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'createdById', foreignKeyConstraintName: 'FK_events_created_by' })
+  createdBy?: Relation<UserEntity> | null;
+
   @OneToMany(() => EventPackageEntity, (pkg) => pkg.event)
-  packages?: EventPackageEntity[];
+  packages?: Relation<EventPackageEntity>[];
 
   @OneToMany(() => FaqEntity, (faq) => faq.event)
-  faqs?: FaqEntity[];
+  faqs?: Relation<FaqEntity>[];
+
+  @OneToMany(() => ApplicationEntity, (app) => app.event)
+  applications?: Relation<ApplicationEntity>[];
 
   @CreateDateColumn({ type: 'timestamp with time zone' })
   createdAt: Date;

@@ -9,10 +9,11 @@ interface CsvColumn {
 
 const COLUMNS: CsvColumn[] = [
   { header: 'Reference', value: (a) => a.reference },
+  { header: 'Event', value: (a) => a.eventSlug },
   { header: 'Submitted', value: (a) => a.createdAt.toISOString() },
   { header: 'Full name', value: (a) => a.fullName, untrusted: true },
   { header: 'Email', value: (a) => a.email, untrusted: true },
-  { header: 'Phone', value: (a) => `${a.phoneCode} ${a.phoneNumber}` },
+  { header: 'Phone', value: (a) => a.phoneNumber?.startsWith('+') ? a.phoneNumber : `${a.phoneCode ?? ''} ${a.phoneNumber ?? ''}`.trim() },
   { header: 'Country', value: (a) => a.countryCode },
   { header: 'Date of birth', value: (a) => a.dateOfBirth },
   { header: 'Education or job', value: (a) => a.educationOrJob, untrusted: true },

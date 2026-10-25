@@ -121,13 +121,11 @@ function NavLinks({ pathname, mobile = false, onNavigate }: NavLinksProps & { pa
             href={link.href}
             onClick={onNavigate}
             aria-current={isActive(link) ? "page" : undefined}
-            className={`text-sm font-medium leading-5 px-4 py-2 rounded-[var(--radius-sm)] transition-colors hover:bg-[var(--blue-100)] hover:text-[var(--color-primary)] ${
-              mobile ? "block py-3" : ""
-            } ${
-              isActive(link)
+            className={`text-sm font-medium leading-5 px-4 py-2 rounded-[var(--radius-sm)] transition-colors hover:bg-[var(--blue-100)] hover:text-[var(--color-primary)] ${mobile ? "block py-3" : ""
+              } ${isActive(link)
                 ? "bg-[var(--blue-100)] text-[var(--color-primary)]"
                 : "text-[var(--color-text-main)]"
-            }`}
+              }`}
           >
             {link.label}
           </Link>

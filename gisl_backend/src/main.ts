@@ -13,12 +13,27 @@ async function bootstrap() {
   });
 
   const config = app.get(ConfigService);
-  const port = config.get<number>('app.port') || 3000;
+  const port = Number(config.get<number>('app.port') ?? config.get('PORT') ?? 3002);
   const apiPrefix = config.get<string>('app.apiPrefix') || 'api/v1';
   const frontendUrl = config.get<string>('app.frontendUrl') || 'http://localhost:3001';
   const storageDir = resolve(config.get<string>('storage.localDir') || 'storage');
 
-  app.setGlobalPrefix(apiPrefix);
+  app.setGlobalPrefix(apiPrefix, {
+    exclude: [
+      'payments/stripe/webhook',
+      'payments/webhook',
+      'webhooks/stripe',
+      'webhook/stripe',
+      'webhooks',
+      'webhook',
+      'api/v1/payments/stripe/webhook',
+      'api/v1/payments/webhook',
+      'api/v1/webhooks/stripe',
+      'api/v1/webhook/stripe',
+      'api/v1/webhooks',
+      'api/v1/webhook',
+    ],
+  });
 
   // Serve static assets from storage directory for uploads
   app.useStaticAssets(storageDir, {

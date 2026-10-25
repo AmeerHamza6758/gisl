@@ -7,10 +7,40 @@ import { saveBlob } from "@/lib/format";
 import { toaster } from "@/lib/utils/toaster";
 import type { EventPackage } from "./usePackagesAdmin";
 
-export type ApplicationStatus = "PENDING_PAYMENT" | "SUBMITTED" | "ACCEPTED" | "REJECTED";
-export type PaymentStatus = "UNPAID" | "PAID" | "FAILED" | "REFUNDED";
-/** Statuses an admin can set (PENDING_PAYMENT is set by the system) */
-export type ReviewStatus = Exclude<ApplicationStatus, "PENDING_PAYMENT">;
+export type ApplicationStatus =
+  | "pending_payment"
+  | "paid"
+  | "under_review"
+  | "approved"
+  | "rejected"
+  | "expired"
+  | "cancelled"
+  | "refunded"
+  | "PENDING_PAYMENT"
+  | "SUBMITTED"
+  | "ACCEPTED"
+  | "REJECTED";
+
+export type PaymentStatus =
+  | "pending"
+  | "succeeded"
+  | "failed"
+  | "refunded"
+  | "partially_refunded"
+  | "UNPAID"
+  | "PAID"
+  | "FAILED"
+  | "REFUNDED";
+
+/** Statuses an admin can set */
+export type ReviewStatus =
+  | "under_review"
+  | "approved"
+  | "rejected"
+  | "paid"
+  | "SUBMITTED"
+  | "ACCEPTED"
+  | "REJECTED";
 
 export interface Application {
   id: number;
@@ -45,6 +75,8 @@ export interface ApplicationsQuery {
   status?: ApplicationStatus;
   paymentStatus?: PaymentStatus;
   countryCode?: string;
+  startDate?: string;
+  endDate?: string;
   search?: string;
   page: number;
   limit: number;
@@ -103,8 +135,34 @@ export function useApplicationsAdmin(query: ApplicationsQuery) {
       await http.patch(ENDPOINTS.ADMIN_APPLICATIONS.STATUS(id), { status });
       toaster.success("Application status updated");
       fetchApplications();
+      return true;
     } catch (err) {
       toaster.error(errorMessage(err, "Failed to update status"));
+      return false;
+    }
+  };
+
+  const refundApplication = async (id: number, reason: string) => {
+    try {
+      await http.post(ENDPOINTS.ADMIN_APPLICATIONS.REFUND(id), { reason });
+      toaster.success("Refund processed successfully via Stripe");
+      fetchApplications();
+      return true;
+    } catch (err) {
+      toaster.error(errorMessage(err, "Failed to process refund"));
+      return false;
+    }
+  };
+
+  const syncStripe = async (id: number) => {
+    try {
+      await http.post(ENDPOINTS.ADMIN_APPLICATIONS.SYNC_STRIPE(id));
+      toaster.success("Application synced with Stripe");
+      fetchApplications();
+      return true;
+    } catch (err) {
+      toaster.error(errorMessage(err, "Failed to sync with Stripe"));
+      return false;
     }
   };
 
@@ -133,5 +191,14 @@ export function useApplicationsAdmin(query: ApplicationsQuery) {
     }
   };
 
-  return { data, isLoading, refresh: fetchApplications, updateStatus, exportCsv, downloadCv };
+  return {
+    data,
+    isLoading,
+    refresh: fetchApplications,
+    updateStatus,
+    refundApplication,
+    syncStripe,
+    exportCsv,
+    downloadCv,
+  };
 }

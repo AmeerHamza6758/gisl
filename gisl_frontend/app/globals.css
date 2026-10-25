@@ -219,7 +219,6 @@
   }
 }
 
-/* Upcoming card: eye-catchy top-to-bottom yellow theme gradient border & background on hover */
 .upcoming-card {
   position: relative;
   background: rgba(255, 255, 255, 0.05);
@@ -237,8 +236,8 @@
   border-radius: 20px;
   padding: 2px;
   background: linear-gradient(180deg,
-      #FFD34D 0%,
-      #FFC107 35%,
+      #FFD34D 10%,
+      #FFC107 45%,
       rgba(255, 193, 7, 0.45) 70%,
       rgba(255, 255, 255, 0.1) 100%);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -267,10 +266,10 @@
 
 .upcoming-card:hover {
   border-color: transparent;
-  box-shadow:
+  /* box-shadow:
     0px 0px 42px rgba(255, 193, 7, 0.25),
-    0px 24px 48px rgba(0, 0, 0, 0.35);
-  transform: translateY(-2px);
+    0px 24px 48px rgba(0, 0, 0, 0.35); */
+  /* transform: translateY(-2px); */
 }
 
 .upcoming-card:hover::before,

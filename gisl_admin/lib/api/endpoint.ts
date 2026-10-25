@@ -41,6 +41,8 @@ export const ENDPOINTS = {
     DETAIL: (id: number | string) => `/admin/applications/${id}`,
     STATUS: (id: number | string) => `/admin/applications/${id}/status`,
     CV: (id: number | string) => `/admin/applications/${id}/cv`,
+    REFUND: (id: number | string) => `/admin/applications/${id}/refund`,
+    SYNC_STRIPE: (id: number | string) => `/admin/applications/${id}/sync-stripe`,
   },
   ADMIN_UPLOAD: "/admin/upload",
 } as const;

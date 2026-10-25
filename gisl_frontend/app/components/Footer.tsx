@@ -1,14 +1,5 @@
 "use client";
-
-import Link from "next/link";
 import { useEffect, useState } from "react";
-
-const footerLinks = [
-  { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Terms & Conditions", href: "/terms-and-conditions" },
-  { label: "Contact", href: "/contact" },
-];
-
 export default function Footer() {
   const [year, setYear] = useState<number | string>("2027");
 
@@ -40,14 +31,14 @@ export default function Footer() {
           <div className="w-full lg:w-[392px] flex flex-col gap-4 lg:border-l lg:border-white/12 lg:pl-8">
             <strong className="text-sm font-medium text-white">Get in touch</strong>
             <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-2">
+              <a href="mailto:info@globalinstituteforsustainableleadership.org" className="flex items-center gap-2">
                 <img src="/icons/mail.svg" alt="" className="shrink-0" />
                 <p className="text-sm text-white font-normal leading-5 break-all">info@globalinstituteforsustainableleadership.org</p>
-              </div>
-              <div className="flex items-center gap-2">
+              </a>
+              <a href="tel:+19412934880" className="flex items-center gap-2">
                 <img src="/icons/phone.svg" alt="" />
                 <p className="text-sm text-white font-normal leading-5">+1 (941) 293-4880 · WhatsApp</p>
-              </div>
+              </a>
               <div className="flex items-center gap-2">
                 <img src="/icons/clock.svg" alt="" />
                 <p className="text-sm text-white font-normal leading-5">Mon–Fri, 09:00–17:00 GMT</p>
@@ -58,16 +49,16 @@ export default function Footer() {
           <div className="w-full lg:w-[240px] flex flex-col gap-4 md:border-l md:border-white/12 md:pl-8">
             <strong className="text-sm font-medium text-white">Follow us</strong>
             <div className="flex items-center gap-3">
-              <a href="#!" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+              <a href="https://www.linkedin.com/company/global-institute-for-sustainable-leadership/" target="_blank" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
                 <img src="/icons/linkedin.svg" alt="" className=" w-5 h-5" />
               </a>
-              <a href="#!" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+              <a href="https://www.instagram.com/gisl.official?mdxt=MWdscW1zeXB3bHZxdQ%3D%3D&utm_source=qr" target="_blank" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
                 <img src="/icons/instagram.svg" alt="" className="w-5 h-5" />
               </a>
-              <a href="#!" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+              <a href="https://www.facebook.com/share/14v3ShryXCk/?mibextid=wwXIfr" target="_blank" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
                 <img src="/icons/facebook.svg" alt="" className=" w-5 h-5" />
               </a>
-              <a href="#!" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+              <a href="#!" target="_blank" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
                 <img src="/icons/youtube.svg" alt="" className=" w-5 h-5" />
               </a>
             </div>

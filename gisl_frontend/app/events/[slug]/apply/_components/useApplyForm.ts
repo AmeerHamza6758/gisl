@@ -26,7 +26,7 @@ const INITIAL_VALUES: ApplicationFormValues = {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_PATTERN = /^[0-9][0-9\s-]{4,19}$/;
+const PHONE_PATTERN = /^(\+)?[0-9][0-9\s-]{4,24}$/;
 
 /** Mirrors the backend validation so applicants see errors before anything is sent */
 function validate(values: ApplicationFormValues, cv: File | null): FormErrors {

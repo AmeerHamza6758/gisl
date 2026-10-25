@@ -39,4 +39,9 @@ export class ApplicationsController {
   getStatus(@Param('reference') reference: string, @Query() query: ApplicationStatusQueryDto) {
     return this.applicationsService.getPublicStatus(reference, query.email);
   }
+
+  @Get('applications/session/:sessionId/status')
+  getStatusBySession(@Param('sessionId') sessionId: string) {
+    return this.applicationsService.getPublicStatusBySession(sessionId);
+  }
 }

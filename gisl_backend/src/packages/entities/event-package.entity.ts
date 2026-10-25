@@ -6,11 +6,14 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
+  type Relation,
 } from 'typeorm';
 import { EventEntity } from '../../events/entities/event.entity.js';
+import { ApplicationEntity } from '../../applications/entities/application.entity.js';
 
 export enum PackageIconType {
   AWARD = 'AWARD',
@@ -37,7 +40,7 @@ export class EventPackageEntity {
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'eventId' })
-  event?: EventEntity | null;
+  event?: Relation<EventEntity> | null;
 
   @Column({ type: 'varchar', length: 100 })
   slug: string;
@@ -80,6 +83,9 @@ export class EventPackageEntity {
 
   @Column({ type: 'boolean', default: true })
   isActive: boolean;
+
+  @OneToMany(() => ApplicationEntity, (app) => app.package)
+  applications?: Relation<ApplicationEntity>[];
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

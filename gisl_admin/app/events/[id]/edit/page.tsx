@@ -15,7 +15,7 @@ const STATUS_OPTIONS: DropdownOption[] = [
   { label: "Closed (Completed / Archived)", value: "CLOSED" },
 ];
 
-export default function EditEventPage() {
+function EditEventContent() {
   const params = useParams();
   const router = useRouter();
   const eventId = params?.id ? Number(params.id) : null;
@@ -413,3 +413,18 @@ export default function EditEventPage() {
     </AdminLayout>
   );
 }
+
+export default function EditEventPage() {
+  return (
+    <React.Suspense
+      fallback={
+        <AdminLayout title="Edit Event">
+          <div className="p-8 text-center text-[#6B7280]">Loading...</div>
+        </AdminLayout>
+      }
+    >
+      <EditEventContent />
+    </React.Suspense>
+  );
+}
+

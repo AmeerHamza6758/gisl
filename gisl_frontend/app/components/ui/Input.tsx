@@ -49,15 +49,27 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           </label>
         )}
 
-        <div className="relative w-full flex items-center">
+        <div
+          className={`
+            relative w-full h-[50px] rounded-[12px] bg-white transition-all duration-200
+            flex items-center gap-2.5 px-3.5
+            ${
+              disabled
+                ? "bg-[#F4F6FA] text-[#6B7280] cursor-not-allowed border border-[#D1D5DB]"
+                : error
+                  ? "border-2 border-[#DC2626] focus-within:ring-2 focus-within:ring-[#DC2626]/20"
+                  : "border border-[#D1D5DB] hover:border-[#6B7280] focus-within:border-2 focus-within:border-[#1E4FB8] focus-within:ring-2 focus-within:ring-[#1E4FB8]/15"
+            }
+          `}
+        >
           {prefix && (
-            <div className="absolute left-3 z-10 flex items-center shrink-0">
+            <div className="flex items-center shrink-0">
               {prefix}
             </div>
           )}
 
           {leftIcon && !prefix && (
-            <div className="absolute left-4 text-[#6B7280] pointer-events-none flex items-center justify-center shrink-0">
+            <div className="text-[#6B7280] flex items-center justify-center shrink-0 pointer-events-none">
               {leftIcon}
             </div>
           )}
@@ -70,19 +82,11 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             required={required}
             placeholder={placeholder}
             className={`
-              w-full h-[50px] rounded-[12px] px-4 py-3
-              font-chivo text-base text-[#1A1A1A] leading-6 bg-white
+              w-full min-w-0 flex-1 h-full bg-transparent
+              font-chivo text-base text-[#1A1A1A] leading-6
               placeholder:text-[#868D99] placeholder:font-normal placeholder:text-base
-              outline-none transition-all duration-200
-              ${prefix ? "pl-[92px]" : leftIcon ? "pl-11" : ""}
-              ${error || rightIcon ? "pr-11" : ""}
-              ${disabled
-                ? "bg-[#F4F6FA] text-[#6B7280] cursor-not-allowed border border-[#D1D5DB]"
-                : error
-                  ? "border-2 border-[#DC2626] p-[11px_15px]"
-                  : `border border-[#D1D5DB] hover:border-[#6B7280]
-                     focus:border-2 focus:border-[#1E4FB8] focus:p-[11px_15px]`
-              }
+              outline-none border-none p-0
+              ${disabled ? "cursor-not-allowed text-[#6B7280]" : ""}
               ${className}
             `}
             {...props}
@@ -90,7 +94,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
           {error ? (
             <div
-              className="absolute right-4 text-[#DC2626] pointer-events-none flex items-center justify-center shrink-0"
+              className="text-[#DC2626] flex items-center justify-center shrink-0 pl-1 pointer-events-none"
               aria-hidden="true"
             >
               <svg
@@ -109,7 +113,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               </svg>
             </div>
           ) : rightIcon ? (
-            <div className="absolute right-4 text-[#6B7280] pointer-events-none flex items-center justify-center shrink-0">
+            <div className="text-[#6B7280] flex items-center justify-center shrink-0 pl-1 pointer-events-none">
               {rightIcon}
             </div>
           ) : null}

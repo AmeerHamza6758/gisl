@@ -31,7 +31,7 @@ export default function ApplyHero({
       }}
     >
       <div className="container-page flex flex-col gap-6">
-        
+
         {/* Top Row: Back Button + Breadcrumb */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {/* Back Button */}
@@ -97,13 +97,6 @@ export default function ApplyHero({
 
             <span className="text-white font-medium">{packageType}</span>
           </div>
-
-          <Link
-            href={ROUTES.eventPackages(slug)}
-            className="font-chivo text-sm font-medium text-[#FFC107] underline-offset-4 hover:underline"
-          >
-            Change package
-          </Link>
         </div>
 
         {/* Heading & Subtitle */}
@@ -119,27 +112,25 @@ export default function ApplyHero({
 
         {/* Steps Progress Indicator */}
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          
+
           {/* Step 1: Choose package (Completed) — goes back to the packages section */}
           <Link
             href={ROUTES.eventPackages(slug)}
             title="Choose a different package"
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg transition-colors hover:bg-white/[0.16] ${
-              currentStep > 1
-                ? "bg-white/[0.08] border-2 border-white/16 text-white"
-                : currentStep === 1
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg transition-colors hover:bg-white/[0.16] ${currentStep > 1
+              ? "bg-white/[0.08] border-2 border-white/16 text-white"
+              : currentStep === 1
                 ? "bg-[#FFC107] text-[#0B1F44]"
                 : "bg-white/[0.08] border-2 border-white/16 text-white/72"
-            }`}
+              }`}
           >
             <div
-              className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
-                currentStep > 1
-                  ? "bg-white/[0.16]"
-                  : currentStep === 1
+              className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${currentStep > 1
+                ? "bg-white/[0.16]"
+                : currentStep === 1
                   ? "bg-[#0B1F44] text-[#FFC107]"
                   : "bg-white/[0.16]"
-              }`}
+                }`}
             >
               {currentStep > 1 ? (
                 <svg
@@ -168,20 +159,18 @@ export default function ApplyHero({
 
           {/* Step 2: Application form (Active) */}
           <div
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg ${
-              currentStep === 2
-                ? "bg-[#FFC107] text-[#0B1F44]"
-                : currentStep > 2
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg ${currentStep === 2
+              ? "bg-[#FFC107] text-[#0B1F44]"
+              : currentStep > 2
                 ? "bg-white/[0.08] border-2 border-white/16 text-white"
                 : "bg-white/[0.08] border-2 border-white/16 text-white/72"
-            }`}
+              }`}
           >
             <div
-              className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
-                currentStep === 2
-                  ? "bg-[#0B1F44] text-[#FFC107]"
-                  : "bg-white/[0.16] text-white"
-              }`}
+              className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${currentStep === 2
+                ? "bg-[#0B1F44] text-[#FFC107]"
+                : "bg-white/[0.16] text-white"
+                }`}
             >
               <span className="text-xs font-normal">2</span>
             </div>
@@ -195,18 +184,16 @@ export default function ApplyHero({
 
           {/* Step 3: Payment (Upcoming) */}
           <div
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg ${
-              currentStep === 3
-                ? "bg-[#FFC107] text-[#0B1F44]"
-                : "bg-white/[0.08] border-2 border-white/16 text-white"
-            }`}
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg ${currentStep === 3
+              ? "bg-[#FFC107] text-[#0B1F44]"
+              : "bg-white/[0.08] border-2 border-white/16 text-white"
+              }`}
           >
             <div
-              className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
-                currentStep === 3
-                  ? "bg-[#0B1F44] text-[#FFC107]"
-                  : "bg-white/[0.16] text-white"
-              }`}
+              className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${currentStep === 3
+                ? "bg-[#0B1F44] text-[#FFC107]"
+                : "bg-white/[0.16] text-white"
+                }`}
             >
               <span className="text-xs font-normal">3</span>
             </div>

@@ -33,11 +33,14 @@ export interface ApplicationCheckout {
   reference: string;
   amount: number;
   currency: string;
-  clientSecret: string;
+  clientSecret?: string | null;
+  checkoutUrl?: string | null;
+  sessionId?: string | null;
 }
 
 export interface ApplicationStatus {
   reference: string;
+  eventSlug?: string;
   packageName: string;
   amount: number;
   currency: string;
@@ -54,8 +57,19 @@ export async function createApplication(
 ): Promise<ApplicationCheckout> {
   const body = new FormData();
   body.append("packageSlug", packageSlug);
+
+  // Join country code and phone number: e.g. "+92 300 1234567"
+  const rawNumber = values.phoneNumber.trim();
+  const joinedPhoneNumber = rawNumber.startsWith("+")
+    ? rawNumber
+    : `${values.phoneCode} ${rawNumber}`.trim();
+
   for (const [key, value] of Object.entries(values)) {
-    body.append(key, String(value));
+    if (key === "phoneNumber") {
+      body.append("phoneNumber", joinedPhoneNumber);
+    } else {
+      body.append(key, String(value));
+    }
   }
   body.append("cv", cv);
 
@@ -76,5 +90,15 @@ export async function getApplicationStatus(
   const response = await http.get<ApplicationStatus>(ENDPOINTS.APPLICATIONS.STATUS(reference), {
     params: { email },
   });
+  return response.data;
+}
+
+/** Confirmed status by Stripe Checkout session ID upon return from hosted payment */
+export async function getApplicationStatusBySession(
+  sessionId: string,
+): Promise<ApplicationStatus & { email: string; fullName: string }> {
+  const response = await http.get<ApplicationStatus & { email: string; fullName: string }>(
+    `applications/session/${sessionId}/status`,
+  );
   return response.data;
 }

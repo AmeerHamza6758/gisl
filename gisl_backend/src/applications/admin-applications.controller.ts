@@ -5,11 +5,14 @@ import {
   Param,
   ParseIntPipe,
   Patch,
+  Post,
   Query,
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
+import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { UserEntity } from '../auth/entities/user.entity.js';
 import { ApplicationsService } from './applications.service.js';
 import { QueryApplicationsDto } from './dto/query-applications.dto.js';
 import { UpdateApplicationStatusDto } from './dto/update-application-status.dto.js';
@@ -53,8 +56,29 @@ export class AdminApplicationsController {
   async updateStatus(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateApplicationStatusDto,
+    @CurrentUser() user: UserEntity,
   ) {
-    const data = await this.applicationsService.updateStatus(id, dto);
+    const data = await this.applicationsService.updateStatus(id, dto, user);
     return { message: 'Application status updated', data };
+  }
+
+  @Post(':id/refund')
+  async refund(
+    @Param('id', ParseIntPipe) id: number,
+    @Body('reason') reason: string,
+    @CurrentUser() user: UserEntity,
+  ) {
+    const data = await this.applicationsService.refundApplication(
+      id,
+      reason || 'Requested by admin',
+      user,
+    );
+    return { message: 'Application refunded successfully', data };
+  }
+
+  @Post(':id/sync-stripe')
+  async syncStripe(@Param('id', ParseIntPipe) id: number) {
+    const data = await this.applicationsService.syncStripeStatus(id);
+    return { message: 'Application synced with Stripe', data };
   }
 }
