@@ -13,7 +13,6 @@ export type ApplicationStatus =
   | "under_review"
   | "approved"
   | "rejected"
-  | "expired"
   | "cancelled"
   | "refunded"
   | "PENDING_PAYMENT"

@@ -22,7 +22,6 @@ export enum ApplicationStatus {
   UNDER_REVIEW = 'under_review',
   APPROVED = 'approved',
   REJECTED = 'rejected',
-  EXPIRED = 'expired',
   CANCELLED = 'cancelled',
   REFUNDED = 'refunded',
 }
@@ -42,7 +41,7 @@ export enum ReferralSource {
 @Index('IDX_applications_event_email', ['eventSlug', 'email'])
 @Index('UQ_applications_paid_event_email', ['eventSlug', 'email'], {
   unique: true,
-  where: `"status" NOT IN ('pending_payment', 'expired', 'cancelled', 'refunded')`,
+  where: `"status" NOT IN ('pending_payment', 'cancelled', 'refunded')`,
 })
 export class ApplicationEntity {
   @PrimaryGeneratedColumn({ primaryKeyConstraintName: 'PK_applications' })
@@ -122,6 +121,9 @@ export class ApplicationEntity {
   /** Storage key of the private CV file; never exposed to the public API */
   @Column({ type: 'varchar', length: 255, select: false })
   cvKey: string;
+
+  @Column({ type: 'varchar', length: 1024, nullable: true, default: null })
+  cvUrl: string | null;
 
   @Column({ type: 'varchar', length: 255 })
   cvOriginalName: string;

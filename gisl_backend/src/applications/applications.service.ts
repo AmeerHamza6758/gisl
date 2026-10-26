@@ -25,6 +25,7 @@ import { PackagesService } from '../packages/packages.service.js';
 import { StripeService } from '../payments/stripe.service.js';
 import { UserEntity } from '../auth/entities/user.entity.js';
 import { toApplicationsCsv } from './applications-csv.js';
+import { ApplicationNotificationsService } from './application-notifications.service.js';
 import type { CvFile } from './cv-upload.js';
 import { CreateApplicationDto } from './dto/create-application.dto.js';
 import { QueryApplicationsDto } from './dto/query-applications.dto.js';
@@ -93,6 +94,7 @@ export class ApplicationsService {
     private readonly eventsService: EventsService,
     private readonly stripeService: StripeService,
     private readonly storage: StorageService,
+    private readonly notifications: ApplicationNotificationsService,
   ) {}
 
   /* ================= Public Apply Flow ================= */
@@ -114,6 +116,9 @@ export class ApplicationsService {
     this.assertDateOfBirthInPast(dto.dateOfBirth);
 
     const event = await this.eventsService.findPublicBySlug(eventSlug);
+    if (event.applicationDeadline && new Date(event.applicationDeadline).getTime() < Date.now()) {
+      throw new BadRequestException('Applications for this event are closed');
+    }
     const pkg = await this.packagesService.getPurchasable(eventSlug, dto.packageSlug);
     const normalizedEmail = dto.email.toLowerCase().trim();
 
@@ -158,7 +163,12 @@ export class ApplicationsService {
     }
 
     // 3. Store CV File
-    const stored = await this.storage.save(CV_FOLDER, cv.buffer, 'pdf');
+    const stored = await this.storage.save(cv.buffer, {
+      folder: CV_FOLDER,
+      extension: 'pdf',
+      contentType: 'application/pdf',
+      visibility: 'private',
+    });
 
     try {
       const application = pendingId
@@ -193,6 +203,7 @@ export class ApplicationsService {
         motivation: dto.motivation.trim(),
         referralSource: dto.referralSource,
         cvKey: stored.key,
+        cvUrl: stored.url,
         cvOriginalName: cv.originalname.slice(0, 255),
         consentAt: new Date(),
         priceMinorAtApply: pkg.price,
@@ -426,6 +437,11 @@ export class ApplicationsService {
       return;
     }
 
+    if (application.paymentStatus === PaymentStatus.SUCCEEDED) {
+      await this.notifications.paymentReceived(application.id);
+      return;
+    }
+
     const previousStatus = application.status;
     const paymentIntentId =
       typeof session.payment_intent === 'string'
@@ -472,6 +488,8 @@ export class ApplicationsService {
         note: `Payment succeeded via Checkout Session (${session.id})`,
       }),
     );
+
+    await this.notifications.paymentReceived(application.id);
   }
 
   private async handlePaymentIntentSucceeded(intent: Stripe.PaymentIntent): Promise<void> {
@@ -490,6 +508,11 @@ export class ApplicationsService {
 
     if (!application) {
       this.logger.warn(`No application found for PaymentIntent ${intent.id}`);
+      return;
+    }
+
+    if (application.paymentStatus === PaymentStatus.SUCCEEDED) {
+      await this.notifications.paymentReceived(application.id);
       return;
     }
 
@@ -525,13 +548,15 @@ export class ApplicationsService {
         note: `Payment succeeded via PaymentIntent (${intent.id})`,
       }),
     );
+
+    await this.notifications.paymentReceived(application.id);
   }
 
   private async handlePaymentIntentFailed(intent: Stripe.PaymentIntent): Promise<void> {
     const application = await this.applicationRepository.findOne({
       where: { stripePaymentIntentId: intent.id },
     });
-    if (!application) return;
+    if (!application || application.paymentStatus === PaymentStatus.SUCCEEDED) return;
 
     application.paymentStatus = PaymentStatus.FAILED;
     await this.applicationRepository.save(application);
@@ -558,6 +583,7 @@ export class ApplicationsService {
       where: { stripePaymentIntentId: paymentIntentId },
     });
     if (!application) return;
+    if (application.paymentStatus === PaymentStatus.REFUNDED) return;
 
     const previousStatus = application.status;
     application.paymentStatus = PaymentStatus.REFUNDED;
@@ -572,7 +598,7 @@ export class ApplicationsService {
       await this.paymentRepository.save(payment);
     }
 
-    await this.statusLogRepository.save(
+    const log = await this.statusLogRepository.save(
       this.statusLogRepository.create({
         applicationId: application.id,
         fromStatus: previousStatus,
@@ -581,6 +607,8 @@ export class ApplicationsService {
         note: `Charge refunded via Stripe (${charge.id})`,
       }),
     );
+
+    await this.notifications.statusChanged(application.id, ApplicationStatus.REFUNDED, log.id);
   }
 
   /* ================= Admin Review & Audit ================= */
@@ -689,7 +717,7 @@ export class ApplicationsService {
     const updated = await this.applicationRepository.save(application);
 
     // Audit log in `application_status_logs`
-    await this.statusLogRepository.save(
+    const log = await this.statusLogRepository.save(
       this.statusLogRepository.create({
         applicationId: id,
         fromStatus,
@@ -699,6 +727,11 @@ export class ApplicationsService {
         note: dto.note ?? `Status updated to ${dto.status} by admin`,
       }),
     );
+
+    // Email the applicant only when the status actually changed
+    if (fromStatus !== dto.status) {
+      await this.notifications.statusChanged(id, dto.status, log.id, dto.note);
+    }
 
     return updated;
   }
@@ -755,7 +788,7 @@ export class ApplicationsService {
     await this.applicationRepository.save(application);
 
     // Audit status log
-    await this.statusLogRepository.save(
+    const log = await this.statusLogRepository.save(
       this.statusLogRepository.create({
         applicationId: id,
         fromStatus,
@@ -765,6 +798,8 @@ export class ApplicationsService {
         note: `Refund processed: ${reason} (Stripe Refund ID: ${stripeRefund.id})`,
       }),
     );
+
+    await this.notifications.statusChanged(id, ApplicationStatus.REFUNDED, log.id);
 
     return refund;
   }

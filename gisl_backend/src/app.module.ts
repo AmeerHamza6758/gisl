@@ -8,6 +8,8 @@ import jwtConfig from './config/jwt.config.js';
 import redisConfig from './config/redis.config.js';
 import storageConfig from './config/storage.config.js';
 import stripeConfig from './config/stripe.config.js';
+import mailConfig from './config/mail.config.js';
+import { MailModule } from './mail/mail.module.js';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CommonModule } from './common/common.module.js';
@@ -33,7 +35,15 @@ const envFilePaths = [
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [appConfig, databaseConfig, jwtConfig, redisConfig, storageConfig, stripeConfig],
+      load: [
+        appConfig,
+        databaseConfig,
+        jwtConfig,
+        redisConfig,
+        storageConfig,
+        stripeConfig,
+        mailConfig,
+      ],
       envFilePath: envFilePaths,
       cache: true,
     }),
@@ -44,6 +54,7 @@ const envFilePaths = [
         config.get<TypeOrmModuleOptions>('database') as TypeOrmModuleOptions,
     }),
     CommonModule,
+    MailModule,
     AuthModule,
     FaqsModule,
     AdminModule,

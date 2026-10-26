@@ -6,6 +6,7 @@ import Dropdown from "@/app/components/ui/Dropdown";
 import Input from "@/app/components/ui/Input";
 import Textarea from "@/app/components/ui/Textarea";
 import type { ReferralSource } from "@/lib/api/applications";
+import { ROUTES } from "@/lib/routes";
 import {
   COUNTRY_OPTIONS,
   MOTIVATION_MAX_LENGTH,
@@ -201,11 +202,19 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
               <span className="font-chivo text-sm text-[#1A1A1A] leading-5">
                 I agree to the{" "}
                 <Link
-                  href="/privacy-policy"
+                  href={ROUTES.privacyPolicy}
                   target="_blank"
                   className="text-[#1E4FB8] underline hover:text-[#163c8c]"
                 >
                   Privacy Policy
+                </Link>{" "}
+                and{" "}
+                <Link
+                  href={ROUTES.refundPolicy}
+                  target="_blank"
+                  className="text-[#1E4FB8] underline hover:text-[#163c8c]"
+                >
+                  Refund &amp; Cancellation Policy
                 </Link>
                 .<span className="text-[#DC2626] font-bold ml-1">*</span>
               </span>

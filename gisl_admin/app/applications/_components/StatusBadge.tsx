@@ -19,7 +19,6 @@ export const APPLICATION_STATUS: Record<string, BadgeStyle> = {
   under_review: { label: "Under review", className: "bg-[rgba(245,158,11,0.12)] text-[#F59E0B]", dot: "bg-[#F59E0B]" },
   approved: { label: "Approved", className: "bg-[rgba(22,163,74,0.12)] text-[#16A34A]", dot: "bg-[#16A34A]" },
   rejected: { label: "Rejected", className: "bg-[rgba(220,38,38,0.12)] text-[#DC2626]", dot: "bg-[#DC2626]" },
-  expired: { label: "Expired", className: "bg-[rgba(107,114,128,0.12)] text-[#6B7280]", dot: "bg-[#6B7280]" },
   cancelled: { label: "Cancelled", className: "bg-[rgba(107,114,128,0.12)] text-[#6B7280]", dot: "bg-[#6B7280]" },
   refunded: { label: "Refunded", className: "bg-[rgba(30,79,184,0.12)] text-[#1E4FB8]", dot: "bg-[#1E4FB8]" },
   // Backward compatibility

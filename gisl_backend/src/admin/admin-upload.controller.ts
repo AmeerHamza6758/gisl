@@ -11,6 +11,14 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { StorageService } from '../common/storage/storage.service.js';
 import { imageUploadOptions } from '../common/utils/multer-options.js';
 
+const IMAGE_EXTENSIONS: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/svg+xml': 'svg',
+  'image/webp': 'webp',
+};
+
 @UseGuards(JwtAuthGuard)
 @Controller('admin/upload')
 export class AdminUploadController {
@@ -24,13 +32,17 @@ export class AdminUploadController {
       throw new BadRequestException('Please select an image file to upload (PNG, JPG, SVG, WebP).');
     }
 
-    const ext = file.originalname.split('.').pop()?.toLowerCase() || 'png';
-    const stored = await this.storageService.save('logos', file.buffer, ext);
+    const stored = await this.storageService.save(file.buffer, {
+      folder: 'logos',
+      extension: IMAGE_EXTENSIONS[file.mimetype.toLowerCase()] ?? 'png',
+      contentType: file.mimetype,
+      visibility: 'public',
+    });
 
     return {
       message: 'Logo picture uploaded successfully',
       data: {
-        url: `/uploads/${stored.key}`,
+        url: stored.url,
         key: stored.key,
         size: stored.size,
         mimetype: file.mimetype,

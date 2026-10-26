@@ -2,7 +2,6 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { resolve } from 'node:path';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
@@ -16,7 +15,6 @@ async function bootstrap() {
   const port = Number(config.get<number>('app.port') ?? config.get('PORT') ?? 3002);
   const apiPrefix = config.get<string>('app.apiPrefix') || 'api/v1';
   const frontendUrl = config.get<string>('app.frontendUrl') || 'http://localhost:3001';
-  const storageDir = resolve(config.get<string>('storage.localDir') || 'storage');
 
   app.setGlobalPrefix(apiPrefix, {
     exclude: [
@@ -33,11 +31,6 @@ async function bootstrap() {
       'api/v1/webhooks',
       'api/v1/webhook',
     ],
-  });
-
-  // Serve static assets from storage directory for uploads
-  app.useStaticAssets(storageDir, {
-    prefix: '/uploads/',
   });
 
   const allowedOrigins: (string | RegExp)[] = [

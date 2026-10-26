@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import LegalDocument from "../components/legal/LegalDocument";
+import { privacyPolicy } from "@/lib/legal/privacy-policy";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | GISL",
@@ -6,9 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPolicyPage() {
-  return (
-    <main>
-      <h1>Privacy Policy</h1>
-    </main>
-  );
+  return <LegalDocument content={privacyPolicy} />;
 }

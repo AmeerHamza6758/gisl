@@ -7,6 +7,7 @@ import { EventsModule } from '../events/events.module.js';
 import { AdminApplicationsController } from './admin-applications.controller.js';
 import { ApplicationsController } from './applications.controller.js';
 import { ApplicationsService } from './applications.service.js';
+import { ApplicationNotificationsService } from './application-notifications.service.js';
 import { ApplicationEntity } from './entities/application.entity.js';
 import { ApplicantEntity } from './entities/applicant.entity.js';
 import { ApplicationStatusLogEntity } from './entities/application-status-log.entity.js';
@@ -31,7 +32,7 @@ import { StripeWebhookController } from './stripe-webhook.controller.js';
     StorageModule,
   ],
   controllers: [ApplicationsController, AdminApplicationsController, StripeWebhookController],
-  providers: [ApplicationsService],
+  providers: [ApplicationsService, ApplicationNotificationsService],
   exports: [ApplicationsService],
 })
 export class ApplicationsModule {}

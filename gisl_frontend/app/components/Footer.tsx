@@ -1,5 +1,21 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ROUTES } from "@/lib/routes";
+
+const QUICK_LINKS = [
+  { label: "Home", href: ROUTES.home },
+  { label: "About Us", href: ROUTES.about },
+  { label: "Contact Us", href: ROUTES.contact },
+  { label: "FAQ", href: ROUTES.faq },
+];
+
+const LEGAL_LINKS = [
+  { label: "Privacy Policy", href: ROUTES.privacyPolicy },
+  { label: "Refund & Cancellation Policy", href: ROUTES.refundPolicy },
+  { label: "Terms & Conditions", href: ROUTES.termsAndConditions },
+];
+
 export default function Footer() {
   const [year, setYear] = useState<number | string>("2027");
 
@@ -21,10 +37,13 @@ export default function Footer() {
           <div className="w-full lg:w-[200px] flex flex-col items-start gap-4 md:border-l md:border-white/12 md:pl-8">
             <strong className="text-sm font-medium text-white">Quick Links</strong>
             <ul className="list-none text-sm text-white/75 leading-5 flex flex-col gap-3">
-              <li className="">Home</li>
-              <li>About Us</li>
-              <li>Contact Us</li>
-              <li>FAQ</li>
+              {QUICK_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="transition-colors hover:text-white">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -67,10 +86,13 @@ export default function Footer() {
 
         <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between px-6 sm:px-8 lg:px-12 py-5 bg-black/25">
           <strong className="text-[12px] leading-4 text-white/70 font-normal">&copy; {year} Global Institute for Sustainable Leadership. All rights reserved.</strong>
-          <div className="flex items-center gap-6">
-            <button className="text-white/85 text-[12px] leading-4 cursor-pointer">Privacy Policy</button>
-            <button className="text-white/85 text-[12px] leading-4 cursor-pointer">Terms & Conditions</button>
-          </div>
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {LEGAL_LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className="text-white/85 text-[12px] leading-4 transition-colors hover:text-white">
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </div>
     </footer>

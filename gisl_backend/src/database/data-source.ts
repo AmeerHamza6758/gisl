@@ -7,6 +7,7 @@ import { ContactEnquiryEntity } from '../contact/entities/contact-enquiry.entity
 import { EventPackageEntity } from '../packages/entities/event-package.entity.js';
 import { ApplicationEntity } from '../applications/entities/application.entity.js';
 import { EventEntity } from '../events/entities/event.entity.js';
+import { EmailOutboxEntity } from '../mail/entities/email-outbox.entity.js';
 
 dotenvConfig();
 
@@ -24,6 +25,7 @@ export const AppDataSource = new DataSource({
     EventPackageEntity,
     ApplicationEntity,
     EventEntity,
+    EmailOutboxEntity,
   ],
   migrations: ['src/database/migrations/*.ts'],
   synchronize: false,

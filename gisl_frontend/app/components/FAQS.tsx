@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useFaqs } from "@/hooks/useFaqs";
+import { SECTION_IDS } from "@/lib/routes";
 
 
 interface FaqsProps {
@@ -23,7 +24,7 @@ export default function Faqs({ eventId, title, subtitle }: FaqsProps = {}) {
     : "Quick answers about GISL and our programmes.";
 
   return (
-    <section className="py-16 lg:py-24">
+    <section id={SECTION_IDS.faq} className="scroll-mt-4 py-16 lg:py-24">
       <div className="container-page flex flex-col lg:flex-row items-start gap-10 lg:gap-16">
         <div className="flex flex-col items-start gap-4 w-full lg:w-[30%] lg:sticky lg:top-32 lg:self-start">
           <div className="flex items-center text-sm font-medium text-[#0B1F44]">
