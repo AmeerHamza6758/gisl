@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import AdminLayout from "@/components/layout/AdminLayout";
 import Pagination from "@/components/common/Pagination";
-import { Button, Input, Dropdown } from "@/components/ui";
+import { Button, Input, Dropdown, GlobalLoader } from "@/components/ui";
 import { useEventsAdmin, type EventItem } from "@/hooks/useEventsAdmin";
 import { formatDate } from "@/lib/format";
 import EventDetailsDrawer from "./_components/EventDetailsDrawer";
@@ -240,8 +240,8 @@ export default function EventsPage() {
         {/* Events Table Container */}
         <div className="w-full bg-white border border-[#E5E7EB] rounded-[20px] overflow-hidden shadow-xs flex flex-col">
           {isLoading ? (
-            <div className="py-16 text-center text-sm font-chivo text-[#6B7280]">
-              Loading events...
+            <div className="py-12 flex items-center justify-center">
+              <GlobalLoader fullScreen={false} text="Loading events..." />
             </div>
           ) : filteredEvents.length === 0 ? (
             <div className="py-16 text-center text-sm font-chivo text-[#6B7280]">

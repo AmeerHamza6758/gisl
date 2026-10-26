@@ -1,3 +1,22 @@
+// ============================================================================
+// AWS S3 STORAGE SERVICE (COMMENTED OUT TEMPORARILY - AWAITING S3 CREDENTIALS)
+// ============================================================================
+// HOW TO RE-ENABLE AWS S3 STORAGE ONCE YOU HAVE CREDENTIALS:
+// 1. Add your AWS credentials into `gisl_backend/.env`:
+//      AWS_REGION=your-region (e.g. eu-central-1)
+//      AWS_S3_BUCKET=your-bucket-name
+//      AWS_ACCESS_KEY_ID=your-access-key-id
+//      AWS_SECRET_ACCESS_KEY=your-secret-access-key
+//
+// 2. Uncomment the S3 code block below (remove the `/*` and `*/`).
+//
+// 3. Remove or comment out the temporary fallback export at the bottom:
+//      export { LocalStorageService as S3StorageService } from './local-storage.service.js';
+//
+// 4. In `src/common/storage/storage.module.ts`, ensure S3StorageService is used as the provider.
+// ============================================================================
+
+/*
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -97,3 +116,11 @@ export class S3StorageService extends StorageService {
     return status === 404;
   }
 }
+*/
+
+// ============================================================================
+// TEMPORARY FALLBACK:
+// Re-export LocalStorageService as S3StorageService so existing imports/providers
+// do not break and local file upload/download functionality continues working.
+// ============================================================================
+export { LocalStorageService as S3StorageService } from './local-storage.service.js';

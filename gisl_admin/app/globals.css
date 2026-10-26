@@ -109,3 +109,76 @@ body {
   color: var(--color-text-main);
   font-family: var(--font-chivo), Arial, Helvetica, sans-serif;
 }
+
+/* ========================================
+   Circle Loader Animations
+   ======================================== */
+@keyframes gisl-circle-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gisl-circle-rotate-reverse {
+  0% {
+    transform: rotate(360deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes gisl-circle-dash {
+  0% {
+    stroke-dasharray: 1, 280;
+    stroke-dashoffset: 0;
+  }
+
+  50% {
+    stroke-dasharray: 190, 280;
+    stroke-dashoffset: -55;
+  }
+
+  100% {
+    stroke-dasharray: 190, 280;
+    stroke-dashoffset: -276;
+  }
+}
+
+@keyframes gisl-pulse-glow {
+
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+
+  50% {
+    opacity: 0.9;
+    transform: scale(1.08);
+  }
+}
+
+.animate-gisl-circle-rotate {
+  animation: gisl-circle-rotate 1.8s linear infinite;
+  transform-origin: center;
+}
+
+.animate-gisl-circle-reverse {
+  animation: gisl-circle-rotate-reverse 2.4s linear infinite;
+  transform-origin: center;
+}
+
+.animate-gisl-circle-dash {
+  animation: gisl-circle-dash 1.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-gisl-pulse-glow {
+  animation: gisl-pulse-glow 2.4s ease-in-out infinite;
+}

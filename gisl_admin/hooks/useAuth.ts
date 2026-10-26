@@ -78,7 +78,10 @@ export function useAuth() {
   const login = async (dto: LoginDto) => {
     setIsLoading(true);
     try {
-      const res = await http.post<LoginPayload>(ENDPOINTS.AUTH.LOGIN, dto);
+      const res = await http.post<LoginPayload>(ENDPOINTS.AUTH.LOGIN, dto, {
+        showLoader: true,
+        loaderText: "Signing in...",
+      });
 
       setCookie(ADMIN_TOKEN_COOKIE, res.data.accessToken);
       setCookie(ADMIN_REFRESH_TOKEN_COOKIE, res.data.refreshToken);

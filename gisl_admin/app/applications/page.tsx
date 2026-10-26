@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import AdminLayout from "@/components/layout/AdminLayout";
-import { Button, Input } from "@/components/ui";
+import { Button, Input, GlobalLoader } from "@/components/ui";
 import Pagination from "@/components/common/Pagination";
 import {
   useApplicationsAdmin,
@@ -348,7 +348,11 @@ function ApplicationsContent() {
               </thead>
               <tbody className="divide-y divide-[#E5E7EB]">
                 {isLoading ? (
-                  <EmptyRow>Loading applications...</EmptyRow>
+                  <tr>
+                    <td colSpan={7} className="py-12">
+                      <GlobalLoader fullScreen={false} text="Loading applications..." />
+                    </td>
+                  </tr>
                 ) : data.items.length === 0 ? (
                   <EmptyRow>No applications found matching your criteria.</EmptyRow>
                 ) : (

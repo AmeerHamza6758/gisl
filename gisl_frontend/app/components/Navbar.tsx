@@ -45,7 +45,7 @@ export default function Navbar() {
             {/* Visibility on a wrapper: Button.css (unlayered) would override a `hidden` utility */}
             <div className="hidden sm:block">
               <Button variant="primary" size="md" href={ROUTES.upcomingForums}>
-                Upcomming Forums
+                Upcoming Forums
               </Button>
             </div>
 
@@ -86,7 +86,7 @@ export default function Navbar() {
                 href={ROUTES.upcomingForums}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Upcomming Forums
+                Upcoming Forums
               </Button>
             </div>
           </div>

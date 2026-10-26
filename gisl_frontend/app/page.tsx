@@ -154,7 +154,7 @@ export default async function Home() {
               href={ROUTES.event(activeEvent?.slug ?? "")}
               className="flex flex-row items-center gap-[8px] p-0 h-[20px] flex-none group cursor-pointer hover:underline"
             >
-              <span className="font-chivo font-medium text-[14px] leading-[20px] text-white flex-none">
+              <span className="font-medium text-[14px] leading-[20px] text-white hover:text-white/80 flex-none">
                 See forum details
               </span>
               <img
@@ -551,7 +551,7 @@ export default async function Home() {
                 )}
               </div>
 
-              <div className="w-full pt-2">
+              <div className="w-full pt-2 flex items-center gap-2">
                 <Button
                   variant="primary"
                   size="md"
@@ -560,6 +560,15 @@ export default async function Home() {
                 >
                   Apply Now
                 </Button>
+                {/* <Button
+                  variant="outline-dark"
+                  size="md"
+                  // className="w-full justify-center"
+                  // icon={false}
+                  href={ROUTES.event(activeEvent?.slug ?? "")}
+                >
+                  Explore Programme
+                </Button> */}
               </div>
             </div>
 

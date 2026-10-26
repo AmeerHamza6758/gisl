@@ -18,10 +18,6 @@ export interface ArrowRightIconProps extends React.SVGProps<SVGSVGElement> {
   size?: number | "16px" | "20px" | "24px" | "32px";
 }
 
-/**
- * Right arrow icon matching the public/icons arrow specifications
- * across 16px, 20px, 24px, and 32px sizes.
- */
 export function ArrowRightIcon({
   size = 20,
   className = "",

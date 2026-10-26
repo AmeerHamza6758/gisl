@@ -21,6 +21,8 @@ export const ENDPOINTS = {
   ADMIN_BACKUP: {
     BASE: "/admin/backup",
     STATUS: "/admin/backup/status",
+    DETAIL: (id: number | string) => `/admin/backup/${id}`,
+    TOGGLE_STATUS: (id: number | string) => `/admin/backup/${id}/status`,
   },
   ADMIN_EVENTS: {
     BASE: "/admin/events",

@@ -22,6 +22,7 @@ export enum ApplicationStatus {
   UNDER_REVIEW = 'under_review',
   APPROVED = 'approved',
   REJECTED = 'rejected',
+  EXPIRED = 'expired',
   CANCELLED = 'cancelled',
   REFUNDED = 'refunded',
 }
@@ -41,7 +42,7 @@ export enum ReferralSource {
 @Index('IDX_applications_event_email', ['eventSlug', 'email'])
 @Index('UQ_applications_paid_event_email', ['eventSlug', 'email'], {
   unique: true,
-  where: `"status" NOT IN ('pending_payment', 'cancelled', 'refunded')`,
+  where: `"status" NOT IN ('pending_payment', 'expired', 'cancelled', 'refunded')`,
 })
 export class ApplicationEntity {
   @PrimaryGeneratedColumn({ primaryKeyConstraintName: 'PK_applications' })

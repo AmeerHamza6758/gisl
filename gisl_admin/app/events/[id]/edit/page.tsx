@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { toaster } from "@/lib/utils/toaster";
-import { Button, Input, Textarea, Toggle, Dropdown, ImageUpload, type DropdownOption } from "@/components/ui";
+import { Button, Input, Textarea, Toggle, Dropdown, ImageUpload, GlobalLoader, type DropdownOption } from "@/components/ui";
 import { useEventsAdmin, type EventStatus, type EventItem } from "@/hooks/useEventsAdmin";
 import http from "@/lib/api/http";
 import { ENDPOINTS } from "@/lib/api/endpoint";
@@ -188,8 +188,8 @@ function EditEventContent() {
         </div>
 
         {loading ? (
-          <div className="bg-white border border-[#E2E8F0] rounded-[24px] p-16 text-center text-sm font-chivo text-[#6B7280]">
-            Loading event details...
+          <div className="bg-white border border-[#E2E8F0] rounded-[24px] p-12 flex items-center justify-center">
+            <GlobalLoader fullScreen={false} text="Loading event details..." />
           </div>
         ) : (
           <form
@@ -419,7 +419,9 @@ export default function EditEventPage() {
     <React.Suspense
       fallback={
         <AdminLayout title="Edit Event">
-          <div className="p-8 text-center text-[#6B7280]">Loading...</div>
+          <div className="p-12 flex items-center justify-center">
+            <GlobalLoader fullScreen={false} text="Loading event..." />
+          </div>
         </AdminLayout>
       }
     >

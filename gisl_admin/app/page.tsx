@@ -6,6 +6,7 @@ import { useContactAdmin } from "@/hooks/useContactAdmin";
 import { useFaqsAdmin } from "@/hooks/useFaqsAdmin";
 import { useAuth } from "@/hooks/useAuth";
 import Button from "@/components/ui/Button";
+import GlobalLoader from "@/components/ui/GlobalLoader";
 
 export default function DashboardPage() {
   const { enquiries, isLoading: loadingEnquiries } = useContactAdmin({ limit: 5 });
@@ -103,15 +104,15 @@ export default function DashboardPage() {
           <div className="bg-white rounded-[20px] p-6 border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="font-chivo text-xs font-bold uppercase tracking-wider text-[#6B7280]">
-                Role Status
+                Logged In Role
               </span>
               <div className="w-10 h-10 rounded-xl bg-[#0B1F44] text-[#FFC107] flex items-center justify-center font-bold text-sm">
-                S
+                {user?.isSuperAdmin || user?.role === "SUPER_ADMIN" ? "SA" : "A"}
               </div>
             </div>
             <div className="mt-4">
               <span className="font-montserrat font-bold text-xl text-[#0B1F44] block truncate">
-                {user?.isSuperAdmin ? "Super Admin" : "Staff Admin"}
+                {user?.isSuperAdmin || user?.role === "SUPER_ADMIN" ? "Super Admin" : "Admin"}
               </span>
               <p className="font-chivo text-xs text-[#28A745] font-semibold mt-1">
                 Active Session
@@ -138,8 +139,8 @@ export default function DashboardPage() {
 
             <div className="divide-y divide-[#F1F5F9] overflow-x-auto">
               {loadingEnquiries ? (
-                <div className="py-8 text-center text-sm text-[#6B7280]">
-                  Loading enquiries...
+                <div className="py-6 flex items-center justify-center">
+                  <GlobalLoader fullScreen={false} text="Loading enquiries..." />
                 </div>
               ) : enquiries.length === 0 ? (
                 <div className="py-8 text-center text-sm text-[#6B7280]">
@@ -199,8 +200,8 @@ export default function DashboardPage() {
 
               <div className="flex flex-col gap-3">
                 {loadingFaqs ? (
-                  <div className="py-6 text-center text-sm text-[#6B7280]">
-                    Loading FAQs...
+                  <div className="py-6 flex items-center justify-center">
+                    <GlobalLoader fullScreen={false} text="Loading FAQs..." />
                   </div>
                 ) : faqs.length === 0 ? (
                   <div className="py-6 text-center text-sm text-[#6B7280]">

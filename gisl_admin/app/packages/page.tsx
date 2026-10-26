@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import AdminLayout from "@/components/layout/AdminLayout";
 import Button from "@/components/ui/Button";
+import GlobalLoader from "@/components/ui/GlobalLoader";
 import PackageIcon from "@/components/common/PackageIcon";
 import { usePackagesAdmin, type EventPackage, type PackageIconType } from "@/hooks/usePackagesAdmin";
 import { useEventsAdmin } from "@/hooks/useEventsAdmin";
@@ -101,8 +102,8 @@ function PackagesContent() {
         </div>
 
         {isLoading ? (
-          <div className="bg-white rounded-[24px] p-16 text-center text-sm font-chivo text-[#6B7280] border border-[#E2E8F0]">
-            Loading packages for {activeSlug}...
+          <div className="bg-white rounded-[24px] p-12 border border-[#E2E8F0] flex items-center justify-center">
+            <GlobalLoader fullScreen={false} text={`Loading packages for ${activeSlug}...`} />
           </div>
         ) : packages.length === 0 ? (
           <div className="bg-white rounded-[24px] p-16 text-center border border-[#E2E8F0] flex flex-col items-center gap-4">

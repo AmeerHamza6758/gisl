@@ -59,7 +59,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
 
           {leftIcon && !prefix && (
-            <div className="absolute left-4 text-[#6B7280] pointer-events-none flex items-center justify-center shrink-0">
+            <div className="absolute left-4 text-[#6B7280] pointer-events-none flex items-center justify-center shrink-0 z-10">
               {leftIcon}
             </div>
           )}
@@ -72,18 +72,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             required={required}
             placeholder={placeholder}
             className={`
-              w-full h-[46px] rounded-xl px-4 py-2.5
+              w-full h-[46px] rounded-xl py-2.5
               font-chivo text-sm text-[#1A1A1A] bg-white
               placeholder:text-[#94A3B8] placeholder:font-normal placeholder:text-sm
               outline-none transition-all duration-150
-              ${prefix ? "pl-[92px]" : leftIcon ? "pl-11" : ""}
-              ${error || rightIcon ? "pr-11" : ""}
+              ${prefix ? "pl-[92px]" : leftIcon ? "pl-11" : "pl-4"}
+              ${error || rightIcon ? "pr-11" : "pr-4"}
               ${disabled
                 ? "bg-[#F4F6FA] text-[#6B7280] cursor-not-allowed border border-[#D1D5DB]"
                 : error
-                  ? "border-2 border-[#DC2626] p-[9px_15px]"
+                  ? "border-2 border-[#DC2626] py-[9px]"
                   : `border border-[#D1D5DB] hover:border-[#94A3B8]
-                     focus:border-2 focus:border-[#1E4FB8] focus:p-[9px_15px]`
+                     focus:border-2 focus:border-[#1E4FB8] focus:py-[9px]`
               }
               ${className}
             `}
@@ -92,7 +92,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
           {error ? (
             <div
-              className="absolute right-4 text-[#DC2626] pointer-events-none flex items-center justify-center shrink-0"
+              className="absolute right-4 text-[#DC2626] pointer-events-none flex items-center justify-center shrink-0 z-10"
               aria-hidden="true"
             >
               <svg
@@ -111,7 +111,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               </svg>
             </div>
           ) : rightIcon ? (
-            <div className="absolute right-4 text-[#6B7280] flex items-center justify-center shrink-0">
+            <div className="absolute right-4 text-[#6B7280] flex items-center justify-center shrink-0 z-10">
               {rightIcon}
             </div>
           ) : null}

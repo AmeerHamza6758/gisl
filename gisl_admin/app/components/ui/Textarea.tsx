@@ -86,9 +86,9 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
               outline-none transition-all duration-150 resize-y
               ${
                 error
-                  ? "border-2 border-[#DC2626] p-[9px_15px]"
+                  ? "border-2 border-[#DC2626] py-[9px]"
                   : `border border-[#D1D5DB] hover:border-[#94A3B8]
-                     focus:border-2 focus:border-[#1E4FB8] focus:p-[9px_15px]`
+                     focus:border-2 focus:border-[#1E4FB8] focus:py-[9px]`
               }
               ${
                 disabled

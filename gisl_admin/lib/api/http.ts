@@ -1,5 +1,14 @@
 import axios from "axios";
 import { getCookie, removeCookie, ADMIN_TOKEN_COOKIE, ADMIN_REFRESH_TOKEN_COOKIE } from "@/lib/utils/cookies";
+import { loader } from "@/lib/utils/loader";
+
+declare module "axios" {
+  export interface AxiosRequestConfig {
+    showLoader?: boolean;
+    loaderText?: string;
+    loaderDelay?: number;
+  }
+}
 
 const http = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
@@ -12,6 +21,13 @@ const http = axios.create({
 });
 
 http.interceptors.request.use((config) => {
+  if (typeof window !== "undefined" && config.showLoader) {
+    loader.show({
+      delay: config.loaderDelay ?? 300,
+      text: config.loaderText ?? "Loading...",
+    });
+  }
+
   const token = getCookie(ADMIN_TOKEN_COOKIE);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
@@ -21,6 +37,10 @@ http.interceptors.request.use((config) => {
 
 http.interceptors.response.use(
   (response) => {
+    if (typeof window !== "undefined" && response.config.showLoader) {
+      loader.hide();
+    }
+
     if (
       response.data &&
       typeof response.data === "object" &&
@@ -33,6 +53,10 @@ http.interceptors.response.use(
     return response;
   },
   (error) => {
+    if (typeof window !== "undefined" && error.config?.showLoader) {
+      loader.hide();
+    }
+
     if (error.response?.status === 401) {
       removeCookie(ADMIN_TOKEN_COOKIE);
       removeCookie(ADMIN_REFRESH_TOKEN_COOKIE);

@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  Param,
+  ParseIntPipe,
   Patch,
   Post,
 } from '@nestjs/common';
@@ -23,22 +25,48 @@ export class AdminController {
   }
 
   @Get()
-  getBackupAdmin() {
-    return this.adminService.getBackupAdmin();
+  getBackupAdmins() {
+    return this.adminService.getBackupAdmins();
+  }
+
+  @Get(':id')
+  getBackupAdminById(@Param('id', ParseIntPipe) id: number) {
+    return this.adminService.getBackupAdminById(id);
   }
 
   @Patch('status')
-  updateStatus(@Body() dto: UpdateBackupAdminStatusDto) {
-    return this.adminService.updateBackupAdminStatus(dto);
+  updateStatusLegacy(@Body() dto: UpdateBackupAdminStatusDto) {
+    return this.adminService.updateBackupAdminStatusLegacy(dto);
+  }
+
+  @Patch(':id/status')
+  updateStatus(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateBackupAdminStatusDto,
+  ) {
+    return this.adminService.updateBackupAdminStatus(id, dto);
+  }
+
+  @Patch(':id')
+  updateBackupAdmin(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateBackupAdminDto,
+  ) {
+    return this.adminService.updateBackupAdmin(id, dto);
   }
 
   @Patch()
-  updateBackupAdmin(@Body() dto: UpdateBackupAdminDto) {
-    return this.adminService.updateBackupAdmin(dto);
+  updateBackupAdminLegacy(@Body() dto: UpdateBackupAdminDto) {
+    return this.adminService.updateBackupAdminLegacy(dto);
+  }
+
+  @Delete(':id')
+  deleteBackupAdmin(@Param('id', ParseIntPipe) id: number) {
+    return this.adminService.deleteBackupAdmin(id);
   }
 
   @Delete()
-  deleteBackupAdmin() {
-    return this.adminService.deleteBackupAdmin();
+  deleteBackupAdminLegacy() {
+    return this.adminService.deleteBackupAdminLegacy();
   }
 }

@@ -7,7 +7,7 @@ import AdminLayout from "@/components/layout/AdminLayout";
 import Pagination from "@/components/common/Pagination";
 import { useFaqsAdmin, Faq } from "@/hooks/useFaqsAdmin";
 import { useEventsAdmin } from "@/hooks/useEventsAdmin";
-import { Button, Input, Textarea, Toggle } from "@/components/ui";
+import { Button, Input, Textarea, Toggle, GlobalLoader } from "@/components/ui";
 
 export default function FaqsPage() {
   return (
@@ -155,8 +155,8 @@ function FaqsContent() {
         </div>
 
         {isLoading ? (
-          <div className="bg-white rounded-[24px] p-16 text-center text-sm font-chivo text-[#6B7280] border border-[#E2E8F0]">
-            Loading FAQs...
+          <div className="bg-white rounded-[24px] p-12 border border-[#E2E8F0] flex items-center justify-center">
+            <GlobalLoader fullScreen={false} text="Loading FAQs..." />
           </div>
         ) : faqs.length === 0 ? (
           <div className="bg-white rounded-[24px] p-16 text-center border border-[#E2E8F0] flex flex-col items-center gap-4">

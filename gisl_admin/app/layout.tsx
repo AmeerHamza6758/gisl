@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Chivo, Montserrat } from "next/font/google";
 import Toaster from "@/components/common/Toaster";
+import GlobalLoaderHost from "@/components/ui/GlobalLoaderHost";
 import "./globals.css";
 
 const chivo = Chivo({
@@ -36,9 +37,11 @@ export default function RootLayout({
       className={`${chivo.variable} ${montserrat.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#F4F6FA] text-[#1A1A1A]">
+        <GlobalLoaderHost />
         <Toaster />
         {children}
       </body>
     </html>
   );
 }
+

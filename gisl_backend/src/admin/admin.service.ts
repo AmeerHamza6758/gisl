@@ -21,17 +21,8 @@ export class AdminService {
     private readonly hashingService: HashingService,
   ) {}
 
+  /** Create a new sub-admin */
   async createBackupAdmin(dto: CreateBackupAdminDto): Promise<BackupAdminResponseDto> {
-    const existingBackup = await this.userRepository.findOne({
-      where: { role: AdminRole.ADMIN },
-    });
-
-    if (existingBackup) {
-      throw new ConflictException(
-        'A backup admin already exists. Only one backup admin is allowed. Please update or remove the existing one.',
-      );
-    }
-
     const email = dto.email.toLowerCase().trim();
     const existingEmail = await this.userRepository.findOne({ where: { email } });
     if (existingEmail) {
@@ -40,58 +31,120 @@ export class AdminService {
 
     const hashedPassword = await this.hashingService.hash(dto.password);
 
+    // Determine status (1 = active, 0 = inactive)
+    const isActive =
+      dto.status !== undefined
+        ? dto.status === 1
+        : dto.isActive !== undefined
+          ? Boolean(dto.isActive)
+          : true;
+
     const backupAdmin = this.userRepository.create({
-      name: dto.name,
+      name: dto.name.trim(),
       email,
       password: hashedPassword,
       role: AdminRole.ADMIN,
-      isActive: true,
+      isActive,
     });
 
     const saved = await this.userRepository.save(backupAdmin);
     return this.sanitizeAdmin(saved);
   }
 
-  async getBackupAdmin(): Promise<BackupAdminResponseDto> {
-    const backupAdmin = await this.userRepository.findOne({
+  /** Get list of all sub-admins */
+  async getBackupAdmins(): Promise<BackupAdminResponseDto[]> {
+    const admins = await this.userRepository.find({
       where: { role: AdminRole.ADMIN },
+      order: { createdAt: 'DESC' },
+    });
+
+    return admins.map((admin) => this.sanitizeAdmin(admin));
+  }
+
+  /** Get single sub-admin by ID */
+  async getBackupAdminById(id: number): Promise<BackupAdminResponseDto> {
+    const backupAdmin = await this.userRepository.findOne({
+      where: { id, role: AdminRole.ADMIN },
     });
 
     if (!backupAdmin) {
-      throw new NotFoundException('No backup admin currently configured.');
+      throw new NotFoundException(`Sub-admin with ID ${id} not found.`);
     }
 
     return this.sanitizeAdmin(backupAdmin);
   }
 
-  async updateBackupAdminStatus(
-    dto: UpdateBackupAdminStatusDto,
-  ): Promise<{ message: string; backupAdmin: BackupAdminResponseDto }> {
+  /** Legacy: get first sub-admin */
+  async getBackupAdmin(): Promise<BackupAdminResponseDto> {
     const backupAdmin = await this.userRepository.findOne({
       where: { role: AdminRole.ADMIN },
+      order: { createdAt: 'DESC' },
     });
 
     if (!backupAdmin) {
-      throw new NotFoundException('No backup admin currently configured.');
+      throw new NotFoundException('No sub-admin currently configured.');
     }
 
-    backupAdmin.isActive = dto.isActive;
-    const updated = await this.userRepository.save(backupAdmin);
+    return this.sanitizeAdmin(backupAdmin);
+  }
 
-    const action = dto.isActive ? 'activated' : 'deactivated';
+  /** Update status of sub-admin by ID (status: 1 = Active, 0 = Inactive) */
+  async updateBackupAdminStatus(
+    id: number,
+    dto: UpdateBackupAdminStatusDto,
+  ): Promise<{ message: string; backupAdmin: BackupAdminResponseDto }> {
+    const backupAdmin = await this.userRepository.findOne({
+      where: { id, role: AdminRole.ADMIN },
+    });
+
+    if (!backupAdmin) {
+      throw new NotFoundException(`Sub-admin with ID ${id} not found.`);
+    }
+
+    if (dto.status !== undefined) {
+      backupAdmin.isActive = dto.status === 1;
+    } else if (dto.isActive !== undefined) {
+      backupAdmin.isActive = Boolean(dto.isActive);
+    } else {
+      backupAdmin.isActive = !backupAdmin.isActive;
+    }
+
+    const updated = await this.userRepository.save(backupAdmin);
+    const statusText = updated.isActive ? 'activated (Status: 1)' : 'deactivated (Status: 0)';
+
     return {
-      message: `Backup admin ${action} successfully`,
+      message: `Admin ${statusText} successfully`,
       backupAdmin: this.sanitizeAdmin(updated),
     };
   }
 
-  async updateBackupAdmin(dto: UpdateBackupAdminDto): Promise<BackupAdminResponseDto> {
+  /** Legacy: update status without ID */
+  async updateBackupAdminStatusLegacy(
+    dto: UpdateBackupAdminStatusDto,
+  ): Promise<{ message: string; backupAdmin: BackupAdminResponseDto }> {
     const backupAdmin = await this.userRepository.findOne({
       where: { role: AdminRole.ADMIN },
+      order: { createdAt: 'DESC' },
     });
 
     if (!backupAdmin) {
-      throw new NotFoundException('No backup admin currently configured.');
+      throw new NotFoundException('No sub-admin currently configured.');
+    }
+
+    return this.updateBackupAdminStatus(backupAdmin.id, dto);
+  }
+
+  /** Update sub-admin details by ID */
+  async updateBackupAdmin(
+    id: number,
+    dto: UpdateBackupAdminDto,
+  ): Promise<BackupAdminResponseDto> {
+    const backupAdmin = await this.userRepository.findOne({
+      where: { id, role: AdminRole.ADMIN },
+    });
+
+    if (!backupAdmin) {
+      throw new NotFoundException(`Sub-admin with ID ${id} not found.`);
     }
 
     if (dto.email) {
@@ -106,24 +159,45 @@ export class AdminService {
     }
 
     if (dto.name) {
-      backupAdmin.name = dto.name;
+      backupAdmin.name = dto.name.trim();
     }
 
     if (dto.password) {
       backupAdmin.password = await this.hashingService.hash(dto.password);
     }
 
+    if (dto.status !== undefined) {
+      backupAdmin.isActive = dto.status === 1;
+    } else if (dto.isActive !== undefined) {
+      backupAdmin.isActive = Boolean(dto.isActive);
+    }
+
     const updated = await this.userRepository.save(backupAdmin);
     return this.sanitizeAdmin(updated);
   }
 
-  async deleteBackupAdmin(): Promise<{ message: string }> {
+  /** Legacy: update sub-admin without ID */
+  async updateBackupAdminLegacy(dto: UpdateBackupAdminDto): Promise<BackupAdminResponseDto> {
     const backupAdmin = await this.userRepository.findOne({
       where: { role: AdminRole.ADMIN },
+      order: { createdAt: 'DESC' },
     });
 
     if (!backupAdmin) {
-      throw new NotFoundException('No backup admin currently configured.');
+      throw new NotFoundException('No sub-admin currently configured.');
+    }
+
+    return this.updateBackupAdmin(backupAdmin.id, dto);
+  }
+
+  /** Delete sub-admin by ID */
+  async deleteBackupAdmin(id: number): Promise<{ message: string }> {
+    const backupAdmin = await this.userRepository.findOne({
+      where: { id },
+    });
+
+    if (!backupAdmin) {
+      throw new NotFoundException(`Admin with ID ${id} not found.`);
     }
 
     if (backupAdmin.role === AdminRole.SUPER_ADMIN) {
@@ -131,7 +205,21 @@ export class AdminService {
     }
 
     await this.userRepository.remove(backupAdmin);
-    return { message: 'Backup admin removed successfully' };
+    return { message: 'Sub-admin removed successfully' };
+  }
+
+  /** Legacy: delete sub-admin without ID */
+  async deleteBackupAdminLegacy(): Promise<{ message: string }> {
+    const backupAdmin = await this.userRepository.findOne({
+      where: { role: AdminRole.ADMIN },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (!backupAdmin) {
+      throw new NotFoundException('No sub-admin currently configured.');
+    }
+
+    return this.deleteBackupAdmin(backupAdmin.id);
   }
 
   private sanitizeAdmin(user: UserEntity): BackupAdminResponseDto {
@@ -141,6 +229,7 @@ export class AdminService {
       email: user.email,
       role: user.role,
       isActive: user.isActive,
+      status: user.isActive ? 1 : 0, // 1 = Active, 0 = Inactive
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };

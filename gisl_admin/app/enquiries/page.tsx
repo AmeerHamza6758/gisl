@@ -7,6 +7,7 @@ import Pagination from "@/components/common/Pagination";
 import { useContactAdmin, type ContactEnquiry } from "@/hooks/useContactAdmin";
 import { useCountryNames } from "@/hooks/useCountryNames";
 import Button from "@/components/ui/Button";
+import GlobalLoader from "@/components/ui/GlobalLoader";
 import EnquiryDrawer from "./_components/EnquiryDrawer";
 
 const STATUS_FILTERS = [
@@ -99,8 +100,8 @@ export default function EnquiriesPage() {
 
         <div className="bg-white rounded-[24px] border border-[#E2E8F0] shadow-xs overflow-hidden">
           {isLoading ? (
-            <div className="py-16 text-center text-sm font-chivo text-[#6B7280]">
-              Loading enquiries...
+            <div className="py-12 flex items-center justify-center">
+              <GlobalLoader fullScreen={false} text="Loading enquiries..." />
             </div>
           ) : enquiries.length === 0 ? (
             <div className="py-16 text-center text-sm font-chivo text-[#6B7280]">
