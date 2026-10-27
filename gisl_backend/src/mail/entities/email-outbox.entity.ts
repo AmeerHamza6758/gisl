@@ -30,7 +30,7 @@ export class EmailOutboxEntity {
   data: Record<string, unknown>;
 
   @Index('UQ_email_outbox_dedupeKey', { unique: true })
-  @Column({ type: 'varchar', length: 200, nullable: true, default: null })
+  @Column({ type: 'varchar', length: 200, unique: true, nullable: true, default: null })
   dedupeKey: string | null;
 
   @Column({ type: 'enum', enum: EmailStatus, default: EmailStatus.PENDING })

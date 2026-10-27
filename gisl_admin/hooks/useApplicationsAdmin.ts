@@ -58,7 +58,7 @@ export interface Application {
   motivation: string;
   referralSource: string;
   cvOriginalName: string;
-  privacyAcceptedAt: string;
+  consents: boolean;
   amount: number;
   currency: string;
   paymentStatus: PaymentStatus;

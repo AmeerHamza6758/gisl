@@ -22,7 +22,7 @@ const INITIAL_VALUES: ApplicationFormValues = {
   organization: "",
   motivation: "",
   referralSource: "",
-  privacyAccepted: false,
+  consents: false,
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -63,8 +63,8 @@ function validate(values: ApplicationFormValues, cv: File | null): FormErrors {
   if (!values.referralSource) {
     errors.referralSource = "Please let us know how you heard about us";
   }
-  if (!values.privacyAccepted) {
-    errors.privacyAccepted = "You must agree to the Privacy Policy to proceed";
+  if (!values.consents) {
+    errors.consents = "You must agree to the Privacy Policy to proceed";
   }
   return errors;
 }

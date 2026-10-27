@@ -52,13 +52,18 @@ export class AdminApplicationsController {
     @Query('inline') inline: string | undefined,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const { stream, length, fileName } = await this.applicationsService.getCv(id);
-    res.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
-    return new StreamableFile(stream, {
-      type: 'application/pdf',
-      length,
-      disposition: `${inline === 'true' ? 'inline' : 'attachment'}; filename="${fileName}"`,
-    });
+    const result = await this.applicationsService.getCv(id);
+    if (result.url) {
+      return res.redirect(result.url);
+    }
+    if (result.stream) {
+      res.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
+      return new StreamableFile(result.stream, {
+        type: 'application/pdf',
+        length: result.length,
+        disposition: `${inline === 'true' ? 'inline' : 'attachment'}; filename="${result.fileName}"`,
+      });
+    }
   }
 
   @Patch(':id/status')

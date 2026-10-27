@@ -9,6 +9,6 @@ export default registerAs('database', (): TypeOrmModuleOptions => ({
   password: process.env.DB_PASSWORD || 'postgres',
   database: process.env.DB_NAME || 'gisl',
   autoLoadEntities: true,
-  synchronize: process.env.DB_SYNC === 'true' || process.env.NODE_ENV === 'development',
+  synchronize: process.env.DB_SYNC === 'true',
   logging: process.env.DB_LOGGING === 'true' || process.env.NODE_ENV === 'development',
 }));

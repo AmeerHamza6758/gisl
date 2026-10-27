@@ -21,9 +21,9 @@ export const cvUploadOptions: MulterOptions = {
 };
 
 /** The MIME type is client-supplied, so also check the file really is a PDF */
-export function assertValidCv(file: CvFile | undefined): CvFile {
+export function assertValidCv(file: CvFile | undefined): CvFile | undefined {
   if (!file) {
-    throw new BadRequestException('Please upload your CV (PDF)');
+    return undefined;
   }
   if (!file.buffer?.subarray(0, PDF_MAGIC.length).equals(PDF_MAGIC)) {
     throw new BadRequestException('CV must be a valid PDF file');

@@ -25,7 +25,7 @@ export interface ApplicationFormValues {
   organization: string;
   motivation: string;
   referralSource: ReferralSource | "";
-  privacyAccepted: boolean;
+  consents: boolean;
 }
 
 /** Returned when the application is saved; `clientSecret` confirms the card payment */
@@ -57,23 +57,27 @@ export async function createApplication(
 ): Promise<ApplicationCheckout> {
   const body = new FormData();
   body.append("packageSlug", packageSlug);
+  body.append("fullName", values.fullName.trim());
+  body.append("email", values.email.trim());
+  body.append("phoneCode", values.phoneCode.trim());
 
-  // Join country code and phone number: e.g. "+92 300 1234567"
   const rawNumber = values.phoneNumber.trim();
   const joinedPhoneNumber = rawNumber.startsWith("+")
     ? rawNumber
     : `${values.phoneCode} ${rawNumber}`.trim();
+  body.append("phoneNumber", joinedPhoneNumber);
 
-  for (const [key, value] of Object.entries(values)) {
-    if (key === "phoneNumber") {
-      body.append("phoneNumber", joinedPhoneNumber);
-    } else {
-      body.append(key, String(value));
-    }
-  }
+  body.append("countryCode", values.countryCode.trim());
+  body.append("dateOfBirth", values.dateOfBirth.trim());
+  body.append("educationOrJob", values.educationOrJob.trim());
+  body.append("organization", values.organization.trim());
+  body.append("motivation", values.motivation.trim());
+  body.append("referralSource", values.referralSource);
+
+  const isConsented = Boolean(values.consents || (values as unknown as { privacyAccepted?: boolean }).privacyAccepted);
+  body.append("consents", String(isConsented));
   body.append("cv", cv);
 
-  // Explicit header: with the client's JSON default, axios would serialise FormData to JSON
   const response = await http.post<ApplicationCheckout>(
     ENDPOINTS.APPLICATIONS.CREATE(eventSlug),
     body,

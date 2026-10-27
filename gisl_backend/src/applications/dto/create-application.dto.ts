@@ -7,6 +7,7 @@ import {
   IsEnum,
   IsIn,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Length,
   Matches,
@@ -16,10 +17,7 @@ import { COUNTRY_CODES } from '../../countries/countries.data.js';
 import { toBoolean, trim, trimLower, trimUpper } from '../../common/utils/transforms.js';
 import { ReferralSource } from '../entities/application.entity.js';
 
-/**
- * Fields of the public apply form. Sent as multipart/form-data together with
- * the `cv` file, so every value arrives as a string and is normalised here.
- */
+
 export class CreateApplicationDto {
   @Transform(trimLower)
   @IsString()
@@ -27,7 +25,6 @@ export class CreateApplicationDto {
   @MaxLength(100)
   packageSlug: string;
 
-  @Transform(trim)
   @IsString()
   @Length(2, 120)
   fullName: string;
@@ -51,7 +48,6 @@ export class CreateApplicationDto {
   @IsIn([...COUNTRY_CODES], { message: 'countryCode must be a valid ISO 3166-1 alpha-2 code' })
   countryCode: string;
 
-  /** YYYY-MM-DD */
   @IsDateString({ strict: true })
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'dateOfBirth must be in YYYY-MM-DD format' })
   dateOfBirth: string;
@@ -74,8 +70,12 @@ export class CreateApplicationDto {
   @IsEnum(ReferralSource)
   referralSource: ReferralSource;
 
-  @Transform(toBoolean)
+  @Transform(trim)
+  @IsString()
+  @IsOptional()
+  @MaxLength(1024)
+  resumeLink?: string;
+
   @IsBoolean()
-  @Equals(true, { message: 'You must accept the Privacy Policy' })
-  privacyAccepted: boolean;
+  consents: boolean;
 }

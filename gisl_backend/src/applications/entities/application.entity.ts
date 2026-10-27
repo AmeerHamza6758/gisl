@@ -39,8 +39,8 @@ export enum ReferralSource {
 }
 
 @Entity({ name: 'applications' })
-@Index('IDX_applications_event_email', ['eventSlug', 'email'])
-@Index('UQ_applications_paid_event_email', ['eventSlug', 'email'], {
+@Index('IDX_applications_event_email', ['eventId', 'email'])
+@Index('UQ_applications_paid_event_email', ['eventId', 'email'], {
   unique: true,
   where: `"status" NOT IN ('pending_payment', 'expired', 'cancelled', 'refunded')`,
 })
@@ -50,7 +50,7 @@ export class ApplicationEntity {
 
   /** Public reference shown to the applicant, e.g. WSF2027-483920 */
   @Index('UQ_applications_reference', { unique: true })
-  @Column({ type: 'varchar', length: 40 })
+  @Column({ type: 'varchar', length: 40, unique: true })
   reference: string;
 
   /* ---------- Relations ---------- */
@@ -65,26 +65,28 @@ export class ApplicationEntity {
   @JoinColumn({ name: 'applicantId', foreignKeyConstraintName: 'FK_applications_applicant' })
   applicant?: Relation<ApplicantEntity>;
 
-  @Column({ type: 'int', nullable: true, default: null })
-  eventId: number | null;
+  @Index('IDX_applications_event_id')
+  @Column({ type: 'int' })
+  eventId: number;
 
   @ManyToOne(() => EventEntity, (event) => event.applications, {
-    nullable: true,
     onDelete: 'RESTRICT',
   })
   @JoinColumn({ name: 'eventId', foreignKeyConstraintName: 'FK_applications_event' })
-  event?: Relation<EventEntity> | null;
+  event?: Relation<EventEntity>;
 
-  @Index('IDX_applications_eventSlug')
-  @Column({ type: 'varchar', length: 100 })
-  eventSlug: string;
+  /** Backward-compatible getter for event slug */
+  get eventSlug(): string {
+    return this.event?.slug ?? '';
+  }
 
+  @Index('IDX_applications_package_id')
   @Column({ type: 'int' })
   packageId: number;
 
-  @ManyToOne(() => EventPackageEntity, { onDelete: 'RESTRICT' })
+  @ManyToOne(() => EventPackageEntity, (pkg) => pkg.applications, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'packageId', foreignKeyConstraintName: 'FK_applications_package' })
-  package: Relation<EventPackageEntity>;
+  package?: Relation<EventPackageEntity>;
 
   /* ---------- Applicant Form Data ---------- */
 
@@ -119,18 +121,19 @@ export class ApplicationEntity {
   @Column({ type: 'enum', enum: ReferralSource, default: ReferralSource.OTHER })
   referralSource: ReferralSource;
 
-  /** Storage key of the private CV file; never exposed to the public API */
-  @Column({ type: 'varchar', length: 255, select: false })
-  cvKey: string;
-
   @Column({ type: 'varchar', length: 1024, nullable: true, default: null })
-  cvUrl: string | null;
+  resumeLink: string | null;
 
-  @Column({ type: 'varchar', length: 255 })
-  cvOriginalName: string;
+  get cvUrl(): string | null {
+    return this.resumeLink;
+  }
 
-  @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
-  consentAt: Date;
+  get cvOriginalName(): string {
+    return this.resumeLink ? this.resumeLink.split('/').pop()?.split('?')[0] || 'Resume' : 'Resume';
+  }
+
+  @Column({ type: 'boolean', default: false })
+  consents: boolean;
 
   /* ---------- Payment Snapshot ---------- */
 
@@ -149,7 +152,7 @@ export class ApplicationEntity {
   currency: string;
 
   @Index('UQ_applications_stripePaymentIntentId', { unique: true })
-  @Column({ type: 'varchar', length: 255, nullable: true, default: null })
+  @Column({ type: 'varchar', length: 255, unique: true, nullable: true, default: null })
   stripePaymentIntentId: string | null;
 
   @Column({ type: 'varchar', length: 255, nullable: true, default: null })

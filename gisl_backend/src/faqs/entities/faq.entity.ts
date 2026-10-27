@@ -21,15 +21,9 @@ export class FaqEntity {
   @Column({ type: 'text' })
   answer: string;
 
-  /** Category of FAQ: e.g. 'GENERAL' for landing page, or 'EVENT' / custom */
   @Index('IDX_faqs_category')
   @Column({ type: 'varchar', length: 100, default: 'GENERAL' })
   category: string;
-
-  /** Event slug for event-specific FAQs, null for general landing page FAQs */
-  @Index('IDX_faqs_eventSlug')
-  @Column({ type: 'varchar', length: 100, nullable: true })
-  eventSlug: string | null;
 
   @Column({ type: 'int', nullable: true })
   eventId: number | null;

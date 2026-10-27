@@ -194,10 +194,10 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
 
         <div className="w-full pt-2">
           <Checkbox
-            id="privacyAccepted"
-            checked={values.privacyAccepted}
-            onChange={(e) => setField("privacyAccepted", e.target.checked)}
-            error={errors.privacyAccepted}
+            id="consents"
+            checked={values.consents}
+            onChange={(e) => setField("consents", e.target.checked)}
+            error={errors.consents}
             label={
               <span className="font-chivo text-sm text-[#1A1A1A] leading-5">
                 I agree to the{" "}

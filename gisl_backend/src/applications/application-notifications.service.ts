@@ -93,7 +93,7 @@ export class ApplicationNotificationsService {
   }
 
   private eventName(application: ApplicationEntity): string {
-    return application.event?.name ?? application.eventSlug;
+    return application.event?.name ?? application.eventSlug ?? '';
   }
 
   private packageName(application: ApplicationEntity): string {
@@ -101,6 +101,7 @@ export class ApplicationNotificationsService {
   }
 
   private eventUrl(application: ApplicationEntity): string {
-    return `${this.frontendUrl}/events/${application.eventSlug}`;
+    const slug = application.event?.slug ?? application.eventSlug ?? '';
+    return slug ? `${this.frontendUrl}/events/${slug}` : this.frontendUrl;
   }
 }

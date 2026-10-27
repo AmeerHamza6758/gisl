@@ -111,7 +111,7 @@ export class ApplicationsService {
   async create(
     eventSlug: string,
     dto: CreateApplicationDto,
-    cv: CvFile,
+    cv?: CvFile,
   ): Promise<ApplicationCheckout> {
     this.assertDateOfBirthInPast(dto.dateOfBirth);
 
@@ -124,7 +124,7 @@ export class ApplicationsService {
 
     // 1. Check existing applications for this event + email
     const previous = await this.applicationRepository.find({
-      where: { eventSlug, email: normalizedEmail },
+      where: { eventId: event.id, email: normalizedEmail },
       select: { id: true, paymentStatus: true, status: true },
     });
     const alreadyPaid = previous.some(
@@ -162,37 +162,35 @@ export class ApplicationsService {
       );
     }
 
-    // 3. Store CV File
-    const stored = await this.storage.save(cv.buffer, {
-      folder: CV_FOLDER,
-      extension: 'pdf',
-      contentType: 'application/pdf',
-      visibility: 'private',
-    });
-    // Once the row references the new CV, a later failure must not delete it
-    let cvLinked = false;
+    // 3. Resolve resume link (either uploaded file or direct link)
+    let resumeLink: string | null = dto.resumeLink?.trim() || null;
+    let storedKey: string | null = null;
+    if (cv) {
+      const stored = await this.storage.save(cv.buffer, {
+        folder: CV_FOLDER,
+        extension: 'pdf',
+        contentType: 'application/pdf',
+        visibility: 'private',
+      });
+      storedKey = stored.key;
+      resumeLink = stored.key;
+    }
+
+    let resumeLinked = false;
 
     try {
       const application = pendingId
-        ? await this.applicationRepository
-            .createQueryBuilder('application')
-            .addSelect('application.cvKey')
-            .where('application.id = :id', { id: pendingId })
-            .getOneOrFail()
+        ? await this.applicationRepository.findOneOrFail({ where: { id: pendingId } })
         : this.applicationRepository.create({
-            eventSlug,
             eventId: event.id,
             applicantId: applicant.id,
             reference: '',
           });
 
-      const replacedCvKey = pendingId ? application.cvKey : null;
-
       // Form Data Mapping
       Object.assign(application, {
         applicantId: applicant.id,
         eventId: event.id,
-        eventSlug,
         packageId: pkg.id,
         fullName: dto.fullName.trim(),
         email: normalizedEmail,
@@ -204,20 +202,16 @@ export class ApplicationsService {
         organization: dto.organization.trim(),
         motivation: dto.motivation.trim(),
         referralSource: dto.referralSource,
-        cvKey: stored.key,
-        cvUrl: stored.url,
-        cvOriginalName: cv.originalname.slice(0, 255),
-        consentAt: new Date(),
+        resumeLink,
+        consents: Boolean(dto.consents),
         priceMinorAtApply: pkg.price,
         currency: pkg.currency,
         status: ApplicationStatus.PENDING_PAYMENT,
         paymentStatus: PaymentStatus.PENDING,
       });
 
-      const saved = await this.saveWithUniqueReference(application, eventSlug);
-      cvLinked = true;
-      // The previous CV of a re-submitted pending application is no longer referenced
-      if (replacedCvKey) await this.storage.delete(replacedCvKey);
+      const saved = await this.saveWithUniqueReference(application, event.slug);
+      resumeLinked = true;
 
       // 4. Log initial status in `application_status_logs`
       await this.statusLogRepository.save(
@@ -304,7 +298,7 @@ export class ApplicationsService {
         clientSecret,
       };
     } catch (error) {
-      if (!cvLinked) await this.storage.delete(stored.key);
+      if (!resumeLinked && storedKey) await this.storage.delete(storedKey);
       throw error;
     }
   }
@@ -315,7 +309,7 @@ export class ApplicationsService {
   async getPublicStatus(reference: string, email: string): Promise<ApplicationPublicStatus> {
     const application = await this.applicationRepository.findOne({
       where: { reference: reference.toUpperCase(), email: email.toLowerCase().trim() },
-      relations: { package: true },
+      relations: { package: true, event: true },
     });
     if (!application) {
       throw new NotFoundException('Application not found');
@@ -323,7 +317,7 @@ export class ApplicationsService {
 
     return {
       reference: application.reference,
-      eventSlug: application.eventSlug,
+      eventSlug: application.event?.slug ?? application.eventSlug,
       packageName: application.package?.badge ?? '',
       amount: application.priceMinorAtApply,
       currency: application.currency,
@@ -340,7 +334,7 @@ export class ApplicationsService {
   ): Promise<ApplicationPublicStatus & { email: string; fullName: string }> {
     let application = await this.applicationRepository.findOne({
       where: { stripeSessionId: sessionId },
-      relations: { package: true },
+      relations: { package: true, event: true },
     });
     if (!application) {
       throw new NotFoundException('Application not found');
@@ -357,7 +351,7 @@ export class ApplicationsService {
           await this.handleCheckoutSessionCompleted(stripeSession);
           const updated = await this.applicationRepository.findOne({
             where: { id: application.id },
-            relations: { package: true },
+            relations: { package: true, event: true },
           });
           if (updated) application = updated;
         }
@@ -368,7 +362,7 @@ export class ApplicationsService {
 
     return {
       reference: application.reference,
-      eventSlug: application.eventSlug,
+      eventSlug: application.event?.slug ?? application.eventSlug,
       packageName: application.package?.badge ?? '',
       amount: application.priceMinorAtApply,
       currency: application.currency,
@@ -622,7 +616,7 @@ export class ApplicationsService {
     const limit = query.limit ?? 20;
     const result = await this.applicationRepository.findAndCount({
       where: this.buildFilters(query),
-      relations: { package: true, applicant: true },
+      relations: { package: true, applicant: true, event: true },
       order: { createdAt: 'DESC' },
       ...toSkipTake(page, limit),
     });
@@ -653,6 +647,7 @@ export class ApplicationsService {
       relations: {
         package: true,
         applicant: true,
+        event: true,
         statusLogs: { actorAdmin: true },
         payments: { refunds: true },
       },
@@ -677,6 +672,7 @@ export class ApplicationsService {
             relations: {
               package: true,
               applicant: true,
+              event: true,
               statusLogs: { actorAdmin: true },
               payments: { refunds: true },
             },
@@ -808,27 +804,33 @@ export class ApplicationsService {
     return refund;
   }
 
-  /** Streams the private CV from storage; only reachable through the admin API */
-  async getCv(id: number): Promise<{ stream: Readable; length?: number; fileName: string }> {
+  /** Streams the private CV from storage or returns URL; only reachable through the admin API */
+  async getCv(id: number): Promise<{ stream?: Readable; length?: number; fileName: string; url?: string }> {
     const application = await this.applicationRepository.findOne({
       where: { id },
-      select: { id: true, reference: true, cvKey: true },
+      select: { id: true, reference: true, resumeLink: true },
     });
-    if (!application) {
-      throw new NotFoundException(`Application with ID ${id} not found`);
+    if (!application || !application.resumeLink) {
+      throw new NotFoundException(`Resume or CV not found for application ${id}`);
     }
-    const file = await this.storage.read(application.cvKey);
+    if (application.resumeLink.startsWith('http://') || application.resumeLink.startsWith('https://')) {
+      return {
+        url: application.resumeLink,
+        fileName: `${application.reference}-Resume.pdf`,
+      };
+    }
+    const file = await this.storage.read(application.resumeLink);
     return {
       stream: file.stream,
       length: file.contentLength,
-      fileName: `${application.reference}-CV.pdf`,
+      fileName: `${application.reference}-Resume.pdf`,
     };
   }
 
   async exportCsv(query: QueryApplicationsDto): Promise<string> {
     const applications = await this.applicationRepository.find({
       where: this.buildFilters(query),
-      relations: { package: true },
+      relations: { package: true, event: true },
       order: { createdAt: 'DESC' },
       take: EXPORT_LIMIT,
     });
@@ -841,7 +843,13 @@ export class ApplicationsService {
     query: QueryApplicationsDto,
   ): FindOptionsWhere<ApplicationEntity> | FindOptionsWhere<ApplicationEntity>[] {
     const base: FindOptionsWhere<ApplicationEntity> = {};
-    if (query.event) base.eventSlug = query.event;
+    if (query.event) {
+      if (/^\d+$/.test(query.event)) {
+        base.eventId = Number(query.event);
+      } else {
+        base.event = { slug: query.event } as any;
+      }
+    }
     if (query.packageId) base.packageId = query.packageId;
     if (query.status) base.status = query.status;
     if (query.paymentStatus) base.paymentStatus = query.paymentStatus;

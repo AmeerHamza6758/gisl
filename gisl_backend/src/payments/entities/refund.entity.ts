@@ -77,7 +77,7 @@ export class RefundEntity {
   @Column({ type: 'varchar', length: 255, unique: true, nullable: true, default: null })
   stripeRefundId: string | null;
 
-  @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
+  @CreateDateColumn({ type: 'timestamptz' })
   requestedAt: Date;
 
   @Column({ type: 'timestamptz', nullable: true, default: null })

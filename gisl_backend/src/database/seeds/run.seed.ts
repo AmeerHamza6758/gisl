@@ -1,12 +1,9 @@
 import { DataSource } from 'typeorm';
 import { AppDataSource } from '../data-source.js';
 import { seedAdmin } from './admin.seed.js';
-import { seedPackages } from './packages.seed.js';
 
-/** Usage: `tsx src/database/seeds/run.seed.ts [admin|packages]` (default: admin) */
 const SEEDS: Record<string, (dataSource: DataSource) => Promise<void>> = {
   admin: seedAdmin,
-  packages: seedPackages,
 };
 
 async function main() {

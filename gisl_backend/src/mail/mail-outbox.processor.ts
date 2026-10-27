@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EmailOutboxEntity, EmailStatus } from './entities/email-outbox.entity.js';
+import { EmailLogEntity } from './entities/email-log.entity.js';
 import { MailTransportService } from './mail-transport.service.js';
 import { MailService } from './mail.service.js';
 
@@ -25,6 +26,8 @@ export class MailOutboxProcessor implements OnApplicationBootstrap, OnModuleDest
   constructor(
     @InjectRepository(EmailOutboxEntity)
     private readonly outboxRepository: Repository<EmailOutboxEntity>,
+    @InjectRepository(EmailLogEntity)
+    private readonly emailLogRepository: Repository<EmailLogEntity>,
     private readonly transport: MailTransportService,
     private readonly mailService: MailService,
     config: ConfigService,
@@ -79,8 +82,10 @@ export class MailOutboxProcessor implements OnApplicationBootstrap, OnModuleDest
   }
 
   private async deliver(email: ClaimedEmail): Promise<void> {
+    let renderedSubject = `[${email.template}]`;
     try {
       const rendered = this.mailService.render(email.template, email.data);
+      renderedSubject = rendered.subject;
       const messageId = await this.transport.deliver(email.to, rendered);
       await this.outboxRepository.update(email.id, {
         status: EmailStatus.SENT,
@@ -89,6 +94,16 @@ export class MailOutboxProcessor implements OnApplicationBootstrap, OnModuleDest
         lastError: null,
         providerMessageId: messageId?.slice(0, 255) ?? null,
       });
+
+      await this.emailLogRepository.save(
+        this.emailLogRepository.create({
+          to: email.to,
+          subject: renderedSubject,
+          template: email.template,
+          status: 'SENT',
+          providerMessageId: messageId?.slice(0, 255) ?? null,
+        }),
+      );
     } catch (error) {
       const message = (error as Error).message ?? String(error);
       const exhausted = email.attempts >= this.maxAttempts;
@@ -100,6 +115,16 @@ export class MailOutboxProcessor implements OnApplicationBootstrap, OnModuleDest
         lockedAt: null,
         lastError: message.slice(0, 2000),
       });
+
+      await this.emailLogRepository.save(
+        this.emailLogRepository.create({
+          to: email.to,
+          subject: renderedSubject,
+          template: email.template,
+          status: 'FAILED',
+          errorMessage: message.slice(0, 2000),
+        }),
+      );
 
       const log = `Email #${email.id} ("${email.template}" to ${email.to}) attempt ${email.attempts} failed: ${message}`;
       if (exhausted) this.logger.error(`${log} — giving up`);

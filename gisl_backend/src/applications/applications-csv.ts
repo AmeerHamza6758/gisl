@@ -9,7 +9,7 @@ interface CsvColumn {
 
 const COLUMNS: CsvColumn[] = [
   { header: 'Reference', value: (a) => a.reference },
-  { header: 'Event', value: (a) => a.eventSlug },
+  { header: 'Event', value: (a) => a.event?.slug ?? a.event?.name ?? a.eventSlug ?? '' },
   { header: 'Submitted', value: (a) => a.createdAt.toISOString() },
   { header: 'Full name', value: (a) => a.fullName, untrusted: true },
   { header: 'Email', value: (a) => a.email, untrusted: true },
@@ -25,6 +25,8 @@ const COLUMNS: CsvColumn[] = [
   { header: 'Paid at', value: (a) => a.paidAt?.toISOString() ?? '' },
   { header: 'Status', value: (a) => a.status },
   { header: 'Referral source', value: (a) => a.referralSource },
+  { header: 'Resume link', value: (a) => a.resumeLink ?? '', untrusted: true },
+  { header: 'Consents', value: (a) => (a.consents ? 'Yes' : 'No') },
   { header: 'Motivation', value: (a) => a.motivation, untrusted: true },
 ];
 
