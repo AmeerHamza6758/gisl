@@ -169,6 +169,8 @@ export class ApplicationsService {
       contentType: 'application/pdf',
       visibility: 'private',
     });
+    // Once the row references the new CV, a later failure must not delete it
+    let cvLinked = false;
 
     try {
       const application = pendingId
@@ -213,6 +215,9 @@ export class ApplicationsService {
       });
 
       const saved = await this.saveWithUniqueReference(application, eventSlug);
+      cvLinked = true;
+      // The previous CV of a re-submitted pending application is no longer referenced
+      if (replacedCvKey) await this.storage.delete(replacedCvKey);
 
       // 4. Log initial status in `application_status_logs`
       await this.statusLogRepository.save(
@@ -289,7 +294,6 @@ export class ApplicationsService {
       }
 
       await this.applicationRepository.save(saved);
-      if (replacedCvKey) await this.storage.delete(replacedCvKey);
 
       return {
         reference: saved.reference,
@@ -300,7 +304,7 @@ export class ApplicationsService {
         clientSecret,
       };
     } catch (error) {
-      await this.storage.delete(stored.key);
+      if (!cvLinked) await this.storage.delete(stored.key);
       throw error;
     }
   }
@@ -804,7 +808,8 @@ export class ApplicationsService {
     return refund;
   }
 
-  async getCv(id: number): Promise<{ stream: Readable; fileName: string }> {
+  /** Streams the private CV from storage; only reachable through the admin API */
+  async getCv(id: number): Promise<{ stream: Readable; length?: number; fileName: string }> {
     const application = await this.applicationRepository.findOne({
       where: { id },
       select: { id: true, reference: true, cvKey: true },
@@ -812,8 +817,12 @@ export class ApplicationsService {
     if (!application) {
       throw new NotFoundException(`Application with ID ${id} not found`);
     }
-    const stream = await this.storage.read(application.cvKey);
-    return { stream, fileName: `${application.reference}-CV.pdf` };
+    const file = await this.storage.read(application.cvKey);
+    return {
+      stream: file.stream,
+      length: file.contentLength,
+      fileName: `${application.reference}-CV.pdf`,
+    };
   }
 
   async exportCsv(query: QueryApplicationsDto): Promise<string> {

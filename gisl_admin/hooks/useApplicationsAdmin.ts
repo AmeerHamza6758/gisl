@@ -190,6 +190,25 @@ export function useApplicationsAdmin(query: ApplicationsQuery) {
     }
   };
 
+  /** The CV route needs the auth header, so fetch it as a blob and open that in a new tab */
+  const viewCv = async (application: Pick<Application, "id">) => {
+    // Opened before the request so the popup isn't blocked after the await
+    const tab = window.open("", "_blank");
+    try {
+      const res = await http.get<Blob>(ENDPOINTS.ADMIN_APPLICATIONS.CV(application.id), {
+        params: { inline: true },
+        responseType: "blob",
+      });
+      const url = URL.createObjectURL(new Blob([res.data], { type: "application/pdf" }));
+      if (tab) tab.location.href = url;
+      else window.open(url, "_blank");
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (err) {
+      tab?.close();
+      toaster.error(errorMessage(err, "Failed to open CV"));
+    }
+  };
+
   return {
     data,
     isLoading,
@@ -199,5 +218,6 @@ export function useApplicationsAdmin(query: ApplicationsQuery) {
     syncStripe,
     exportCsv,
     downloadCv,
+    viewCv,
   };
 }

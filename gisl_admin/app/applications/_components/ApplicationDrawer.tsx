@@ -11,6 +11,7 @@ interface ApplicationDrawerProps {
   countryName: string;
   onClose: () => void;
   onDownloadCv: () => void;
+  onViewCv: () => void;
   onUpdateStatus: (status: ReviewStatus) => Promise<boolean | void> | void;
   onRefund: (reason: string) => Promise<boolean | void> | void;
   onSyncStripe: () => Promise<boolean | void> | void;
@@ -32,6 +33,7 @@ export default function ApplicationDrawer({
   countryName,
   onClose,
   onDownloadCv,
+  onViewCv,
   onUpdateStatus,
   onRefund,
   onSyncStripe,
@@ -204,9 +206,14 @@ export default function ApplicationDrawer({
                 </svg>
                 <span className="text-[#1A1A1A] text-sm truncate font-medium">{a.cvOriginalName}</span>
               </div>
-              <Button type="button" variant="outline" size="sm" showIcon={false} onClick={onDownloadCv}>
-                Download CV
-              </Button>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button type="button" variant="outline" size="sm" showIcon={false} onClick={onViewCv}>
+                  View CV
+                </Button>
+                <Button type="button" variant="outline" size="sm" showIcon={false} onClick={onDownloadCv}>
+                  Download
+                </Button>
+              </div>
             </div>
           </Section>
         </div>

@@ -3,23 +3,12 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
-import { existsSync, mkdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: ['error', 'warn', 'log'],
     // Keeps req.rawBody for Stripe webhook signature verification
     rawBody: true,
-  });
-
-  // Serve local uploads folder statically for public files (e.g. event logos)
-  const uploadDir = fileURLToPath(new URL('../uploads', import.meta.url));
-  if (!existsSync(uploadDir)) {
-    mkdirSync(uploadDir, { recursive: true });
-  }
-  app.useStaticAssets(uploadDir, {
-    prefix: '/uploads/',
   });
 
   const config = app.get(ConfigService);

@@ -7,9 +7,11 @@ import {
   Patch,
   Post,
   Query,
+  Res,
   StreamableFile,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { UserEntity } from '../auth/entities/user.entity.js';
@@ -43,12 +45,19 @@ export class AdminApplicationsController {
     return this.applicationsService.findOne(id);
   }
 
+  /** `?inline=true` renders the PDF in the browser (view); otherwise it downloads */
   @Get(':id/cv')
-  async downloadCv(@Param('id', ParseIntPipe) id: number) {
-    const { stream, fileName } = await this.applicationsService.getCv(id);
+  async getCv(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('inline') inline: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { stream, length, fileName } = await this.applicationsService.getCv(id);
+    res.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
     return new StreamableFile(stream, {
       type: 'application/pdf',
-      disposition: `attachment; filename="${fileName}"`,
+      length,
+      disposition: `${inline === 'true' ? 'inline' : 'attachment'}; filename="${fileName}"`,
     });
   }
 

@@ -131,6 +131,7 @@ function ApplicationsContent() {
     syncStripe,
     exportCsv,
     downloadCv,
+    viewCv,
   } = useApplicationsAdmin(query);
 
   const { events } = useEventsAdmin();
@@ -341,7 +342,7 @@ function ApplicationsContent() {
                       {heading}
                     </th>
                   ))}
-                  <th className="py-3 px-4 w-[110px] text-right">
+                  <th className="py-3 px-4 w-[150px] text-right">
                     <span className="sr-only">Actions</span>
                   </th>
                 </tr>
@@ -411,7 +412,16 @@ function ApplicationsContent() {
                       </td>
 
                       {/* Action */}
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => void viewCv(app)}
+                          className="inline-flex items-center justify-center w-8 h-8 mr-1 rounded-lg text-[#1E4FB8] hover:bg-[#F0F5FE] transition-colors cursor-pointer align-middle"
+                          aria-label={`View CV of ${app.fullName}`}
+                          title="View CV"
+                        >
+                          <Image src="/icons/eye.svg" alt="" width={16} height={16} />
+                        </button>
                         <button
                           type="button"
                           onClick={() => setSelected(app)}
@@ -448,6 +458,7 @@ function ApplicationsContent() {
           countryName={nameOf(selected.countryCode)}
           onClose={() => setSelected(null)}
           onDownloadCv={() => void downloadCv(selected)}
+          onViewCv={() => void viewCv(selected)}
           onUpdateStatus={(status) => void handleUpdateStatus(selected, status)}
           onRefund={(reason) => void handleRefund(selected, reason)}
           onSyncStripe={() => void handleSyncStripe(selected)}

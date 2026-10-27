@@ -10,6 +10,7 @@ import PackagePriceList from "./components/events/PackagePriceList";
 import Link from "next/link";
 import { ROUTES, SECTION_IDS } from "@/lib/routes";
 import { getFeaturedEvent, getEvents } from "@/lib/api/events";
+import { countEventDays, hasEventEnded } from "@/lib/format";
 
 const tickerItems = [
   "Sustainable Cities",
@@ -60,16 +61,9 @@ export default async function Home() {
       ? `${activeEvent.hostCity}, ${activeEvent.hostCountry}`
       : undefined;
 
-  const durationDays =
-    activeEvent?.startDate && activeEvent?.endDate
-      ? Math.max(
-        1,
-        Math.round(
-          (new Date(activeEvent.endDate).getTime() - new Date(activeEvent.startDate).getTime()) /
-          86_400_000
-        ) + 1
-      )
-      : null;
+  const durationDays = countEventDays(activeEvent?.startDate, activeEvent?.endDate);
+  // The "Upcoming Forums" card only shows an event that hasn't finished yet
+  const upcomingEvent = activeEvent && !hasEventEnded(activeEvent.endDate) ? activeEvent : null;
 
   return (
     <main>
@@ -98,12 +92,14 @@ export default async function Home() {
 
             </div>
             <div className="grid w-full grid-cols-2 gap-6 sm:flex sm:w-auto sm:items-center sm:gap-12">
-              <div className="flex flex-col gap-1">
-                <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">
-                  {durationDays ? `${durationDays} ${durationDays === 1 ? "Day" : "Days"}` : "4 Days"}
-                </p>
-                <p className="text-[12px] text-white/60 leading-4">OF DIALOGUE & WORKSHOPS</p>
-              </div>
+              {durationDays && (
+                <div className="flex flex-col gap-1">
+                  <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">
+                    {durationDays} {durationDays === 1 ? "Day" : "Days"}
+                  </p>
+                  <p className="text-[12px] text-white/60 leading-4">OF DIALOGUE & WORKSHOPS</p>
+                </div>
+              )}
               <div className="flex flex-col gap-1">
                 <p className="text-[28px] leading-9 sm:text-[36px] sm:leading-[44px] font-bold text-white">8</p>
                 <p className="text-[12px] text-white/60 leading-4">KEY FORUM THEMES</p>
@@ -497,6 +493,7 @@ export default async function Home() {
               Explore upcoming international forums and leadership programmes bringing together emerging leaders, practitioners, and institutions from around the world.
             </p>
           </div>
+          {upcomingEvent ? (
           <div className="upcoming-card w-full p-6 sm:p-8 flex flex-col-reverse lg:flex-row items-stretch lg:items-center justify-between gap-8 group">
             <div className="relative z-10 flex-1 flex flex-col items-start gap-4 max-w-[700px] w-full">
               <span className="text-xs font-normal tracking-[0.08em] uppercase text-[#FFC107]">
@@ -591,6 +588,21 @@ export default async function Home() {
               </div>
             </div>
           </div>
+          ) : (
+            <div className="w-full flex flex-col items-center gap-4 rounded-[20px] border-2 border-dashed border-white/14 bg-white/[0.05] px-6 py-12 text-center sm:py-16">
+              <span className="text-xs tracking-[0.08em] uppercase text-[#FFC107]">Stay tuned</span>
+              <h4 className="font-montserrat text-2xl sm:text-[28px] font-semibold text-white leading-tight">
+                No upcoming forums right now
+              </h4>
+              <p className="max-w-[520px] text-sm sm:text-base text-white/72 leading-relaxed">
+                We&rsquo;re preparing our next programme. Get in touch and we&rsquo;ll let you know as soon as
+                applications open.
+              </p>
+              <Button variant="outline-dark" size="md" href={ROUTES.contact}>
+                Contact us
+              </Button>
+            </div>
+          )}
         </div>
 
       </section>
