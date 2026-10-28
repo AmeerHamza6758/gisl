@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import Button from "@/components/ui/Button";
+import { confirmDelete } from "@/lib/utils/confirm";
 import type { ContactEnquiry } from "@/hooks/useContactAdmin";
 
 interface EnquiryDrawerProps {
@@ -100,11 +101,13 @@ export default function EnquiryDrawer({
   };
 
   const handleDelete = async () => {
-    if (
-      !window.confirm(
-        `Are you sure you want to permanently delete this enquiry from "${enquiry.fullName}"?`
-      )
-    ) {
+    const confirmed = await confirmDelete({
+      title: "Delete Enquiry?",
+      message: `Are you sure you want to permanently delete this enquiry from "${enquiry.fullName}"?`,
+      itemName: `${enquiry.fullName} (${enquiry.email})`,
+      confirmText: "Yes, Delete Enquiry",
+    });
+    if (!confirmed) {
       return;
     }
     setIsDeleting(true);

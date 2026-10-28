@@ -118,7 +118,7 @@ export default function PaymentCard({
         {isSubmitting ? (
           <>
             <Spinner className="h-5 w-5 text-[#0B1F44]" />
-            <span>Saving application & redirecting to Stripe…</span>
+            <span>Saving...</span>
           </>
         ) : (
           <>

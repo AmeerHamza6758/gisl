@@ -105,7 +105,7 @@ export default function EventHero({
             {title}
           </h1>
 
-          <p className="text-base sm:text-lg text-white/72 leading-relaxed max-w-[800px]">
+          <p className="text-base sm:text-lg text-white/72 leading-relaxed max-w-[800px] line-clamp-5">
             {subtitle}
           </p>
 

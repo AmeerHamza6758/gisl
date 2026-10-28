@@ -4,7 +4,17 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { toaster } from "@/lib/utils/toaster";
-import { Button, Input, Textarea, Toggle, Dropdown, ImageUpload, type DropdownOption } from "@/components/ui";
+import {
+  Button,
+  ArrowLeftIcon,
+  Input,
+  Textarea,
+  Toggle,
+  Dropdown,
+  CountryDropdown,
+  ImageUpload,
+  type DropdownOption,
+} from "@/components/ui";
 import { useEventsAdmin, type EventStatus } from "@/hooks/useEventsAdmin";
 import http from "@/lib/api/http";
 import { ENDPOINTS } from "@/lib/api/endpoint";
@@ -95,25 +105,28 @@ export default function AddEventPage() {
     <AdminLayout
       title="Add Event"
       breadcrumbs={["Admin", "Events", "Add event"]}
-      actions={
-        <Button
-          href="/events"
-          variant="outline"
-          size="md"
-          showIcon={false}
-        >
-          Back to Events
-        </Button>
-      }
     >
       <div className="flex flex-col gap-6 w-full max-w-5xl">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-montserrat font-semibold text-[26px] sm:text-[28px] leading-9 text-[#0B1F44]">
-            Create New Event
-          </h2>
-          <p className="font-chivo font-normal text-[14px] leading-5 text-[#6B7280]">
-            Configure event identity, branding, location, dates, and application settings.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Button
+              href="/events"
+              variant="outline-gray"
+              size="sm"
+              iconPosition="left"
+              icon={<ArrowLeftIcon size={16} />}
+            >
+              Back
+            </Button>
+            <div className="flex flex-col gap-0.5">
+              <h2 className="font-montserrat font-semibold text-[26px] sm:text-[28px] leading-9 text-[#0B1F44]">
+                Create New Event
+              </h2>
+              <p className="font-chivo font-normal text-[14px] leading-5 text-[#6B7280]">
+                Configure event identity, branding, location, dates, and application settings.
+              </p>
+            </div>
+          </div>
         </div>
 
         <form
@@ -198,12 +211,12 @@ export default function AddEventPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <Input
+              <CountryDropdown
                 label="Host Country"
                 required
                 value={hostCountry}
-                onChange={(e) => setHostCountry(e.target.value)}
-                placeholder="e.g. Azerbaijan"
+                onChange={(val) => setHostCountry(val)}
+                placeholder="Select host country"
               />
 
               <Input
@@ -300,14 +313,15 @@ export default function AddEventPage() {
           </div>
 
           {/* Section 6: Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-6 border-t border-[#F1F5F9]">
+          <div className="flex items-center justify-between gap-4 pt-6 border-t border-[#F1F5F9]">
             <Button
               href="/events"
-              variant="outline-dark"
+              variant="outline-gray"
               size="md"
-              showIcon={false}
+              iconPosition="left"
+              icon={<ArrowLeftIcon size={18} />}
             >
-              Cancel
+              Back
             </Button>
             <Button
               type="submit"
@@ -316,7 +330,7 @@ export default function AddEventPage() {
               disabled={submitting}
               showIcon={false}
             >
-              {submitting ? "Creating Event..." : "Create Event"}
+              {submitting ? "Saving..." : "Save Event"}
             </Button>
           </div>
         </form>

@@ -178,6 +178,41 @@
 }
 
 /* =============================================
+   Variant: OUTLINE GRAY / NEUTRAL  (Back / Cancel buttons)
+   border: gray-300 · text: slate-700
+   ============================================= */
+.btn-outline-gray,
+.btn-neutral {
+  background: #FFFFFF;
+  color: #374151;
+  border: 1.5px solid #D1D5DB;
+}
+.btn-outline-gray:hover:not(:disabled),
+.btn-neutral:hover:not(:disabled) {
+  background: #F8FAFC;
+  border-color: #94A3B8;
+  color: #0B1F44;
+}
+.btn-outline-gray:active:not(:disabled),
+.btn-neutral:active:not(:disabled) {
+  background: #F1F5F9;
+  border-color: #64748B;
+  color: #0B1F44;
+}
+.btn-outline-gray:focus-visible:not(:disabled),
+.btn-neutral:focus-visible:not(:disabled) {
+  box-shadow: 0px 0px 0px 4px rgba(209, 213, 219, 0.5);
+}
+.btn-outline-gray:disabled,
+.btn-neutral:disabled {
+  background: #F9FAFB;
+  color: #9CA3AF;
+  border-color: #E5E7EB;
+  cursor: not-allowed;
+}
+
+
+/* =============================================
    Variant: GHOST  (Lowest emphasis)
    no bg, no border · text: blue-600
    ============================================= */

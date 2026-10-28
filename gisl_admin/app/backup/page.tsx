@@ -563,9 +563,9 @@ export default function SubAdminManagementPage() {
                 Are you sure you want to remove this sub-admin? This action cannot be undone.
               </p>
             </div>
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex items-center justify-between gap-3 pt-2">
               <Button
-                variant="outline"
+                variant="outline-gray"
                 size="md"
                 onClick={() => setDeleteConfirmId(null)}
                 disabled={deleting}

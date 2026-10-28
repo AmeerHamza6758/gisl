@@ -17,14 +17,22 @@ export default function PageHero({
   title,
   subtitle,
   breadcrumbs = [],
-  image = "/images/main-hero-img.png",
+  image = "",
 }: PageHeroProps) {
   return (
     <section
       className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 px-4 pt-[120px] pb-14 text-center sm:px-10 md:min-h-[480px]"
-      style={{
-        backgroundImage: ` linear-gradient(90deg, #0B1F44 0%, #13305F 100%);')`,
-      }}
+      style={
+    image
+      ? {
+          backgroundImage: `linear-gradient(0deg, rgba(11, 31, 68, 0.6), rgba(11, 31, 68, 0.6)), url('${encodeURI(image)}')`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }
+      : {
+          backgroundImage: "linear-gradient(90deg, #0B1F44 0%, #13305F 100%)",
+        }
+  }
     >
       {breadcrumbs.length > 0 && (
         <nav aria-label="Breadcrumb">

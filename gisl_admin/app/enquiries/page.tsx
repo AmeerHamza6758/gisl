@@ -8,6 +8,7 @@ import { useContactAdmin, type ContactEnquiry } from "@/hooks/useContactAdmin";
 import { useCountryNames } from "@/hooks/useCountryNames";
 import Button from "@/components/ui/Button";
 import GlobalLoader from "@/components/ui/GlobalLoader";
+import { confirmDelete } from "@/lib/utils/confirm";
 import EnquiryDrawer from "./_components/EnquiryDrawer";
 
 const STATUS_FILTERS = [
@@ -170,8 +171,14 @@ export default function EnquiriesPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => {
-                              if (window.confirm("Are you sure you want to delete this enquiry?")) {
+                            onClick={async () => {
+                              const confirmed = await confirmDelete({
+                                title: "Delete Enquiry?",
+                                message: `Are you sure you want to permanently delete this message from "${e.fullName}"?`,
+                                itemName: `${e.fullName} (${e.email})`,
+                                confirmText: "Yes, Delete Enquiry",
+                              });
+                              if (confirmed) {
                                 handleDelete(e.id);
                               }
                             }}

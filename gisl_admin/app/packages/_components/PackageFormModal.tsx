@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button, Input, Textarea, Toggle } from "@/components/ui";
+import { Button, ArrowLeftIcon, Input, Textarea, Toggle } from "@/components/ui";
 import PackageIcon from "@/components/common/PackageIcon";
 import type { EventPackage, PackageIconType, PackagePayload } from "@/hooks/usePackagesAdmin";
 import type { EventItem } from "@/hooks/useEventsAdmin";
@@ -310,12 +310,19 @@ export default function PackageFormModal({
 
           {error && <p role="alert" className="text-sm font-medium text-[#DC2626]">{error}</p>}
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#F1F5F9]">
-            <Button type="button" variant="ghost" size="md" showIcon={false} onClick={onClose}>
-              Cancel
+          <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#F1F5F9]">
+            <Button
+              type="button"
+              variant="outline-gray"
+              size="md"
+              iconPosition="left"
+              icon={<ArrowLeftIcon size={18} />}
+              onClick={onClose}
+            >
+              Back
             </Button>
             <Button type="submit" variant="primary" size="md" disabled={submitting} showIcon={false}>
-              {submitting ? "Saving..." : initial ? "Update package" : "Create package"}
+              {submitting ? "Saving..." : initial ? "Save changes" : "Save package"}
             </Button>
           </div>
         </form>

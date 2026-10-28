@@ -84,7 +84,7 @@ export default function Faqs({ eventId, title, subtitle }: FaqsProps = {}) {
                     </span>
                   </button>
                   {isActive && (
-                    <div className="text-white/80 text-sm font-normal">
+                    <div className="text-white/80 text-sm font-normal whitespace-pre-wrap leading-relaxed break-words">
                       {faq.answer}
                     </div>
                   )}

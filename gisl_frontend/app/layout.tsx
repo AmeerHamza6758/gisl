@@ -50,7 +50,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="en"  data-scroll-behavior="smooth"
       className={`${chivo.variable} ${montserrat.variable} ${davidLibre.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

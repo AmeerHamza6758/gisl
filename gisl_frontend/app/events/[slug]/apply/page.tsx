@@ -15,10 +15,6 @@ interface ApplyPageProps {
   searchParams: Promise<{ tier?: string }>;
 }
 
-export function generateStaticParams() {
-  return [{ slug: "wsf-2027" }];
-}
-
 export async function generateMetadata({ params }: ApplyPageProps): Promise<Metadata> {
   const { slug } = await params;
   const event = await getEventBySlug(slug).catch(() => null);

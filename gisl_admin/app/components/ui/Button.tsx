@@ -4,7 +4,14 @@ import React from "react";
 import Link from "next/link";
 import "./Button.css";
 
-export type ButtonVariant = "primary" | "secondary" | "outline" | "outline-dark" | "ghost";
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "outline"
+  | "outline-dark"
+  | "outline-gray"
+  | "neutral"
+  | "ghost";
 export type ButtonSize = "sm" | "md" | "lg" | "xl";
 
 export const BUTTON_ICON_SIZES: Record<ButtonSize, number> = {
@@ -109,6 +116,110 @@ export function ArrowRightIcon({
     >
       <path
         d="M6.66602 16H25.3327M15.9993 25.3327L25.3327 16L15.9993 6.66602"
+        stroke={stroke}
+        strokeWidth="2.66667"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export interface ArrowLeftIconProps extends React.SVGProps<SVGSVGElement> {
+  size?: number | "16px" | "20px" | "24px" | "32px";
+}
+
+export function ArrowLeftIcon({
+  size = 20,
+  className = "",
+  stroke = "currentColor",
+  ...props
+}: ArrowLeftIconProps) {
+  const numericSize =
+    typeof size === "string" ? parseInt(size, 10) || 20 : size;
+
+  if (numericSize <= 16) {
+    return (
+      <svg
+        width={numericSize}
+        height={numericSize}
+        viewBox="0 0 16 16"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className={className}
+        aria-hidden="true"
+        {...props}
+      >
+        <path
+          d="M12.666 8.00065H3.33268M7.99935 3.33398L3.33268 8.00065L7.99935 12.6673"
+          stroke={stroke}
+          strokeWidth="1.33333"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  if (numericSize <= 20) {
+    return (
+      <svg
+        width={numericSize}
+        height={numericSize}
+        viewBox="0 0 20 20"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className={className}
+        aria-hidden="true"
+        {...props}
+      >
+        <path
+          d="M15.8327 9.99935H4.16602M9.99935 4.16602L4.16602 9.99935L9.99935 15.8327"
+          stroke={stroke}
+          strokeWidth="1.66667"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  if (numericSize <= 24) {
+    return (
+      <svg
+        width={numericSize}
+        height={numericSize}
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className={className}
+        aria-hidden="true"
+        {...props}
+      >
+        <path
+          d="M19 12H5M12 5L5 12L12 19"
+          stroke={stroke}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      width={numericSize}
+      height={numericSize}
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M25.3327 16H6.66602M15.9993 6.66602L6.66602 16L15.9993 25.3327"
         stroke={stroke}
         strokeWidth="2.66667"
         strokeLinecap="round"

@@ -7,7 +7,8 @@ import AdminLayout from "@/components/layout/AdminLayout";
 import Pagination from "@/components/common/Pagination";
 import { useFaqsAdmin, Faq } from "@/hooks/useFaqsAdmin";
 import { useEventsAdmin } from "@/hooks/useEventsAdmin";
-import { Button, Input, Textarea, Toggle, GlobalLoader } from "@/components/ui";
+import { Button, ArrowLeftIcon, Input, Textarea, Toggle, GlobalLoader } from "@/components/ui";
+import { confirmDelete } from "@/lib/utils/confirm";
 
 export default function FaqsPage() {
   return (
@@ -233,8 +234,14 @@ function FaqsContent() {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        if (window.confirm("Delete this FAQ permanently?")) {
+                      onClick={async () => {
+                        const confirmed = await confirmDelete({
+                          title: "Delete FAQ?",
+                          message: "Are you sure you want to permanently delete this FAQ item from the website?",
+                          itemName: faq.question,
+                          confirmText: "Yes, Delete FAQ",
+                        });
+                        if (confirmed) {
                           deleteFaq(faq.id);
                         }
                       }}
@@ -355,15 +362,16 @@ function FaqsContent() {
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#F1F5F9]">
+              <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#F1F5F9]">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline-gray"
                   size="md"
-                  showIcon={false}
+                  iconPosition="left"
+                  icon={<ArrowLeftIcon size={18} />}
                   onClick={() => setModalOpen(false)}
                 >
-                  Cancel
+                  Back
                 </Button>
                 <Button
                   type="submit"
@@ -372,7 +380,7 @@ function FaqsContent() {
                   disabled={submitting}
                   showIcon={false}
                 >
-                  {submitting ? "Saving..." : editingFaq ? "Update FAQ" : "Save FAQ"}
+                  {submitting ? "Saving..." : editingFaq ? "Save Changes" : "Save FAQ"}
                 </Button>
               </div>
             </form>

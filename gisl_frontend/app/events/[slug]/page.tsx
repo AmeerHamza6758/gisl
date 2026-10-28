@@ -15,12 +15,6 @@ import { getEventBySlug } from "@/lib/api/events";
 type EventDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
-
-/** Known events are prerendered (required for `params` with Cache Components) */
-export function generateStaticParams() {
-  return [{ slug: "wsf-2027" }];
-}
-
 function formatEventDates(startDate?: string, endDate?: string): string | undefined {
   if (!startDate || !endDate) return undefined;
   const start = new Date(startDate);

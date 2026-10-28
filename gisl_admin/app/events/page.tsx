@@ -9,6 +9,7 @@ import Pagination from "@/components/common/Pagination";
 import { Button, Input, Dropdown, GlobalLoader } from "@/components/ui";
 import { useEventsAdmin, type EventItem } from "@/hooks/useEventsAdmin";
 import { formatDate } from "@/lib/format";
+import { confirmDelete } from "@/lib/utils/confirm";
 import EventDetailsDrawer from "./_components/EventDetailsDrawer";
 
 const PAGE_SIZE = 10;
@@ -86,7 +87,13 @@ export default function EventsPage() {
   const totalPages = Math.max(1, Math.ceil(filteredEvents.length / PAGE_SIZE));
 
   const handleDelete = async (id: number, name: string) => {
-    if (window.confirm(`Are you sure you want to delete event "${name}"?`)) {
+    const confirmed = await confirmDelete({
+      title: "Delete Event?",
+      message: `Are you sure you want to permanently delete "${name}"? All associated packages, FAQs, and event information will be removed.`,
+      itemName: name,
+      confirmText: "Yes, Delete Event",
+    });
+    if (confirmed) {
       await deleteEvent(id);
     }
   };
