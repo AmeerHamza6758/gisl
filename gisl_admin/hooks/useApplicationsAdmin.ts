@@ -7,18 +7,16 @@ import { saveBlob } from "@/lib/format";
 import { toaster } from "@/lib/utils/toaster";
 import type { EventPackage } from "./usePackagesAdmin";
 
+/** Same values as the backend's ApplicationStatus enum */
 export type ApplicationStatus =
   | "pending_payment"
-  | "paid"
+  | "submitted"
   | "under_review"
   | "approved"
   | "rejected"
+  | "expired"
   | "cancelled"
-  | "refunded"
-  | "PENDING_PAYMENT"
-  | "SUBMITTED"
-  | "ACCEPTED"
-  | "REJECTED";
+  | "refunded";
 
 export type PaymentStatus =
   | "pending"
@@ -32,14 +30,7 @@ export type PaymentStatus =
   | "REFUNDED";
 
 /** Statuses an admin can set */
-export type ReviewStatus =
-  | "under_review"
-  | "approved"
-  | "rejected"
-  | "paid"
-  | "SUBMITTED"
-  | "ACCEPTED"
-  | "REJECTED";
+export type ReviewStatus = "submitted" | "under_review" | "approved" | "rejected";
 
 export interface Application {
   id: number;
@@ -49,7 +40,7 @@ export interface Application {
   package: Pick<EventPackage, "id" | "slug" | "badge"> & Partial<EventPackage>;
   fullName: string;
   email: string;
-  phoneCode: string;
+  /** Full international number as saved by the backend, e.g. "+92 3011110793" */
   phoneNumber: string;
   countryCode: string;
   dateOfBirth: string;
@@ -59,7 +50,8 @@ export interface Application {
   referralSource: string;
   cvOriginalName: string;
   consents: boolean;
-  amount: number;
+  /** Fee in minor units (cents) at the time of applying */
+  priceMinorAtApply: number;
   currency: string;
   paymentStatus: PaymentStatus;
   paidAt: string | null;

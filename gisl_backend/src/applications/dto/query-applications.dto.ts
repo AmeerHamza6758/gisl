@@ -20,7 +20,8 @@ export class QueryApplicationsDto extends PaginationQueryDto {
   @Transform(({ value }) => {
     if (typeof value !== 'string' || !value) return undefined;
     const lower = value.toLowerCase().trim();
-    if (lower === 'submitted') return ApplicationStatus.UNDER_REVIEW;
+    // "paid" was the old name of the submitted status
+    if (lower === 'paid') return ApplicationStatus.SUBMITTED;
     if (lower === 'accepted') return ApplicationStatus.APPROVED;
     if (lower === 'unpaid') return ApplicationStatus.PENDING_PAYMENT;
     return lower;

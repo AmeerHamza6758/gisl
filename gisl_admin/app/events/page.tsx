@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import EventLogo from "./_components/EventLogo";
 import AdminLayout from "@/components/layout/AdminLayout";
 import Pagination from "@/components/common/Pagination";
 import { Button, Input, Dropdown, GlobalLoader } from "@/components/ui";
@@ -54,7 +55,6 @@ export default function EventsPage() {
 
   const filteredEvents = useMemo(() => {
     return events.filter((evt) => {
-      // 1. Search text
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const matches =
@@ -66,17 +66,12 @@ export default function EventsPage() {
         if (!matches) return false;
       }
 
-      // 2. Application status
       if (appStatusFilter === "open" && !evt.isActive) return false;
       if (appStatusFilter === "closed" && evt.isActive) return false;
 
-      // 3. Event status
       if (eventStatusFilter && evt.status !== eventStatusFilter) return false;
 
-      // 4. Start date (event starts on or after startDateFilter)
       if (startDateFilter && evt.startDate < startDateFilter) return false;
-
-      // 5. End date (event ends on or before endDateFilter)
       if (endDateFilter && evt.endDate > endDateFilter) return false;
 
       return true;
@@ -154,7 +149,6 @@ export default function EventsPage() {
             />
           </div>
 
-          {/* Row 2: Status & Date Filters */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
             <div>
               <label className="block font-chivo text-xs font-semibold text-[#0B1F44] mb-1.5">
@@ -219,7 +213,6 @@ export default function EventsPage() {
             </div>
           </div>
 
-          {/* Row 3: Active Filter Status & Reset */}
           {hasActiveFilters && (
             <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9] text-xs text-[#6B7280]">
               <span className="font-chivo">
@@ -237,7 +230,6 @@ export default function EventsPage() {
           )}
         </div>
 
-        {/* Events Table Container */}
         <div className="w-full bg-white border border-[#E5E7EB] rounded-[20px] overflow-hidden shadow-xs flex flex-col">
           {isLoading ? (
             <div className="py-12 flex items-center justify-center">
@@ -254,6 +246,9 @@ export default function EventsPage() {
               <table className="w-full text-left border-collapse min-w-[760px]">
                 <thead>
                   <tr className="h-11 bg-[#F4F6FA] border-b border-[#E5E7EB]">
+                    <th className="py-3 pl-4 pr-0 w-14">
+                      <span className="sr-only">Logo</span>
+                    </th>
                     <th className="py-3 px-4 font-chivo font-medium text-[14px] leading-5 text-[#6B7280]">
                       Event Name
                     </th>
@@ -277,7 +272,9 @@ export default function EventsPage() {
                 <tbody className="divide-y divide-[#E5E7EB]">
                   {paginatedEvents.map((evt) => (
                     <tr key={evt.id} className="h-16 hover:bg-[#F9FAFB] transition-colors">
-                      {/* 1. Event Name */}
+                      <td className="py-3 pl-4 pr-0 w-14">
+                        <EventLogo src={evt.logoUrl} name={evt.shortName || evt.name} />
+                      </td>
                       <td className="py-3 px-4">
                         <div className="flex flex-col min-w-0">
                           <span className="font-chivo font-medium text-[14px] leading-5 text-[#0B1F44] truncate">

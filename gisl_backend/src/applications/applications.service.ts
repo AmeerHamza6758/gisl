@@ -130,7 +130,7 @@ export class ApplicationsService {
     const alreadyPaid = previous.some(
       (a) =>
         a.paymentStatus === PaymentStatus.SUCCEEDED ||
-        a.status === ApplicationStatus.PAID ||
+        a.status === ApplicationStatus.SUBMITTED ||
         a.status === ApplicationStatus.APPROVED ||
         a.status === ApplicationStatus.UNDER_REVIEW,
     );
@@ -471,7 +471,7 @@ export class ApplicationsService {
 
     // Update Application
     application.paymentStatus = PaymentStatus.SUCCEEDED;
-    application.status = ApplicationStatus.PAID;
+    application.status = ApplicationStatus.SUBMITTED;
     application.paidAt = new Date();
     if (paymentIntentId) application.stripePaymentIntentId = paymentIntentId;
     await this.applicationRepository.save(application);
@@ -481,7 +481,7 @@ export class ApplicationsService {
       this.statusLogRepository.create({
         applicationId: application.id,
         fromStatus: previousStatus,
-        toStatus: ApplicationStatus.PAID,
+        toStatus: ApplicationStatus.SUBMITTED,
         actorType: StatusLogActorType.STRIPE,
         note: `Payment succeeded via Checkout Session (${session.id})`,
       }),
@@ -516,7 +516,7 @@ export class ApplicationsService {
 
     const previousStatus = application.status;
     application.paymentStatus = PaymentStatus.SUCCEEDED;
-    application.status = ApplicationStatus.PAID;
+    application.status = ApplicationStatus.SUBMITTED;
     application.paidAt = new Date();
     application.stripePaymentIntentId = intent.id;
     await this.applicationRepository.save(application);
@@ -541,7 +541,7 @@ export class ApplicationsService {
       this.statusLogRepository.create({
         applicationId: application.id,
         fromStatus: previousStatus,
-        toStatus: ApplicationStatus.PAID,
+        toStatus: ApplicationStatus.SUBMITTED,
         actorType: StatusLogActorType.STRIPE,
         note: `Payment succeeded via PaymentIntent (${intent.id})`,
       }),
@@ -629,7 +629,7 @@ export class ApplicationsService {
           if (stripeSession && (stripeSession.payment_status === 'paid' || stripeSession.status === 'complete')) {
             await this.handleCheckoutSessionCompleted(stripeSession);
             app.paymentStatus = PaymentStatus.SUCCEEDED;
-            app.status = ApplicationStatus.PAID;
+            app.status = ApplicationStatus.SUBMITTED;
             app.paidAt = new Date();
           }
         } catch {
@@ -704,7 +704,7 @@ export class ApplicationsService {
 
     const canReview =
       application.paymentStatus === PaymentStatus.SUCCEEDED ||
-      application.status === ApplicationStatus.PAID ||
+      application.status === ApplicationStatus.SUBMITTED ||
       application.status === ApplicationStatus.UNDER_REVIEW ||
       application.status === ApplicationStatus.APPROVED ||
       application.status === ApplicationStatus.REJECTED;

@@ -6,6 +6,7 @@ import Footer from "./components/Footer";
 import Toaster from "./components/ui/Toaster";
 import GlobalLoaderHost from "./components/ui/GlobalLoaderHost";
 import HashScrollEffects from "./components/HashScrollEffects";
+import ScrollToTop from "./components/ScrollToTop";
 
 // const geistSans = Geist({
 //   variable: "--font-geist-sans",
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />
+        <ScrollToTop />
       </body>
     </html>
   );

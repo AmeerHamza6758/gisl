@@ -53,29 +53,31 @@ export default function ApplySidebar({ benefits, keyDates, helpContact }: ApplyS
       </div>
 
       {/* Key dates */}
-      <div className="w-full bg-[#FFFBEB] border-2 border-[#FFEBA3] rounded-[20px] p-6 flex flex-col items-start gap-4">
-        <h3 className="font-montserrat font-semibold text-lg leading-6 text-[#0B1F44]">Key dates</h3>
-        <div className="w-full flex flex-col gap-3">
-          {keyDates.map((item) => {
-            const Icon = KEY_DATE_ICONS[item.icon];
-            return (
-              <div key={item.id} className="w-full flex items-center gap-3">
-                <div className="w-9 h-9 rounded-[12px] bg-white flex items-center justify-center shrink-0 shadow-sm text-[#0B1F44]">
-                  <Icon size={20} strokeWidth={2} />
+      {keyDates.length > 0 && (
+        <div className="w-full bg-[#FFFBEB] border-2 border-[#FFEBA3] rounded-[20px] p-6 flex flex-col items-start gap-4">
+          <h3 className="font-montserrat font-semibold text-lg leading-6 text-[#0B1F44]">Key dates</h3>
+          <div className="w-full flex flex-col gap-3">
+            {keyDates.map((item) => {
+              const Icon = KEY_DATE_ICONS[item.icon];
+              return (
+                <div key={item.id} className="w-full flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-[12px] bg-white flex items-center justify-center shrink-0 shadow-sm text-[#0B1F44]">
+                    <Icon size={20} strokeWidth={2} />
+                  </div>
+                  <div className="flex flex-col items-start gap-0.5">
+                    <span className="font-chivo font-medium text-sm leading-5 text-[#0B1F44]">
+                      {item.date}
+                    </span>
+                    <span className="font-chivo font-normal text-xs leading-4 text-[#6B7280]">
+                      {item.title}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex flex-col items-start gap-0.5">
-                  <span className="font-chivo font-medium text-sm leading-5 text-[#0B1F44]">
-                    {item.date}
-                  </span>
-                  <span className="font-chivo font-normal text-xs leading-4 text-[#6B7280]">
-                    {item.title}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Need help? */}
       <div className="w-full bg-[#0B1F44] rounded-[20px] p-6 flex flex-col items-start gap-3 text-white">

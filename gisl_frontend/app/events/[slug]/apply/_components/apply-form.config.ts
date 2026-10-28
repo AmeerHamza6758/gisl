@@ -1,5 +1,7 @@
 import type { ReferralSource } from "@/lib/api/applications";
+import type { EventData } from "@/lib/api/events";
 import { COUNTRIES } from "@/lib/countries";
+import { formatLongDate } from "@/lib/format";
 
 export interface KeyDateItem {
   id: string;
@@ -49,12 +51,27 @@ export const PHONE_PREFIX_OPTIONS = [
   { label: "+90 (TR)", value: "+90" },
 ];
 
-/** Event data is still hardcoded; these move to the Events API later */
-export const DEFAULT_KEY_DATES: KeyDateItem[] = [
-  { id: "deadline", date: "15 February 2027", title: "Application deadline", icon: "clock" },
-  { id: "results", date: "Within 1 week", title: "Results after the deadline", icon: "check" },
-  { id: "forum", date: "10–13 March 2027", title: "Forum in Baku", icon: "calendar" },
-];
+/** Sidebar "Key dates" from the event; rows without a date are left out */
+export function buildKeyDates(event: EventData | null): KeyDateItem[] {
+  if (!event) return [];
+  const where = event.hostCity ? ` in ${event.hostCity}` : "";
+  const deadline = formatLongDate(event.applicationDeadline);
+
+  const items: KeyDateItem[] = [
+    { id: "deadline", date: deadline, title: "Application deadline", icon: "clock" },
+    {
+      id: "results",
+      // Admin-set notice wins; otherwise the default review window
+      date: event.resultsNotice?.trim() || "Within 1 week",
+      title: "Results by email after the deadline",
+      icon: "check",
+    },
+    { id: "start", date: formatLongDate(event.startDate), title: `Forum starts${where}`, icon: "calendar" },
+    { id: "end", date: formatLongDate(event.endDate), title: "Forum ends", icon: "calendar" },
+  ];
+  // Results only make sense once there's a deadline to count from
+  return items.filter((item) => item.date && (item.id !== "results" || deadline));
+}
 
 export const DEFAULT_HELP: HelpContact = {
   email: "info@globalinstituteforsustainableleadership.org",

@@ -18,7 +18,8 @@ import { PaymentEntity, PaymentStatus } from '../../payments/entities/payment.en
 
 export enum ApplicationStatus {
   PENDING_PAYMENT = 'pending_payment',
-  PAID = 'paid',
+  /** Paid and submitted; the first status an admin sees */
+  SUBMITTED = 'submitted',
   UNDER_REVIEW = 'under_review',
   APPROVED = 'approved',
   REJECTED = 'rejected',

@@ -50,20 +50,20 @@ export default function EventHero({
               href={ROUTES.upcomingForums}
               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.08] border-2 border-white/16 text-xs text-white/72 hover:bg-white/[0.12] transition-colors"
             >
-              {logoUrl ? (
+              {/* {logoUrl ? (
                 <img
                   src={logoUrl}
                   alt={shortName}
                   className="w-4 h-4 object-contain shrink-0"
                 />
-              ) : null}
+              ) : null} */}
               <span>Programmes</span>
               <svg
                 className="w-3 h-3 shrink-0"
                 viewBox="0 0 12 12"
                 fill="none"
                 stroke="#FFC107"
-                strokeWidth="1.5"
+                strokeWidth="1.5" 
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"

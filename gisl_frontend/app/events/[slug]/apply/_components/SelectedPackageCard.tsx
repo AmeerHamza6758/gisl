@@ -13,7 +13,6 @@ export interface SelectedPackageCardProps {
   pkg: EventPackage;
 }
 
-/** Ticket-style summary above the form: the event on the left, the chosen package on the right */
 export default function SelectedPackageCard({
   slug,
   eventName,
@@ -55,16 +54,21 @@ export default function SelectedPackageCard({
             ))}
           </ul>
         )}
+
+         {pkg.notice && (
+          <p className="flex items-start gap-2 font-chivo text-xs leading-4 text-white/72">
+            <AlertIcon size={16} className="shrink-0 text-[#FFC107]" />
+            {pkg.notice}
+          </p>
+        )}
       </div>
 
-      {/* Perforation: notches take the page background */}
       <div aria-hidden="true" className="hidden lg:flex w-6 shrink-0 flex-col items-center justify-between bg-[#13305F]">
         <div className="-mt-3 h-6 w-6 rounded-full bg-[#F4F6FA]" />
         <div className="my-3 flex-1 border-r-2 border-dashed border-white/25" />
         <div className="-mb-3 h-6 w-6 rounded-full bg-[#F4F6FA]" />
       </div>
 
-      {/* Package */}
       <div className="w-full lg:w-[384px] lg:shrink-0 flex flex-col items-start gap-3 p-6 sm:p-8 border-t-2 border-dashed border-white/25 lg:border-t-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-lg border-2 border-white/30 px-3 py-1 font-chivo text-xs leading-4 tracking-[0.08em] uppercase text-white">
@@ -88,12 +92,7 @@ export default function SelectedPackageCard({
           </span>
         </p>
 
-        {pkg.notice && (
-          <p className="flex items-start gap-2 font-chivo text-xs leading-4 text-white/72">
-            <AlertIcon size={16} className="shrink-0 text-[#FFC107]" />
-            {pkg.notice}
-          </p>
-        )}
+       
 
         <Link
           href={ROUTES.eventPackages(slug)}

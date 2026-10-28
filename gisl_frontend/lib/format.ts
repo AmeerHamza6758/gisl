@@ -31,6 +31,16 @@ export function formatLongDate(date?: string | null): string {
   return utcDate(date, { day: "numeric", month: "long", year: "numeric" });
 }
 
+const SHORT_MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+/** "10-NOV-2026"; empty when missing or invalid */
+export function formatShortDate(date?: string | null): string {
+  if (!date || Number.isNaN(Date.parse(date))) return "";
+  const d = new Date(date);
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  return `${day}-${SHORT_MONTHS[d.getUTCMonth()]}-${d.getUTCFullYear()}`;
+}
+
 /** "10–13 March 2027", or "28 Feb – 2 March 2027" across months; empty when missing */
 export function formatDateRange(startDate?: string | null, endDate?: string | null): string {
   if (countEventDays(startDate, endDate) === null) return "";

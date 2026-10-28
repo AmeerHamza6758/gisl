@@ -1,9 +1,11 @@
-/** formatPrice(1849, "USD") → "$18.49", formatPrice(60000) → "$600" */
-export function formatPrice(amountInCents: number, currency = "USD"): string {
-  const amount = amountInCents / 100;
+/** formatPrice(1849, "USD") → "$18.49", formatPrice(1850) → "$18.50", formatPrice(60000) → "$600"; "—" when missing */
+export function formatPrice(amountInCents: number | null | undefined, currency = "USD"): string {
+  const cents = Number(amountInCents);
+  if (amountInCents == null || !Number.isFinite(cents)) return "—";
+  const amount = cents / 100;
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency,
+    currency: currency || "USD",
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(amount);
@@ -19,7 +21,6 @@ export function formatDate(value: string | null | undefined): string {
   });
 }
 
-/** Saves a Blob as a file in the browser */
 export function saveBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

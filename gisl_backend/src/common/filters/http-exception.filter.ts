@@ -41,7 +41,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
       }
     } else if (exception instanceof Error) {
       this.logger.error(exception.message, exception.stack);
-      message = exception.message;
+      // Unexpected errors (AWS, DB, …) can leak account IDs or internals; only show them in development
+      if (process.env.NODE_ENV !== 'production') message = exception.message;
     }
 
     response.status(status).json(new ResponseModel(false, null, message, errors));

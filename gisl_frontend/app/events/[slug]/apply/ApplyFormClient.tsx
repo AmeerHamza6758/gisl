@@ -8,12 +8,7 @@ import { formatPrice } from "@/lib/format";
 import ApplicationFields from "./_components/ApplicationFields";
 import ApplySidebar from "./_components/ApplySidebar";
 import PaymentCard from "./_components/PaymentCard";
-import {
-  DEFAULT_HELP,
-  DEFAULT_KEY_DATES,
-  type HelpContact,
-  type KeyDateItem,
-} from "./_components/apply-form.config";
+import { DEFAULT_HELP, type HelpContact, type KeyDateItem } from "./_components/apply-form.config";
 import { useApplyForm } from "./_components/useApplyForm";
 
 export interface ApplyFormClientProps {
@@ -21,7 +16,8 @@ export interface ApplyFormClientProps {
   eventName: string;
   /** The package chosen via `?tier=` */
   pkg: EventPackage;
-  keyDates?: KeyDateItem[];
+  /** Built from the event on the server (`buildKeyDates`) */
+  keyDates: KeyDateItem[];
   helpContact?: HelpContact;
 }
 
@@ -33,7 +29,7 @@ export interface ApplyFormClientProps {
 export default function ApplyFormClient({
   slug,
   pkg,
-  keyDates = DEFAULT_KEY_DATES,
+  keyDates,
   helpContact = DEFAULT_HELP,
 }: ApplyFormClientProps) {
   const router = useRouter();

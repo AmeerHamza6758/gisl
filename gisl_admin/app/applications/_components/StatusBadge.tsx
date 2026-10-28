@@ -12,23 +12,19 @@ const DEFAULT_BADGE: BadgeStyle = {
   dot: "bg-[#6B7280]",
 };
 
-export const APPLICATION_STATUS: Record<string, BadgeStyle> = {
-  // New database status enums
+/** Typed against the enum so a new backend status can't ship without a badge */
+export const APPLICATION_STATUS: Record<ApplicationStatus, BadgeStyle> = {
   pending_payment: { label: "Awaiting payment", className: "bg-[rgba(107,114,128,0.12)] text-[#6B7280]", dot: "bg-[#6B7280]" },
-  paid: { label: "Paid", className: "bg-[rgba(22,163,74,0.12)] text-[#16A34A]", dot: "bg-[#16A34A]" },
+  submitted: { label: "Submitted", className: "bg-[rgba(8,145,178,0.12)] text-[#0891B2]", dot: "bg-[#0891B2]" },
   under_review: { label: "Under review", className: "bg-[rgba(245,158,11,0.12)] text-[#F59E0B]", dot: "bg-[#F59E0B]" },
   approved: { label: "Approved", className: "bg-[rgba(22,163,74,0.12)] text-[#16A34A]", dot: "bg-[#16A34A]" },
   rejected: { label: "Rejected", className: "bg-[rgba(220,38,38,0.12)] text-[#DC2626]", dot: "bg-[#DC2626]" },
+  expired: { label: "Expired", className: "bg-[rgba(107,114,128,0.12)] text-[#6B7280]", dot: "bg-[#6B7280]" },
   cancelled: { label: "Cancelled", className: "bg-[rgba(107,114,128,0.12)] text-[#6B7280]", dot: "bg-[#6B7280]" },
   refunded: { label: "Refunded", className: "bg-[rgba(30,79,184,0.12)] text-[#1E4FB8]", dot: "bg-[#1E4FB8]" },
-  // Backward compatibility
-  PENDING_PAYMENT: { label: "Awaiting payment", className: "bg-[rgba(107,114,128,0.12)] text-[#6B7280]", dot: "bg-[#6B7280]" },
-  SUBMITTED: { label: "Pending review", className: "bg-[rgba(245,158,11,0.12)] text-[#F59E0B]", dot: "bg-[#F59E0B]" },
-  ACCEPTED: { label: "Accepted", className: "bg-[rgba(22,163,74,0.12)] text-[#16A34A]", dot: "bg-[#16A34A]" },
-  REJECTED: { label: "Rejected", className: "bg-[rgba(220,38,38,0.12)] text-[#DC2626]", dot: "bg-[#DC2626]" },
 };
 
-export const PAYMENT_STATUS: Record<string, BadgeStyle> = {
+export const PAYMENT_STATUS: Record<PaymentStatus, BadgeStyle> = {
   // New database payment status enums
   pending: { label: "Pending", className: "bg-[rgba(107,114,128,0.12)] text-[#6B7280]", dot: "bg-[#6B7280]" },
   succeeded: { label: "Paid", className: "bg-[rgba(22,163,74,0.12)] text-[#16A34A]", dot: "bg-[#16A34A]" },

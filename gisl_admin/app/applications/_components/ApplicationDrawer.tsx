@@ -47,11 +47,9 @@ export default function ApplicationDrawer({
   const isPaid =
     a.paymentStatus === "PAID" ||
     a.paymentStatus === "succeeded" ||
-    a.status === "paid" ||
+    a.status === "submitted" ||
     a.status === "under_review" ||
-    a.status === "approved" ||
-    a.status === "SUBMITTED" ||
-    a.status === "ACCEPTED";
+    a.status === "approved";
 
   const isRefunded =
     a.paymentStatus === "refunded" ||
@@ -146,7 +144,7 @@ export default function ApplicationDrawer({
           <Section title="Package & Payment">
             <Row label="Event">{a.eventSlug}</Row>
             <Row label="Package">{a.package?.badge ?? "—"}</Row>
-            <Row label="Amount">{formatPrice(a.amount, a.currency)}</Row>
+            <Row label="Amount">{formatPrice(a.priceMinorAtApply, a.currency)}</Row>
             <Row label="Payment status">
               <div className="flex items-center gap-2">
                 <StatusBadge style={PAYMENT_STATUS[a.paymentStatus]} />
@@ -175,12 +173,12 @@ export default function ApplicationDrawer({
             </Row>
             <Row label="Phone / WhatsApp">
               <a
-                href={`https://wa.me/${(a.phoneCode + a.phoneNumber).replace(/[^0-9]/g, "")}`}
+                href={`https://wa.me/${a.phoneNumber.replace(/\D/g, "")}`}
                 target="_blank"
                 rel="noreferrer"
                 className="text-[#1E4FB8] hover:underline"
               >
-                {`${a.phoneCode} ${a.phoneNumber}`}
+                {a.phoneNumber}
               </a>
             </Row>
             <Row label="Country">{countryName}</Row>
@@ -228,7 +226,7 @@ export default function ApplicationDrawer({
 
           <div className="flex flex-wrap items-center gap-3">
             <ReviewButton
-              disabled={!canReview || a.status === "approved" || a.status === "ACCEPTED" || Boolean(isUpdatingStatus)}
+              disabled={!canReview || a.status === "approved" || Boolean(isUpdatingStatus)}
               className="bg-[#16A34A] text-white hover:bg-[#15803D]"
               onClick={() => void handleStatusChange("approved" as ReviewStatus)}
             >
@@ -236,7 +234,7 @@ export default function ApplicationDrawer({
             </ReviewButton>
 
             <ReviewButton
-              disabled={!canReview || a.status === "rejected" || a.status === "REJECTED" || Boolean(isUpdatingStatus)}
+              disabled={!canReview || a.status === "rejected" || Boolean(isUpdatingStatus)}
               className="bg-[#DC2626] text-white hover:bg-[#B91C1C]"
               onClick={() => void handleStatusChange("rejected" as ReviewStatus)}
             >
@@ -244,7 +242,7 @@ export default function ApplicationDrawer({
             </ReviewButton>
 
             <ReviewButton
-              disabled={!canReview || a.status === "under_review" || a.status === "SUBMITTED" || Boolean(isUpdatingStatus)}
+              disabled={!canReview || a.status === "under_review" || Boolean(isUpdatingStatus)}
               className="bg-[#F4F6FA] text-[#0B1F44] hover:bg-[#E5E7EB]"
               onClick={() => void handleStatusChange("under_review" as ReviewStatus)}
             >
@@ -291,7 +289,7 @@ export default function ApplicationDrawer({
                 </div>
                 <div className="flex justify-between">
                   <span className="font-medium">Refund Amount:</span>
-                  <span className="font-bold text-[#0B1F44]">{formatPrice(a.amount, a.currency)}</span>
+                  <span className="font-bold text-[#0B1F44]">{formatPrice(a.priceMinorAtApply, a.currency)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="font-medium">Application Ref:</span>

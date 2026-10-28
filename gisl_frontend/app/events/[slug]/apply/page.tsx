@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api/server";
 import { formatDateRange, formatLongDate } from "@/lib/format";
 import ApplyFormClient from "./ApplyFormClient";
 import SelectedPackageCard from "./_components/SelectedPackageCard";
+import { buildKeyDates } from "./_components/apply-form.config";
 
 interface ApplyPageProps {
   params: Promise<{ slug: string }>;
@@ -77,7 +78,7 @@ async function ApplyContent({ params, searchParams }: ApplyPageProps) {
             deadline={formatLongDate(event?.applicationDeadline)}
             pkg={pkg}
           />
-          <ApplyFormClient slug={slug} eventName={eventName} pkg={pkg} />
+          <ApplyFormClient slug={slug} eventName={eventName} pkg={pkg} keyDates={buildKeyDates(event)} />
         </div>
       </section>
     </>

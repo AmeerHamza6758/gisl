@@ -153,8 +153,7 @@
   background-size: cover;
 }
 
-/* Page container: 1200px content (Figma 1280 frame minus 2 x 40px), centred on wider screens.
-   Use inside a full-width <section> so backgrounds still run edge to edge. */
+
 .container-page {
   width: 100%;
   max-width: 1280px;
@@ -186,8 +185,7 @@
   font-family: var(--font-david-libre), serif;
 }
 
-/* Smooth scrolling for in-page links and #section arrivals on other pages.
-   Next.js 16 no longer overrides this during navigation. */
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -268,8 +266,8 @@
   border-color: transparent;
   /* box-shadow:
     0px 0px 42px rgba(255, 193, 7, 0.25),
-    0px 24px 48px rgba(0, 0, 0, 0.35); */
-  /* transform: translateY(-2px); */
+    0px 24px 48px rgba(0, 0, 0, 0.35); 
+   transform: translateY(-2px); */
 }
 
 .upcoming-card:hover::before,

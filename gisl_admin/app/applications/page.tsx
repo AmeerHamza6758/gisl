@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import AdminLayout from "@/components/layout/AdminLayout";
 import { Button, Input, GlobalLoader } from "@/components/ui";
@@ -20,6 +19,7 @@ import { useEventsAdmin } from "@/hooks/useEventsAdmin";
 import { CURRENT_EVENT_SLUG } from "@/lib/constants";
 import { formatDate, formatPrice } from "@/lib/format";
 import ApplicationDrawer from "./_components/ApplicationDrawer";
+import RowActions from "./_components/RowActions";
 import FilterSelect from "./_components/FilterSelect";
 import { APPLICATION_STATUS, PAYMENT_STATUS, StatusBadge } from "./_components/StatusBadge";
 
@@ -31,15 +31,16 @@ const STATUS_FROM_URL: Record<string, ApplicationStatus> = {
   accepted: "approved",
   rejected: "rejected",
   unpaid: "pending_payment",
-  paid: "paid",
+  submitted: "submitted",
+  paid: "submitted", // old links
   refunded: "refunded",
 };
 
 const STATUS_OPTIONS: { value: ApplicationStatus; label: string }[] = [
+  { value: "submitted", label: "Submitted" },
   { value: "under_review", label: "Under review" },
   { value: "approved", label: "Approved" },
   { value: "rejected", label: "Rejected" },
-  { value: "paid", label: "Paid" },
   { value: "pending_payment", label: "Awaiting payment" },
   { value: "refunded", label: "Refunded" },
 ];
@@ -337,20 +338,20 @@ function ApplicationsContent() {
             <table className="w-full text-left border-collapse min-w-[960px]">
               <thead>
                 <tr className="h-11 bg-[#F4F6FA] border-b border-[#E5E7EB]">
-                  {["Applicant", "Event & Package", "Country", "Payment", "Status", "Submitted"].map((heading) => (
+                  {["Full Name", "Email", "Phone", "Package", "Country", "Payment", "Status", "Submitted"].map((heading) => (
                     <th key={heading} className="py-3 px-4 font-chivo font-medium text-[14px] leading-5 text-[#6B7280]">
                       {heading}
                     </th>
                   ))}
-                  <th className="py-3 px-4 w-[150px] text-right">
-                    <span className="sr-only">Actions</span>
+                  <th className="py-3 px-4 w-[112px] text-right">
+                    <span className="py-3 px-4 font-chivo font-medium text-[14px] leading-5 text-[#6B7280]">Actions</span>
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5E7EB]">
                 {isLoading ? (
                   <tr>
-                    <td colSpan={7} className="py-12">
+                    <td colSpan={8} className="py-12">
                       <GlobalLoader fullScreen={false} text="Loading applications..." />
                     </td>
                   </tr>
@@ -359,22 +360,15 @@ function ApplicationsContent() {
                 ) : (
                   data.items.map((app) => (
                     <tr key={app.id} className="h-16 hover:bg-[#F9FAFB] transition-colors">
-                      {/* Applicant */}
-                      <td className="py-3 px-4">
-                        <div className="flex flex-col">
-                          <span className="font-chivo font-medium text-[14px] leading-5 text-[#0B1F44]">
-                            {app.fullName}
-                          </span>
-                          <span className="font-chivo font-normal text-[12px] leading-4 text-[#6B7280]">
-                            {app.email}
-                          </span>
-                          <span className="font-mono text-[11px] leading-4 text-[#94A3B8]">
-                            {app.reference}
-                          </span>
-                        </div>
+                      <td className="py-3 px-4 font-chivo text-[14px] leading-5 text-[#1A1A1A]">
+                        {app.fullName}
                       </td>
-
-                      {/* Event & Package */}
+                      <td className="py-3 px-4 font-chivo text-[14px] leading-5 text-[#1A1A1A]">
+                        {app.email}
+                      </td>
+                      <td className="py-3 px-4 font-chivo text-[14px] leading-5 text-[#1A1A1A]">
+                        {app.phoneNumber}
+                      </td>
                       <td className="py-3 px-4">
                         <div className="flex flex-col gap-0.5">
                           <span className="font-chivo font-medium text-[13px] text-[#0B1F44]">
@@ -385,53 +379,34 @@ function ApplicationsContent() {
                               {app.eventSlug}
                             </span>
                             <span className="font-chivo text-[12px] text-[#6B7280]">
-                              {formatPrice(app.amount, app.currency)}
+                              {formatPrice(app.priceMinorAtApply, app.currency)}
                             </span>
                           </div>
                         </div>
                       </td>
 
-                      {/* Country */}
                       <td className="py-3 px-4 font-chivo text-[14px] leading-5 text-[#1A1A1A]">
                         {nameOf(app.countryCode)}
                       </td>
 
-                      {/* Payment Status */}
                       <td className="py-3 px-4">
                         <StatusBadge style={PAYMENT_STATUS[app.paymentStatus]} />
                       </td>
 
-                      {/* Application Review Status */}
                       <td className="py-3 px-4">
                         <StatusBadge style={APPLICATION_STATUS[app.status]} />
                       </td>
 
-                      {/* Submitted Date */}
                       <td className="py-3 px-4 font-chivo text-[14px] leading-5 text-[#1A1A1A]">
                         {formatDate(app.createdAt)}
                       </td>
 
-                      {/* Action */}
                       <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => void viewCv(app)}
-                          className="inline-flex items-center justify-center w-8 h-8 mr-1 rounded-lg text-[#1E4FB8] hover:bg-[#F0F5FE] transition-colors cursor-pointer align-middle"
-                          aria-label={`View CV of ${app.fullName}`}
-                          title="View CV"
-                        >
-                          <Image src="/icons/eye.svg" alt="" width={16} height={16} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setSelected(app)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-chivo font-medium text-[13px] text-[#1E4FB8] hover:bg-[#F0F5FE] transition-colors cursor-pointer"
-                          aria-label="View application details"
-                          title="View application details"
-                        >
-                          <Image src="/icons/view.svg" alt="View" width={16} height={16} />
-                          <span>View</span>
-                        </button>
+                        <RowActions
+                          applicantName={app.fullName}
+                          onViewCv={() => void viewCv(app)}
+                          onViewDetails={() => setSelected(app)}
+                        />
                       </td>
                     </tr>
                   ))
