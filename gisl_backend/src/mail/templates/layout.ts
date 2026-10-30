@@ -54,6 +54,10 @@ export function paragraph(text: string): string {
   return `<p style="margin:0 0 16px;color:${BRAND.text};font-size:15px;line-height:24px;">${escapeHtml(text)}</p>`;
 }
 
+export function paragraphHtml(html: string): string {
+  return `<p style="margin:0 0 16px;color:${BRAND.text};font-size:15px;line-height:24px;">${html}</p>`;
+}
+
 export function renderLayout(
   { title, preheader, content }: { title: string; preheader: string; content: string },
   common: CommonTemplateData,

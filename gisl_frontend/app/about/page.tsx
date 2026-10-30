@@ -61,7 +61,7 @@ export default function AboutPage() {
         title="About Us"
         subtitle="Preparing individuals, institutions, and communities to lead toward a future that is both prosperous and sustainable."
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "About Us" }]}
-        image="/images/join-GISL.png"
+        image="/images/about-us.png"
       />
 
       {/* Whoe We are */}

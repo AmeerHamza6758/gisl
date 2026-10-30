@@ -1,7 +1,5 @@
 export interface LoaderOptions {
-  /** Label to display, defaults to "Loading..." */
   text?: string;
-  /** Delay in milliseconds before showing loader (default: 250ms) */
   delay?: number;
 }
 

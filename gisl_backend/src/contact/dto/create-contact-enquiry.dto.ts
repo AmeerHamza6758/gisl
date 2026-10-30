@@ -4,6 +4,7 @@ import {
   IsEnum,
   IsIn,
   IsNotEmpty,
+  IsOptional,
   IsString,
   MaxLength,
   MinLength,
@@ -37,6 +38,12 @@ export class CreateContactEnquiryDto {
 
   @IsEnum(EnquiryReason)
   reason: EnquiryReason;
+
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(200)
+  subject?: string;
 
   @Transform(trim)
   @IsString()

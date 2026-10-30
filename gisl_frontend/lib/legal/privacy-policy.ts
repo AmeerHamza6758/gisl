@@ -164,5 +164,5 @@ export const privacyPolicy: LegalDocumentContent = {
       ],
     },
   ],
-  
+
 };

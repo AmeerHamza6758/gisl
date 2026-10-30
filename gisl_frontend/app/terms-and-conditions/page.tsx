@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import LegalDocument from "../components/legal/LegalDocument";
+import { termsAndConditions } from "@/lib/legal/terms-and-conditions";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions | GISL",
@@ -6,9 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function TermsAndConditionsPage() {
-  return (
-    <main>
-      <h1>Terms &amp; Conditions</h1>
-    </main>
-  );
+  return <LegalDocument content={termsAndConditions} />;
 }

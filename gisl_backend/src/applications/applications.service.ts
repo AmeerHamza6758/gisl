@@ -95,19 +95,8 @@ export class ApplicationsService {
     private readonly stripeService: StripeService,
     private readonly storage: StorageService,
     private readonly notifications: ApplicationNotificationsService,
-  ) {}
+  ) { }
 
-  /* ================= Public Apply Flow ================= */
-
-  /**
-   * Complete application workflow:
-   * 1. Finds or creates applicant in `applicants` table.
-   * 2. Checks for previous paid applications to prevent duplicates.
-   * 3. Stores CV and creates/updates `applications` with form snapshot.
-   * 4. Logs initial status in `application_status_logs`.
-   * 5. Creates Stripe Checkout Session & record in `payments`.
-   * 6. Returns checkoutUrl for safe payment on Stripe screen.
-   */
   async create(
     eventSlug: string,
     dto: CreateApplicationDto,
@@ -182,12 +171,11 @@ export class ApplicationsService {
       const application = pendingId
         ? await this.applicationRepository.findOneOrFail({ where: { id: pendingId } })
         : this.applicationRepository.create({
-            eventId: event.id,
-            applicantId: applicant.id,
-            reference: '',
-          });
+          eventId: event.id,
+          applicantId: applicant.id,
+          reference: '',
+        });
 
-      // Form Data Mapping
       Object.assign(application, {
         applicantId: applicant.id,
         eventId: event.id,
@@ -213,7 +201,6 @@ export class ApplicationsService {
       const saved = await this.saveWithUniqueReference(application, event.slug);
       resumeLinked = true;
 
-      // 4. Log initial status in `application_status_logs`
       await this.statusLogRepository.save(
         this.statusLogRepository.create({
           applicationId: saved.id,
@@ -224,7 +211,6 @@ export class ApplicationsService {
         }),
       );
 
-      // 5. Create Stripe Checkout Session (for redirect to safe card entry screen)
       let checkoutUrl: string | null = null;
       let sessionId: string | null = null;
       let clientSecret: string | null = null;
@@ -264,7 +250,6 @@ export class ApplicationsService {
         this.logger.warn(`Stripe session creation error (check keys): ${err?.message}`);
       }
 
-      // Also create/reuse PaymentIntent for fallback inline card flows if needed
       try {
         const intent = await this.stripeService.createOrReusePaymentIntent(
           {
@@ -303,9 +288,6 @@ export class ApplicationsService {
     }
   }
 
-  /**
-   * Public status lookup for applicant confirmation screen.
-   */
   async getPublicStatus(reference: string, email: string): Promise<ApplicationPublicStatus> {
     const application = await this.applicationRepository.findOne({
       where: { reference: reference.toUpperCase(), email: email.toLowerCase().trim() },
@@ -326,9 +308,6 @@ export class ApplicationsService {
     };
   }
 
-  /**
-   * Public status lookup by Stripe checkout session ID for success return screen.
-   */
   async getPublicStatusBySession(
     sessionId: string,
   ): Promise<ApplicationPublicStatus & { email: string; fullName: string }> {
@@ -340,7 +319,6 @@ export class ApplicationsService {
       throw new NotFoundException('Application not found');
     }
 
-    // Auto-reconcile with Stripe: if not marked succeeded, verify directly with Stripe API
     if (application.paymentStatus !== PaymentStatus.SUCCEEDED) {
       try {
         const stripeSession = await this.stripeService.retrieveCheckoutSession(sessionId);
@@ -375,11 +353,8 @@ export class ApplicationsService {
 
   /* ================= Stripe Webhook Handler ================= */
 
-  /**
-   * Handles Stripe events with idempotency via `stripe_webhook_events`.
-   */
+
   async handleStripeEvent(event: Stripe.Event): Promise<void> {
-    // 1. Idempotency check: don't re-process already handled event
     const existing = await this.webhookEventRepository.findOne({
       where: { stripeEventId: event.id },
     });
@@ -388,7 +363,6 @@ export class ApplicationsService {
       return;
     }
 
-    // 2. Process according to event type
     switch (event.type) {
       case 'checkout.session.completed':
         await this.handleCheckoutSessionCompleted(event.data.object as Stripe.Checkout.Session);
@@ -410,7 +384,6 @@ export class ApplicationsService {
         break;
     }
 
-    // 3. Save to `stripe_webhook_events`
     await this.webhookEventRepository.save(
       this.webhookEventRepository.create({
         stripeEventId: event.id,
@@ -446,7 +419,6 @@ export class ApplicationsService {
         ? session.payment_intent
         : session.payment_intent?.id ?? null;
 
-    // Update payment record
     let payment = await this.paymentRepository.findOne({
       where: { stripeSessionId: session.id },
     });
@@ -462,21 +434,18 @@ export class ApplicationsService {
     payment.stripePaymentIntentId = paymentIntentId;
     await this.paymentRepository.save(payment);
 
-    // Save Stripe Customer ID if returned
     if (session.customer && application.applicantId) {
       await this.applicantRepository.update(application.applicantId, {
         stripeCustomerId: String(session.customer),
       });
     }
 
-    // Update Application
     application.paymentStatus = PaymentStatus.SUCCEEDED;
     application.status = ApplicationStatus.SUBMITTED;
     application.paidAt = new Date();
     if (paymentIntentId) application.stripePaymentIntentId = paymentIntentId;
     await this.applicationRepository.save(application);
 
-    // Status log
     await this.statusLogRepository.save(
       this.statusLogRepository.create({
         applicationId: application.id,
@@ -494,8 +463,8 @@ export class ApplicationsService {
     const applicationId = intent.metadata?.applicationId;
     let application = applicationId
       ? await this.applicationRepository.findOne({
-          where: { id: parseInt(applicationId, 10) },
-        })
+        where: { id: parseInt(applicationId, 10) },
+      })
       : null;
 
     if (!application) {
@@ -521,7 +490,6 @@ export class ApplicationsService {
     application.stripePaymentIntentId = intent.id;
     await this.applicationRepository.save(application);
 
-    // Update or create payment
     let payment = await this.paymentRepository.findOne({
       where: { stripePaymentIntentId: intent.id },
     });
@@ -536,7 +504,6 @@ export class ApplicationsService {
     payment.status = PaymentStatus.SUCCEEDED;
     await this.paymentRepository.save(payment);
 
-    // Status log
     await this.statusLogRepository.save(
       this.statusLogRepository.create({
         applicationId: application.id,
@@ -621,7 +588,6 @@ export class ApplicationsService {
       ...toSkipTake(page, limit),
     });
 
-    // Auto-reconcile pending applications that have a Stripe session
     for (const app of result[0]) {
       if (app.paymentStatus !== PaymentStatus.SUCCEEDED && app.stripeSessionId) {
         try {
@@ -633,7 +599,6 @@ export class ApplicationsService {
             app.paidAt = new Date();
           }
         } catch {
-          // Ignore background check errors
         }
       }
     }
@@ -660,7 +625,6 @@ export class ApplicationsService {
       throw new NotFoundException(`Application with ID ${id} not found`);
     }
 
-    // Auto-sync with Stripe if session exists and payment is still pending
     if (application.paymentStatus !== PaymentStatus.SUCCEEDED && application.stripeSessionId) {
       try {
         const stripeSession = await this.stripeService.retrieveCheckoutSession(application.stripeSessionId);
@@ -716,7 +680,6 @@ export class ApplicationsService {
     application.status = dto.status;
     const updated = await this.applicationRepository.save(application);
 
-    // Audit log in `application_status_logs`
     const log = await this.statusLogRepository.save(
       this.statusLogRepository.create({
         applicationId: id,
@@ -728,7 +691,6 @@ export class ApplicationsService {
       }),
     );
 
-    // Email the applicant only when the status actually changed
     if (fromStatus !== dto.status) {
       await this.notifications.statusChanged(id, dto.status, log.id, dto.note);
     }
@@ -756,14 +718,12 @@ export class ApplicationsService {
       throw new BadRequestException('This payment has already been refunded');
     }
 
-    // Call Stripe Refund API
     const stripeRefund = await this.stripeService.createRefund(
       payment.stripePaymentIntentId,
       payment.amountMinor,
       'requested_by_customer',
     );
 
-    // Create Refund record
     const refund = await this.refundRepository.save(
       this.refundRepository.create({
         paymentId: payment.id,
@@ -778,7 +738,6 @@ export class ApplicationsService {
       }),
     );
 
-    // Update payment & application status
     payment.status = PaymentStatus.REFUNDED;
     await this.paymentRepository.save(payment);
 
@@ -787,7 +746,6 @@ export class ApplicationsService {
     application.paymentStatus = PaymentStatus.REFUNDED;
     await this.applicationRepository.save(application);
 
-    // Audit status log
     const log = await this.statusLogRepository.save(
       this.statusLogRepository.create({
         applicationId: id,
@@ -804,7 +762,6 @@ export class ApplicationsService {
     return refund;
   }
 
-  /** Streams the private CV from storage or returns URL; only reachable through the admin API */
   async getCv(id: number): Promise<{ stream?: Readable; length?: number; fileName: string; url?: string }> {
     const application = await this.applicationRepository.findOne({
       where: { id },
