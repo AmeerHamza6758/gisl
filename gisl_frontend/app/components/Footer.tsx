@@ -64,7 +64,6 @@ export default function Footer() {
               </div>
             </div>
           </div>
-
           <div className="w-full lg:w-[240px] flex flex-col gap-4 md:border-l md:border-white/12 md:pl-8">
             <strong className="text-sm font-medium text-white">Follow us</strong>
             <div className="flex items-center gap-3">

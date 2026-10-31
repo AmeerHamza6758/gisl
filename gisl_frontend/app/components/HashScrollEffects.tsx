@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 const ARRIVED_CLASS = "section-arrived";
-/** Give up waiting for a target that never renders (e.g. a mistyped #id) */
 const FIND_TIMEOUT_MS = 4000;
-/** Fallback for browsers without the `scrollend` event */
 const SCROLL_SETTLE_MS = 900;
 
-/** Briefly highlights the element once the smooth scroll towards it has finished */
 function highlightWhenArrived(target: HTMLElement) {
   let done = false;
   const highlight = () => {
@@ -26,16 +24,19 @@ function highlightWhenArrived(target: HTMLElement) {
   window.setTimeout(highlight, SCROLL_SETTLE_MS);
 }
 
-/**
- * Waits until we're on `pathname` and `#id` exists (after a cross-page navigation
- * the new page — and streamed sections — appear a moment later).
- */
+function normalizePathname(path: string): string {
+  return path.replace(/\/$/, "") || "/";
+}
+
 function waitForElement(id: string, pathname = window.location.pathname): Promise<HTMLElement | null> {
   return new Promise((resolve) => {
     const started = performance.now();
     const check = () => {
-      const element =
-        window.location.pathname === pathname ? document.getElementById(id) : null;
+      const currentNorm = normalizePathname(window.location.pathname);
+      const targetNorm = normalizePathname(pathname);
+      if (currentNorm !== targetNorm) return resolve(null);
+
+      const element = document.getElementById(id);
       if (element) return resolve(element);
       if (performance.now() - started > FIND_TIMEOUT_MS) return resolve(null);
       requestAnimationFrame(check);
@@ -44,42 +45,70 @@ function waitForElement(id: string, pathname = window.location.pathname): Promis
   });
 }
 
-/**
- * Makes "#section" links feel intentional across the whole site:
- *  - same page: scrolls smoothly (CSS `scroll-behavior`) and highlights the section
- *  - other page: after Next.js navigates and scrolls, the section is highlighted
- * Rendered once in the root layout; it renders nothing itself.
- */
+function scrollToHashElement(id: string, pathname: string) {
+  void waitForElement(id, pathname).then((element) => {
+    if (!element) return;
+    element.scrollIntoView({ block: "start", behavior: "smooth" });
+    highlightWhenArrived(element);
+  });
+}
+
 export default function HashScrollEffects() {
+  const pathname = usePathname();
+  const lastScrolledRef = useRef<string>("");
+
   useEffect(() => {
+    const handleHash = () => {
+      const hash = window.location.hash.slice(1);
+      if (!hash) return;
+      const key = `${normalizePathname(window.location.pathname)}#${hash}`;
+      scrollToHashElement(decodeURIComponent(hash), window.location.pathname);
+      lastScrolledRef.current = key;
+    };
+
+    handleHash();
+
+    window.addEventListener("hashchange", handleHash);
     const onClick = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey) return;
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>("a[href*='#']");
       if (!anchor || anchor.target === "_blank") return;
 
-      const url = new URL(anchor.href, window.location.href);
-      const id = decodeURIComponent(url.hash.slice(1));
-      if (!id || url.origin !== window.location.origin) return;
+      const currentUrl = new URL(window.location.href);
+      let targetUrl: URL;
+      try {
+        targetUrl = new URL(anchor.href, currentUrl.href);
+      } catch {
+        return;
+      }
 
-      void waitForElement(id, url.pathname).then((element) => {
-        if (!element) return;
-        // Same-page clicks: Next.js may not scroll when only the hash changes
-        if (url.pathname === window.location.pathname) {
-          element.scrollIntoView({ block: "start" });
-        }
-        highlightWhenArrived(element);
-      });
+      if (targetUrl.origin !== currentUrl.origin) return;
+
+      const id = decodeURIComponent(targetUrl.hash.slice(1));
+      if (!id) return;
+
+      const normCurrent = normalizePathname(currentUrl.pathname);
+      const normTarget = normalizePathname(targetUrl.pathname);
+
+      if (normCurrent === normTarget) {
+        event.preventDefault();
+        event.stopPropagation();
+        void waitForElement(id, currentUrl.pathname).then((element) => {
+          if (!element) return;
+          element.scrollIntoView({ block: "start", behavior: "smooth" });
+          window.history.pushState(null, "", `#${id}`);
+          highlightWhenArrived(element);
+        });
+      }
     };
 
-    // Landing directly on /page#section (shared link, reload)
-    const initialId = decodeURIComponent(window.location.hash.slice(1));
-    if (initialId) {
-      void waitForElement(initialId).then((element) => element && highlightWhenArrived(element));
-    }
+    document.addEventListener("click", onClick, { capture: true });
 
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
-  }, []);
+    return () => {
+      window.removeEventListener("hashchange", handleHash);
+      document.removeEventListener("click", onClick, { capture: true });
+    };
+  }, [pathname]);
 
   return null;
 }

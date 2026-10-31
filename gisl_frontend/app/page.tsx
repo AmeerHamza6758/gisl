@@ -8,6 +8,7 @@ import WhoWeAre from "./components/WhoWeAre";
 import PackagePriceList from "./components/events/PackagePriceList";
 import UpcomingEventCard from "./components/events/UpcomingEventCard";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ROUTES, SECTION_IDS } from "@/lib/routes";
 import { getFeaturedEvent, getEvents } from "@/lib/api/events";
 import { countEventDays, formatShortDate, hasEventEnded } from "@/lib/format";
@@ -47,7 +48,10 @@ function formatDeadline(deadline?: string): string | undefined {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
+export const instant = false;
+
 export default async function Home() {
+  await connection();
   const [featuredEvent, allEvents] = await Promise.all([
     getFeaturedEvent().catch(() => null),
     getEvents().catch(() => null),

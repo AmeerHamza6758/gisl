@@ -15,6 +15,8 @@ interface ApplyPageProps {
   searchParams: Promise<{ tier?: string }>;
 }
 
+export const instant = false;
+
 export async function generateMetadata({ params }: ApplyPageProps): Promise<Metadata> {
   const { slug } = await params;
   const event = await getEventBySlug(slug).catch(() => null);

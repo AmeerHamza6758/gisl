@@ -8,7 +8,11 @@ const pillars = [
     { label: "Act", icon: "/icons/zap.svg" },
 ];
 
-export default function JoinGisl() {
+interface JoinGislProps {
+  eventSlug?: string;
+}
+
+export default function JoinGisl({ eventSlug }: JoinGislProps = {}) {
 
 
     return (
@@ -54,7 +58,7 @@ export default function JoinGisl() {
                 <div className="flex flex-col justify-center items-center gap-4">
                     <h3 className="text-lg sm:text-[22px] text-[#FFC107] text-center font-semibold">Join the World Sustainability Forum 2027 in Azerbaijan</h3>
 
-                    <Button variant="primary" size="lg" iconPosition="right" icon={true} href={ROUTES.eventPackages()}>
+                    <Button variant="primary" size="lg" iconPosition="right" icon={true} href={ROUTES.eventPackages(eventSlug)}>
                         Apply Now
                     </Button>
                 </div>

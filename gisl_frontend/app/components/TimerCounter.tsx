@@ -86,7 +86,7 @@ export default function TimerCounter({
           size="lg"
           iconPosition="right"
           icon={true}
-          href={ROUTES.eventPackages(eventSlug ?? "")}
+          href={ROUTES.eventPackages(eventSlug)}
         >
           Apply Now
         </Button>

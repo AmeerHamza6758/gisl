@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function PrivacyPolicyPage() {
-  return <LegalDocument content={privacyPolicy} image="/images/privacy.png" />;
+  return <LegalDocument content={privacyPolicy} />;
 }

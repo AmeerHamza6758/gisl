@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Chivo, Montserrat, David_Libre } from "next/font/google";
 import "./globals.css";
@@ -56,7 +57,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <GlobalLoaderHost />
         <Toaster />
-        <HashScrollEffects />
+        <Suspense fallback={null}>
+          <HashScrollEffects />
+        </Suspense>
         <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />

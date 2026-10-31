@@ -39,6 +39,8 @@ function formatDeadline(deadline?: string): string | undefined {
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
 
+export const instant = false;
+
 export async function generateMetadata({ params }: EventDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   const event = await getEventBySlug(slug).catch(() => null);
@@ -102,8 +104,10 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         eventDates={eventDates}
         location={locationLabel}
         description={event?.resultsNotice ?? undefined}
+        eventSlug={slug}
+        eventName={event?.shortName || event?.name}
       />
-      <JoinGisl />
+      <JoinGisl eventSlug={slug} />
       <Faqs
         eventId={event?.id}
         subtitle={

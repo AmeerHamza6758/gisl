@@ -15,9 +15,12 @@ interface ApiEnvelope<T> {
   message: string;
 }
 
-export async function serverGet<T>(path: string): Promise<T> {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
-    headers: { Accept: "application/json" },
+export async function serverGet<T>(path: string, init?: RequestInit): Promise<T> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
+  const response = await fetch(`${baseUrl}${path}`, {
+    headers: { Accept: "application/json", ...init?.headers },
+    next: { revalidate: 60 },
+    ...init,
   });
   const body = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;
 

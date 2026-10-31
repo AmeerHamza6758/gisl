@@ -194,12 +194,41 @@ export const Button = React.forwardRef<
   );
 
   if ("href" in props && typeof props.href === "string") {
-    const { href, ...anchorProps } = props as ButtonAsLink;
+    const { href, onClick, ...anchorProps } = props as ButtonAsLink;
+
+    const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (onClick) {
+        onClick(e);
+      }
+      if (e.defaultPrevented) return;
+
+      const hashIndex = href.indexOf("#");
+      if (hashIndex !== -1) {
+        const hash = decodeURIComponent(href.slice(hashIndex + 1));
+        const targetPath = href.slice(0, hashIndex);
+        const normCurrent =
+          typeof window !== "undefined"
+            ? window.location.pathname.replace(/\/$/, "") || "/"
+            : "";
+        const normTarget = targetPath.replace(/\/$/, "") || "/";
+
+        if (normCurrent && (!targetPath || normCurrent === normTarget)) {
+          const element = document.getElementById(hash);
+          if (element) {
+            e.preventDefault();
+            element.scrollIntoView({ behavior: "smooth", block: "start" });
+            window.history.pushState(null, "", `#${hash}`);
+          }
+        }
+      }
+    };
+
     return (
       <Link
         href={href}
         ref={ref as React.Ref<HTMLAnchorElement>}
         className={classNames}
+        onClick={handleClick}
         {...anchorProps}
       >
         {content}

@@ -15,6 +15,6 @@ export const ROUTES = {
   refundPolicy: "/refund-policy",
   termsAndConditions: "/terms-and-conditions",
   upcomingForums: `/#${SECTION_IDS.upcomingForums}`,
-  event: (slug: string = CURRENT_EVENT_SLUG) => `/events/${slug}`,
-  eventPackages: (slug: string = CURRENT_EVENT_SLUG) => `/events/${slug}#${SECTION_IDS.packages}`,
+  event: (slug?: string) => `/events/${slug || CURRENT_EVENT_SLUG}`,
+  eventPackages: (slug?: string) => `/events/${slug || CURRENT_EVENT_SLUG}#${SECTION_IDS.packages}`,
 } as const;
