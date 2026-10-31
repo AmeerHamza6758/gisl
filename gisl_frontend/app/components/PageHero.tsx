@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRightIcon } from "./contact/icons";
+import { CalendarIcon, ChevronRightIcon } from "./contact/icons";
 
 export interface Breadcrumb {
   label: string;
@@ -11,6 +11,7 @@ interface PageHeroProps {
   subtitle?: string;
   breadcrumbs?: Breadcrumb[];
   image?: string;
+  lastUpdated?: string;
 }
 
 export default function PageHero({
@@ -18,21 +19,22 @@ export default function PageHero({
   subtitle,
   breadcrumbs = [],
   image = "",
+  lastUpdated,
 }: PageHeroProps) {
   return (
     <section
-      className="flex min-h-[400px] w-full flex-col items-center justify-center gap-4 px-4 pt-[120px] pb-14 text-center sm:px-10 md:min-h-[480px]"
+      className="flex min-h-[400px] w-full flex-col items-center justify-center gap-5 px-4 pt-[120px] pb-14 text-center sm:px-10 md:min-h-[480px]"
       style={
-    image
-      ? {
-          backgroundImage: `linear-gradient(0deg, rgba(11, 31, 68, 0.6), rgba(11, 31, 68, 0.6)), url('${encodeURI(image)}')`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }
-      : {
-          backgroundImage: "linear-gradient(90deg, #0B1F44 0%, #13305F 100%)",
-        }
-  }
+        image
+          ? {
+            backgroundImage: `linear-gradient(0deg, rgba(11, 31, 68, 0.6), rgba(11, 31, 68, 0.6)), url('${encodeURI(image)}')`,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }
+          : {
+            backgroundImage: "linear-gradient(90deg, #0B1F44 0%, #13305F 100%)",
+          }
+      }
     >
       {breadcrumbs.length > 0 && (
         <nav aria-label="Breadcrumb">
@@ -66,6 +68,15 @@ export default function PageHero({
         <p className="max-w-[640px] text-base leading-7 text-white/72 md:text-lg">
           {subtitle}
         </p>
+      )}
+
+      {lastUpdated && (
+        <div className="mt-1 inline-flex items-center gap-2.5 rounded-xl border-2 border-[#DCE7F9] bg-white px-5 py-2.5 shadow-sm">
+          <CalendarIcon size={22} className="text-[#1E4FB8]" />
+          <span className="font-montserrat text-sm font-semibold leading-5 text-[#0B1F44] sm:text-base">
+            Last updated: {lastUpdated}
+          </span>
+        </div>
       )}
     </section>
   );

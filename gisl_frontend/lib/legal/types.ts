@@ -14,6 +14,8 @@ export interface LegalSection {
 export interface LegalDocumentContent {
   title: string;
   subtitle: string;
+  lastUpdated?: string;
   sections: LegalSection[];
   closing?: string[];
 }
+

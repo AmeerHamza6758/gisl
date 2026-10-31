@@ -1,9 +1,11 @@
+import { SITE_ADDRESS, SITE_EMAIL, SITE_URL } from "../site";
 import type { LegalDocumentContent } from "./types";
 
 export const termsAndConditions: LegalDocumentContent = {
   title: "Terms and Conditions",
   subtitle:
     "These Terms and Conditions govern the use of the Global Institute of Sustainable Leadership (GISL) website, programs, educational services, events, and other activities. By accessing our website, submitting an application, registering for a program, or using our services, you acknowledge that you have read and agreed to these terms.",
+  lastUpdated: "1 November 2026",
   sections: [
     {
       id: "general-terms",
@@ -12,7 +14,7 @@ export const termsAndConditions: LegalDocumentContent = {
         {
           type: "list",
           items: [
-            'Global Institute of Sustainable Leadership (GISL) operates the website [Insert Website URL] ("Website").',
+            `Global Institute of Sustainable Leadership (GISL) operates the website ${SITE_URL} ("Website").`,
             "GISL is committed to advancing sustainable development, leadership, education, research, and international cooperation.",
             "GISL reserves the right to update or modify these Terms and Conditions when necessary. Updated terms will be published on the official website.",
             "The country of registration and applicable governing jurisdiction of GISL is [Insert Country and Jurisdiction].",
@@ -162,14 +164,14 @@ export const termsAndConditions: LegalDocumentContent = {
           type: "list",
           intro: "Global Institute of Sustainable Leadership (GISL)",
           items: [
-            "Website: [Insert Official Website URL]",
-            "Email: [Insert Official Email Address]",
-            "Address: [Insert Registered Office Address]",
+            `Website: ${SITE_URL}`,
+            `Email: ${SITE_EMAIL}`,
+            `Address: ${SITE_ADDRESS}`,
           ],
         },
         {
           type: "note",
-          text: "Last Updated: [Insert Date]",
+          text: "Last Updated: 1 November 2026",
         },
       ],
     },

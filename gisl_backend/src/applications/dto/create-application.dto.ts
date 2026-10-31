@@ -35,8 +35,9 @@ export class CreateApplicationDto {
   email: string;
 
   @Transform(trim)
+  @IsOptional()
   @Matches(/^\+\d{1,4}$/, { message: 'phoneCode must look like +44' })
-  phoneCode: string;
+  phoneCode?: string;
 
   @Transform(trim)
   @Matches(/^(\+)?[0-9][0-9\s-]{4,24}$/, {

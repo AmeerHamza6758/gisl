@@ -2,6 +2,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ROUTES } from "@/lib/routes";
+import {
+  SITE_EMAIL,
+  SITE_PHONE_TEL,
+  SITE_WHATSAPP,
+  SITE_WHATSAPP_LINK,
+} from "@/lib/site";
 
 const QUICK_LINKS = [
   { label: "Home", href: ROUTES.home },
@@ -12,8 +18,8 @@ const QUICK_LINKS = [
 
 const LEGAL_LINKS = [
   { label: "Privacy Policy", href: ROUTES.privacyPolicy },
-  { label: "Refund & Cancellation Policy", href: ROUTES.refundPolicy },
   { label: "Terms & Conditions", href: ROUTES.termsAndConditions },
+  { label: "Refund & Cancellation Policy", href: ROUTES.refundPolicy },
 ];
 
 export default function Footer() {
@@ -50,13 +56,22 @@ export default function Footer() {
           <div className="w-full lg:w-[392px] flex flex-col gap-4 lg:border-l lg:border-white/12 lg:pl-8">
             <strong className="text-sm font-medium text-white">Get in touch</strong>
             <div className="flex flex-col gap-3">
-              <a href="mailto:info@globalinstituteforsustainableleadership.org" className="flex items-center gap-2">
+              <a href={`mailto:${SITE_EMAIL}`} className="flex items-center gap-2">
                 <img src="/icons/mail.svg" alt="" className="shrink-0" />
-                <p className="text-sm text-white font-normal leading-5 break-all">info@globalinstituteforsustainableleadership.org</p>
+                <p className="text-sm text-white font-normal leading-5 break-all">{SITE_EMAIL}</p>
               </a>
-              <a href="tel:+19412934880" className="flex items-center gap-2">
+              <a href={`tel:${(SITE_PHONE_TEL || "").replace(/[^0-9+]/g, "")}`} className="flex items-center gap-2">
                 <img src="/icons/phone.svg" alt="" />
-                <p className="text-sm text-white font-normal leading-5">+1 (941) 293-4880 · WhatsApp</p>
+                <p className="text-sm text-white font-normal leading-5">{SITE_PHONE_TEL}</p>
+              </a>
+              <a
+                href={SITE_WHATSAPP_LINK || `https://wa.me/${(SITE_WHATSAPP || "").replace(/\D/g, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2"
+              >
+                <img src="/icons/whatsapp.svg" alt="" />
+                <p className="text-sm text-white font-normal leading-5">{SITE_WHATSAPP}</p>
               </a>
               <div className="flex items-center gap-2">
                 <img src="/icons/clock.svg" alt="" />
@@ -83,11 +98,11 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between px-6 sm:px-8 lg:px-12 py-5 bg-black/25">
-          <strong className="text-[12px] leading-4 text-white/70 font-normal">&copy; {year} Global Institute for Sustainable Leadership. All rights reserved.</strong>
+        <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:items-center sm:justify-between px-6 sm:px-8 lg:px-12 py-5 bg-black/25">
+          <strong className="text-[10px] sm:text-[12px] leading-4 text-white/70 font-normal">&copy; {year} Global Institute for Sustainable Leadership. All rights reserved.</strong>
           <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-6 gap-y-2">
             {LEGAL_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className="text-white/85 text-[12px] leading-4 transition-colors hover:text-white">
+              <Link key={link.href} href={link.href} className="text-white/85 text-[10px] sm:text-[12px] leading-4 transition-colors hover:text-white">
                 {link.label}
               </Link>
             ))}

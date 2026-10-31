@@ -1,7 +1,9 @@
+import * as countryCodes from "country-codes-list";
 import type { ReferralSource } from "@/lib/api/applications";
 import type { EventData } from "@/lib/api/events";
 import { COUNTRIES } from "@/lib/countries";
 import { formatLongDate } from "@/lib/format";
+import { SITE_EMAIL, SITE_PHONE_TEL, SITE_WHATSAPP, SITE_WHATSAPP_LINK } from "@/lib/site";
 
 export interface KeyDateItem {
   id: string;
@@ -13,16 +15,15 @@ export interface KeyDateItem {
 export interface HelpContact {
   email: string;
   phone: string;
-  phoneDisplay: string;
+  whatsapp: string;
+  whatsappLink?: string;
   hours: string;
 }
 
-/** Same rules as the backend's CreateApplicationDto */
 export const CV_MAX_SIZE_BYTES = 10 * 1024 * 1024;
 export const MOTIVATION_MIN_LENGTH = 20;
 export const MOTIVATION_MAX_LENGTH = 2000;
 
-/** Benefits shown before the "+ N more benefits" toggle */
 export const VISIBLE_BENEFITS = 6;
 
 export const COUNTRY_OPTIONS = COUNTRIES.map((c) => ({ value: c.code, label: c.name }));
@@ -37,21 +38,28 @@ export const REFERRAL_OPTIONS: { value: ReferralSource; label: string }[] = [
   { value: "OTHER", label: "Other" },
 ];
 
-export const PHONE_PREFIX_OPTIONS = [
-  { label: "+1 (US/CA)", value: "+1" },
-  { label: "+44 (UK)", value: "+44" },
-  { label: "+994 (AZ)", value: "+994" },
-  { label: "+92 (PK)", value: "+92" },
-  { label: "+91 (IN)", value: "+91" },
-  { label: "+49 (DE)", value: "+49" },
-  { label: "+33 (FR)", value: "+33" },
-  { label: "+971 (UAE)", value: "+971" },
-  { label: "+966 (SA)", value: "+966" },
-  { label: "+61 (AU)", value: "+61" },
-  { label: "+90 (TR)", value: "+90" },
-];
+export const phoneCodes = Array.from(
+  new Map(
+    countryCodes.all().map((c) => [
+      `+${c.countryCallingCode}`,
+      {
+        icon: c.flag,
+        country: c.countryNameEn,
+        iso2: c.countryCode,
+        code: `+${c.countryCallingCode}`,
+      },
+    ])
+  ).values()
+).sort(
+  (a, b) =>
+    parseInt(a.code.slice(1), 10) -
+    parseInt(b.code.slice(1), 10)
+);
+export const PHONE_PREFIX_OPTIONS = phoneCodes.map((p) => ({
+  label: p.code,
+  value: p.code,
+}));
 
-/** Sidebar "Key dates" from the event; rows without a date are left out */
 export function buildKeyDates(event: EventData | null): KeyDateItem[] {
   if (!event) return [];
   const where = event.hostCity ? ` in ${event.hostCity}` : "";
@@ -61,7 +69,6 @@ export function buildKeyDates(event: EventData | null): KeyDateItem[] {
     { id: "deadline", date: deadline, title: "Application deadline", icon: "clock" },
     {
       id: "results",
-      // Admin-set notice wins; otherwise the default review window
       date: event.resultsNotice?.trim() || "Within 1 week",
       title: "Results by email after the deadline",
       icon: "check",
@@ -69,13 +76,13 @@ export function buildKeyDates(event: EventData | null): KeyDateItem[] {
     { id: "start", date: formatLongDate(event.startDate), title: `Forum starts${where}`, icon: "calendar" },
     { id: "end", date: formatLongDate(event.endDate), title: "Forum ends", icon: "calendar" },
   ];
-  // Results only make sense once there's a deadline to count from
   return items.filter((item) => item.date && (item.id !== "results" || deadline));
 }
 
 export const DEFAULT_HELP: HelpContact = {
-  email: "info@globalinstituteforsustainableleadership.org",
-  phone: "+19412934880",
-  phoneDisplay: "+1 (941) 293-4880 · WhatsApp",
+  email: SITE_EMAIL,
+  phone: SITE_PHONE_TEL,
+  whatsapp: SITE_WHATSAPP,
+  whatsappLink: SITE_WHATSAPP_LINK,
   hours: "Mon–Fri 09:00–17:00 GMT · reply within 24 hours",
 };

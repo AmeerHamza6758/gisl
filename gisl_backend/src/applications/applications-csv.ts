@@ -3,7 +3,6 @@ import { ApplicationEntity } from './entities/application.entity.js';
 interface CsvColumn {
   header: string;
   value: (a: ApplicationEntity) => string | number;
-  /** Free text typed by applicants: guarded against spreadsheet formula injection */
   untrusted?: boolean;
 }
 
@@ -13,7 +12,7 @@ const COLUMNS: CsvColumn[] = [
   { header: 'Submitted', value: (a) => a.createdAt.toISOString() },
   { header: 'Full name', value: (a) => a.fullName, untrusted: true },
   { header: 'Email', value: (a) => a.email, untrusted: true },
-  { header: 'Phone', value: (a) => a.phoneNumber?.startsWith('+') ? a.phoneNumber : `${a.phoneCode ?? ''} ${a.phoneNumber ?? ''}`.trim() },
+  { header: 'Phone', value: (a) => a.phoneNumber ?? '' },
   { header: 'Country', value: (a) => a.countryCode },
   { header: 'Date of birth', value: (a) => a.dateOfBirth },
   { header: 'Education or job', value: (a) => a.educationOrJob, untrusted: true },
@@ -30,7 +29,6 @@ const COLUMNS: CsvColumn[] = [
   { header: 'Motivation', value: (a) => a.motivation, untrusted: true },
 ];
 
-/** RFC 4180 quoting; untrusted cells starting with = + - @ are neutralised */
 function escapeCell(value: string | number, untrusted = false): string {
   let text = String(value);
   if (untrusted && /^[=+\-@]/.test(text)) text = `'${text}`;
@@ -42,6 +40,5 @@ export function toApplicationsCsv(applications: ApplicationEntity[]): string {
   const rows = applications.map((a) =>
     COLUMNS.map((c) => escapeCell(c.value(a), c.untrusted)).join(','),
   );
-  // BOM so Excel opens UTF-8 names correctly
-  return '﻿' + [header, ...rows].join('\r\n');
+  return [header, ...rows].join('\r\n');
 }

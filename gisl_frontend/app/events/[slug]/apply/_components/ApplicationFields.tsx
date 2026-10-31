@@ -10,7 +10,7 @@ import { ROUTES } from "@/lib/routes";
 import {
   COUNTRY_OPTIONS,
   MOTIVATION_MAX_LENGTH,
-  PHONE_PREFIX_OPTIONS,
+  phoneCodes,
   REFERRAL_OPTIONS,
 } from "./apply-form.config";
 import CvUpload from "./CvUpload";
@@ -78,16 +78,16 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
             onChange={(e) => setField("phoneNumber", e.target.value)}
             error={errors.phoneNumber}
             prefix={
-              <div className="flex items-center gap-1.5 pr-2 mr-1 border-r border-[#D1D5DB] shrink-0">
+              <div className="flex items-center gap-1.5 pr-2 border-r border-[#D1D5DB] shrink-0">
                 <select
                   aria-label="Country calling code"
                   value={values.phoneCode}
                   onChange={(e) => setField("phoneCode", e.target.value)}
-                  className="bg-transparent font-chivo font-medium text-sm text-[#0B1F44] outline-none cursor-pointer pr-1 focus:text-[#1E4FB8]"
+                  className="bg-transparent font-chivo font-medium text-sm  outline-none cursor-pointer"
                 >
-                  {PHONE_PREFIX_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.value} {opt.label.includes("(") ? `(${opt.label.split("(")[1]}` : ""}
+                  {phoneCodes.map((item) => (
+                    <option key={item.code} value={item.code}>
+                      {item.code}
                     </option>
                   ))}
                 </select>

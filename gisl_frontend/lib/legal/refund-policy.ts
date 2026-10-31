@@ -5,6 +5,7 @@ export const refundPolicy: LegalDocumentContent = {
   title: "Refund & Cancellation Policy",
   subtitle:
     "Terms for application processing fees, participation fees, cancellations, event changes and travel reimbursement.",
+  lastUpdated: "1 November 2026",
   sections: [
     {
       id: "general-refund-policy",

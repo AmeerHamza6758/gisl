@@ -49,7 +49,6 @@ export class ApplicationEntity {
   @PrimaryGeneratedColumn({ primaryKeyConstraintName: 'PK_applications' })
   id: number;
 
-  /** Public reference shown to the applicant, e.g. WSF2027-483920 */
   @Index('UQ_applications_reference', { unique: true })
   @Column({ type: 'varchar', length: 40, unique: true })
   reference: string;
@@ -76,7 +75,6 @@ export class ApplicationEntity {
   @JoinColumn({ name: 'eventId', foreignKeyConstraintName: 'FK_applications_event' })
   event?: Relation<EventEntity>;
 
-  /** Backward-compatible getter for event slug */
   get eventSlug(): string {
     return this.event?.slug ?? '';
   }
@@ -89,21 +87,15 @@ export class ApplicationEntity {
   @JoinColumn({ name: 'packageId', foreignKeyConstraintName: 'FK_applications_package' })
   package?: Relation<EventPackageEntity>;
 
-  /* ---------- Applicant Form Data ---------- */
-
   @Column({ type: 'varchar', length: 120 })
   fullName: string;
 
   @Column({ type: 'varchar', length: 254 })
   email: string;
 
-  @Column({ type: 'varchar', length: 6, nullable: true, default: null })
-  phoneCode: string | null;
-
   @Column({ type: 'varchar', length: 25 })
   phoneNumber: string;
 
-  /** ISO 3166-1 alpha-2, see countries module */
   @Column({ type: 'varchar', length: 2 })
   countryCode: string;
 

@@ -1,13 +1,7 @@
 export interface Country {
-  /** ISO 3166-1 alpha-2 code — matches gisl_backend/src/countries */
   code: string;
   name: string;
 }
-
-/**
- * All ISO 3166-1 countries and territories, sorted by English name.
- * Mirrors the backend list (GET /api/v1/countries); swap to the API once integrated.
- */
 export const COUNTRIES: readonly Country[] = [
   { code: "AF", name: "Afghanistan" },
   { code: "AX", name: "Åland Islands" },

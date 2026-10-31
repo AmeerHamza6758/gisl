@@ -135,9 +135,10 @@ export class ApplicationsService {
 
     const fullPhone = dto.phoneNumber.startsWith('+')
       ? dto.phoneNumber.trim()
-      : `${dto.phoneCode} ${dto.phoneNumber}`.trim();
+      : dto.phoneCode
+        ? `${dto.phoneCode} ${dto.phoneNumber}`.trim()
+        : dto.phoneNumber.trim();
 
-    // 2. Find or create Applicant in `applicants` table
     let applicant = await this.applicantRepository.findOne({
       where: { email: normalizedEmail },
     });
@@ -151,7 +152,6 @@ export class ApplicationsService {
       );
     }
 
-    // 3. Resolve resume link (either uploaded file or direct link)
     let resumeLink: string | null = dto.resumeLink?.trim() || null;
     let storedKey: string | null = null;
     if (cv) {
@@ -182,7 +182,6 @@ export class ApplicationsService {
         packageId: pkg.id,
         fullName: dto.fullName.trim(),
         email: normalizedEmail,
-        phoneCode: dto.phoneCode,
         phoneNumber: fullPhone,
         countryCode: dto.countryCode,
         dateOfBirth: dto.dateOfBirth,
@@ -408,6 +407,14 @@ export class ApplicationsService {
       return;
     }
 
+    if (
+      application.paymentStatus === PaymentStatus.REFUNDED ||
+      application.status === ApplicationStatus.REFUNDED
+    ) {
+      this.logger.log(`Application ${application.id} is already refunded, skipping checkout completed`);
+      return;
+    }
+
     if (application.paymentStatus === PaymentStatus.SUCCEEDED) {
       await this.notifications.paymentReceived(application.id);
       return;
@@ -478,6 +485,13 @@ export class ApplicationsService {
       return;
     }
 
+    if (
+      application.paymentStatus === PaymentStatus.REFUNDED ||
+      application.status === ApplicationStatus.REFUNDED
+    ) {
+      return;
+    }
+
     if (application.paymentStatus === PaymentStatus.SUCCEEDED) {
       await this.notifications.paymentReceived(application.id);
       return;
@@ -544,24 +558,65 @@ export class ApplicationsService {
 
     if (!paymentIntentId) return;
 
-    const application = await this.applicationRepository.findOne({
+    let payment = await this.paymentRepository.findOne({
       where: { stripePaymentIntentId: paymentIntentId },
     });
+
+    let application = await this.applicationRepository.findOne({
+      where: { stripePaymentIntentId: paymentIntentId },
+    });
+
+    if (!application && payment?.applicationId) {
+      application = await this.applicationRepository.findOne({
+        where: { id: payment.applicationId },
+      });
+    }
+
     if (!application) return;
-    if (application.paymentStatus === PaymentStatus.REFUNDED) return;
+
+    if (!payment) {
+      payment = await this.paymentRepository.findOne({
+        where: { applicationId: application.id },
+        order: { createdAt: 'DESC' },
+      });
+    }
+
+    if (payment && payment.status !== PaymentStatus.REFUNDED) {
+      payment.status = PaymentStatus.REFUNDED;
+      await this.paymentRepository.save(payment);
+    }
+
+    if (payment) {
+      const existingRefund = await this.refundRepository.findOne({
+        where: { paymentId: payment.id },
+      });
+      if (!existingRefund) {
+        await this.refundRepository.save(
+          this.refundRepository.create({
+            paymentId: payment.id,
+            amountMinor: charge.amount_refunded || payment.amountMinor,
+            reason: 'Refunded via Stripe',
+            status: RefundStatus.COMPLETED,
+            requestedByType: RefundRequestedByType.ADMIN,
+            stripeRefundId: charge.refunds?.data?.[0]?.id ?? null,
+            processedAt: new Date(),
+          }),
+        );
+      }
+    }
+
+    if (application.paymentStatus === PaymentStatus.REFUNDED && application.status === ApplicationStatus.REFUNDED) {
+      return;
+    }
 
     const previousStatus = application.status;
     application.paymentStatus = PaymentStatus.REFUNDED;
     application.status = ApplicationStatus.REFUNDED;
     await this.applicationRepository.save(application);
-
-    const payment = await this.paymentRepository.findOne({
-      where: { stripePaymentIntentId: paymentIntentId },
+    await this.applicationRepository.update(application.id, {
+      status: ApplicationStatus.REFUNDED,
+      paymentStatus: PaymentStatus.REFUNDED,
     });
-    if (payment) {
-      payment.status = PaymentStatus.REFUNDED;
-      await this.paymentRepository.save(payment);
-    }
 
     const log = await this.statusLogRepository.save(
       this.statusLogRepository.create({
@@ -589,7 +644,28 @@ export class ApplicationsService {
     });
 
     for (const app of result[0]) {
-      if (app.paymentStatus !== PaymentStatus.SUCCEEDED && app.stripeSessionId) {
+      const hasCompletedRefund = await this.refundRepository.findOne({
+        where: { payment: { applicationId: app.id }, status: RefundStatus.COMPLETED },
+        relations: { payment: true },
+      });
+
+      if (hasCompletedRefund || app.paymentStatus === PaymentStatus.REFUNDED || app.status === ApplicationStatus.REFUNDED) {
+        if (app.paymentStatus !== PaymentStatus.REFUNDED || app.status !== ApplicationStatus.REFUNDED) {
+          app.paymentStatus = PaymentStatus.REFUNDED;
+          app.status = ApplicationStatus.REFUNDED;
+          await this.applicationRepository.update(app.id, {
+            paymentStatus: PaymentStatus.REFUNDED,
+            status: ApplicationStatus.REFUNDED,
+          });
+        }
+        continue;
+      }
+
+      if (
+        app.paymentStatus === PaymentStatus.PENDING &&
+        app.status === ApplicationStatus.PENDING_PAYMENT &&
+        app.stripeSessionId
+      ) {
         try {
           const stripeSession = await this.stripeService.retrieveCheckoutSession(app.stripeSessionId);
           if (stripeSession && (stripeSession.payment_status === 'paid' || stripeSession.status === 'complete')) {
@@ -625,7 +701,28 @@ export class ApplicationsService {
       throw new NotFoundException(`Application with ID ${id} not found`);
     }
 
-    if (application.paymentStatus !== PaymentStatus.SUCCEEDED && application.stripeSessionId) {
+    const hasRefund = await this.refundRepository.findOne({
+      where: { payment: { applicationId: id }, status: RefundStatus.COMPLETED },
+      relations: { payment: true },
+    });
+
+    if (hasRefund || application.paymentStatus === PaymentStatus.REFUNDED || application.status === ApplicationStatus.REFUNDED) {
+      if (application.paymentStatus !== PaymentStatus.REFUNDED || application.status !== ApplicationStatus.REFUNDED) {
+        application.paymentStatus = PaymentStatus.REFUNDED;
+        application.status = ApplicationStatus.REFUNDED;
+        await this.applicationRepository.update(id, {
+          paymentStatus: PaymentStatus.REFUNDED,
+          status: ApplicationStatus.REFUNDED,
+        });
+      }
+      return application;
+    }
+
+    if (
+      application.paymentStatus === PaymentStatus.PENDING &&
+      application.status === ApplicationStatus.PENDING_PAYMENT &&
+      application.stripeSessionId
+    ) {
       try {
         const stripeSession = await this.stripeService.retrieveCheckoutSession(application.stripeSessionId);
         if (stripeSession && (stripeSession.payment_status === 'paid' || stripeSession.status === 'complete')) {
@@ -656,6 +753,59 @@ export class ApplicationsService {
   }
 
   async syncStripeStatus(id: number): Promise<ApplicationEntity> {
+    const application = await this.applicationRepository.findOne({
+      where: { id },
+      relations: { payments: { refunds: true } },
+    });
+    if (!application) {
+      throw new NotFoundException(`Application with ID ${id} not found`);
+    }
+
+    const hasRefund = application.payments?.some((p) =>
+      p.refunds?.some((r) => r.status === RefundStatus.COMPLETED),
+    );
+    if (hasRefund || application.paymentStatus === PaymentStatus.REFUNDED || application.status === ApplicationStatus.REFUNDED) {
+      application.paymentStatus = PaymentStatus.REFUNDED;
+      application.status = ApplicationStatus.REFUNDED;
+      await this.applicationRepository.update(id, {
+        paymentStatus: PaymentStatus.REFUNDED,
+        status: ApplicationStatus.REFUNDED,
+      });
+      return this.findOne(id);
+    }
+
+    if (application.stripeSessionId) {
+      const session = await this.stripeService.retrieveCheckoutSession(application.stripeSessionId);
+      const paymentIntent =
+        typeof session.payment_intent === 'object' && session.payment_intent !== null
+          ? (session.payment_intent as Stripe.PaymentIntent)
+          : null;
+
+      if (paymentIntent && (((paymentIntent as any).amount_refunded ?? 0) > 0 || paymentIntent.status === 'canceled')) {
+        application.paymentStatus = PaymentStatus.REFUNDED;
+        application.status = ApplicationStatus.REFUNDED;
+        await this.applicationRepository.update(id, {
+          paymentStatus: PaymentStatus.REFUNDED,
+          status: ApplicationStatus.REFUNDED,
+        });
+
+        const payment = await this.paymentRepository.findOne({
+          where: { applicationId: id },
+          order: { createdAt: 'DESC' },
+        });
+        if (payment && payment.status !== PaymentStatus.REFUNDED) {
+          payment.status = PaymentStatus.REFUNDED;
+          await this.paymentRepository.save(payment);
+        }
+
+        return this.findOne(id);
+      }
+
+      if (session.payment_status === 'paid' || session.status === 'complete') {
+        await this.handleCheckoutSessionCompleted(session);
+      }
+    }
+
     return this.findOne(id);
   }
 
@@ -745,6 +895,10 @@ export class ApplicationsService {
     application.status = ApplicationStatus.REFUNDED;
     application.paymentStatus = PaymentStatus.REFUNDED;
     await this.applicationRepository.save(application);
+    await this.applicationRepository.update(id, {
+      status: ApplicationStatus.REFUNDED,
+      paymentStatus: PaymentStatus.REFUNDED,
+    });
 
     const log = await this.statusLogRepository.save(
       this.statusLogRepository.create({

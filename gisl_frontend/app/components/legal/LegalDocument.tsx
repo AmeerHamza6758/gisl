@@ -39,23 +39,23 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
-function HelpCard() {
-  return (
-    <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] bg-[var(--color-bg-dark)] p-5 text-white">
-      <p className="font-montserrat text-base font-semibold leading-6">Have a question?</p>
-      <a href={`mailto:${SITE_EMAIL}`} className="flex items-start gap-2 text-sm leading-5 text-white/80 hover:text-white">
-        <MailIcon size={18} className="mt-px shrink-0 text-[var(--color-accent)]" />
-        <span className="break-all">{SITE_EMAIL}</span>
-      </a>
-      <Link
-        href={ROUTES.contact}
-        className="text-sm font-medium leading-5 text-[var(--color-accent)] underline-offset-4 hover:underline"
-      >
-        Contact us
-      </Link>
-    </div>
-  );
-}
+// function HelpCard() {
+//   return (
+//     <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] bg-[var(--color-bg-dark)] p-5 text-white">
+//       <p className="font-montserrat text-base font-semibold leading-6">Have a question?</p>
+//       <a href={`mailto:${SITE_EMAIL}`} className="flex items-start gap-2 text-sm leading-5 text-white/80 hover:text-white">
+//         <MailIcon size={18} className="mt-px shrink-0 text-[var(--color-accent)]" />
+//         <span className="break-all">{SITE_EMAIL}</span>
+//       </a>
+//       <Link
+//         href={ROUTES.contact}
+//         className="text-sm font-medium leading-5 text-[var(--color-accent)] underline-offset-4 hover:underline"
+//       >
+//         Contact us
+//       </Link>
+//     </div>
+//   );
+// }
 
 function SectionCard({ section, index }: { section: LegalSection; index: number }) {
   return (
@@ -83,11 +83,16 @@ function SectionCard({ section, index }: { section: LegalSection; index: number 
 }
 
 export default function LegalDocument({ content }: { content: LegalDocumentContent }) {
-  const { title, subtitle, sections, closing } = content;
+  const { title, subtitle, sections, closing, lastUpdated } = content;
 
   return (
     <main>
-      <PageHero title={title} subtitle={subtitle} breadcrumbs={[{ label: "Home", href: "/" }, { label: title }]} />
+      <PageHero
+        title={title}
+        subtitle={subtitle}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: title }]}
+        lastUpdated={lastUpdated ?? "1 November 2026"}
+      />
 
       <section className="bg-[var(--color-bg-subtle)] py-16 lg:py-24">
         <div className="container-page grid items-start gap-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-12">
@@ -112,9 +117,9 @@ export default function LegalDocument({ content }: { content: LegalDocumentConte
               <TocLinks sections={sections} />
             </nav>
 
-            <div className="hidden lg:block">
+            {/* <div className="hidden lg:block">
               <HelpCard />
-            </div>
+            </div> */}
           </aside>
 
           <article className="flex min-w-0 flex-col gap-6">
@@ -137,9 +142,9 @@ export default function LegalDocument({ content }: { content: LegalDocumentConte
               </div>
             )}
 
-            <div className="lg:hidden">
+            {/* <div className="lg:hidden">
               <HelpCard />
-            </div>
+            </div> */}
           </article>
         </div>
       </section>

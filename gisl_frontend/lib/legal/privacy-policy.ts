@@ -5,6 +5,7 @@ export const privacyPolicy: LegalDocumentContent = {
   title: "Privacy Policy",
   subtitle:
     "How GISL collects, uses, shares and protects your personal information across our applications, programmes and events.",
+  lastUpdated: "1 November 2026",
   sections: [
     {
       id: "information-we-collect",

@@ -8,6 +8,7 @@ import GlobalLoader from "@/app/components/ui/GlobalLoader";
 import { getApplicationStatusBySession } from "@/lib/api/applications";
 import http from "@/lib/api/http";
 import { ENDPOINTS } from "@/lib/api/endpoint";
+import { SITE_EMAIL } from "@/lib/site";
 
 const NEXT_STEPS = [
   {
@@ -171,14 +172,13 @@ export default function ThankYouPage() {
           </Button>
         </div>
 
-        {/* Footer info */}
         <p className="font-chivo font-normal text-[12px] leading-4 text-center text-[#6B7280] max-w-[520px]">
           Didn’t get the email? Check your spam folder or contact us at{" "}
           <a
-            href="mailto:info@globalinstituteforsustainableleadership.org"
+            href={`mailto:${SITE_EMAIL}`}
             className="underline break-all hover:text-[#0B1F44] transition-colors"
           >
-            info@globalinstituteforsustainableleadership.org
+            {SITE_EMAIL}
           </a>
         </p>
       </div>

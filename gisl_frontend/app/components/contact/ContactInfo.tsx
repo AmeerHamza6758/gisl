@@ -1,23 +1,35 @@
-import { MailIcon, PhoneIcon } from "./icons";
-
-const EMAIL = "info@globalinstituteforsustainableleadership.org";
-const PHONE_DISPLAY = "+1 (941) 293-4880";
-const PHONE_TEL = "+19412934880";
+import {
+  SITE_EMAIL,
+  SITE_PHONE_TEL,
+  SITE_WHATSAPP,
+  SITE_WHATSAPP_LINK,
+} from "@/lib/site";
+import { MailIcon, PhoneIcon, WhatsAppIcon } from "./icons";
 
 const cards = [
   {
     label: "Email",
-    value: EMAIL,
-    href: `mailto:${EMAIL}`,
+    value: SITE_EMAIL,
+    href: `mailto:${SITE_EMAIL}`,
     note: "General enquiries · Press · Applications, accommodation & travel support",
     Icon: MailIcon,
+    isExternal: false,
   },
   {
-    label: "Phone / WhatsApp",
-    value: PHONE_DISPLAY,
-    href: `tel:${PHONE_TEL}`,
+    label: "Phone",
+    value: SITE_PHONE_TEL,
+    href: `tel:${(SITE_PHONE_TEL || "").replace(/[^0-9+]/g, "")}`,
     note: "Mon–Fri 09:00–17:00 GMT · reply within 24 hours",
     Icon: PhoneIcon,
+    isExternal: false,
+  },
+  {
+    label: "WhatsApp",
+    value: SITE_WHATSAPP,
+    href: SITE_WHATSAPP_LINK,
+    note: "Mon–Fri 09:00–17:00 GMT · reply within 24 hours",
+    Icon: WhatsAppIcon,
+    isExternal: true,
   },
 ];
 
@@ -42,7 +54,7 @@ export default function ContactInfo() {
       </p>
 
       <div className="flex w-full flex-col gap-3">
-        {cards.map(({ label, value, href, note, Icon }) => (
+        {cards.map(({ label, value, href, note, Icon, isExternal }) => (
           <div
             key={label}
             className="flex w-full items-start gap-4 rounded-[var(--radius-md)] border-2 border-[var(--color-border-subtle)] bg-white p-4"
@@ -54,6 +66,8 @@ export default function ContactInfo() {
               <p className="text-sm font-medium leading-5 text-[var(--color-primary-dark)]">{label}</p>
               <a
                 href={href}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
                 className="break-all text-sm leading-5 text-[var(--color-primary)] hover:underline"
               >
                 {value}
