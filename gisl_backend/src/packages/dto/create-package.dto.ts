@@ -76,12 +76,6 @@ export class CreatePackageDto {
   @MaxLength(150)
   priceNote?: string | null;
 
-  @Transform(emptyToNull)
-  @IsOptional()
-  @IsString()
-  @MaxLength(1000)
-  notice?: string | null;
-
   @IsArray()
   @ArrayMaxSize(30)
   @IsString({ each: true })

@@ -5,6 +5,7 @@ import { ROUTES } from "@/lib/routes";
 
 interface UpcomingEventCardProps {
   event: EventData;
+  priority?: boolean;
 }
 
 export default function UpcomingEventCard({ event }: UpcomingEventCardProps) {

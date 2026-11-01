@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { EventPackage } from "@/lib/api/packages";
 import { formatPrice } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
-import { AlertIcon, ArrowRightIcon, CalendarIcon, ClockIcon, MapPinIcon } from "./icons";
+import { ArrowRightIcon, CalendarIcon, ClockIcon, MapPinIcon } from "./icons";
 
 export interface SelectedPackageCardProps {
   slug: string;
@@ -53,13 +53,6 @@ export default function SelectedPackageCard({
               </li>
             ))}
           </ul>
-        )}
-
-         {pkg.notice && (
-          <p className="flex items-start gap-2 font-chivo text-xs leading-4 text-white/72">
-            <AlertIcon size={16} className="shrink-0 text-[#FFC107]" />
-            {pkg.notice}
-          </p>
         )}
       </div>
 

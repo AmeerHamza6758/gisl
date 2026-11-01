@@ -14,7 +14,6 @@ export interface EventPackage {
   price: number;
   currency: string;
   priceNote: string | null;
-  notice: string | null;
   features: string[];
   iconType: PackageIconType;
   isFeatured: boolean;

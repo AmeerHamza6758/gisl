@@ -211,52 +211,39 @@ export default function EventExperience({
                 key={item.id || item.number}
                 className={`relative flex flex-col items-center ${desktopOffset}`}
               >
-                {/* Track Header: Label + Dot */}
                 <div className="flex flex-col items-center gap-2 mb-4 relative z-10">
                   <span className="text-xs uppercase tracking-[0.08em] font-medium text-[#FFC107]">
                     {item.themeLabel}
                   </span>
 
-                  {/* Track Marker Dot */}
                   <div className="w-[10px] h-[10px] rounded-full bg-[#FFC107] ring-4 ring-[#0B1F44] shadow-sm" />
                 </div>
 
-                {/* Vertical Dashed Track Line (Desktop and larger) */}
                 <div
                   className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-7 bottom-0 w-0 border-l-2 border-dashed border-white/20 pointer-events-none z-0"
                   aria-hidden="true"
                 />
-
-                {/* Experience Card */}
                 <div
                   className={`relative z-10 w-full ${cardBg} rounded-[20px] p-6 flex flex-col gap-4 shadow-[0px_16px_40px_rgba(0,0,0,0.25)] transition-all duration-300 ease-out hover:-translate-y-2 hover:shadow-[0px_24px_50px_rgba(0,0,0,0.4)]`}
                 >
-                  {/* Top Bar: Icon Tile + Number */}
                   <div className="flex items-center justify-between w-full">
-                    {/* Icon Tile */}
                     <div className="w-11 h-11 bg-[#0B1F44] rounded-xl flex items-center justify-center shrink-0 shadow-sm">
                       <ExperienceIcon name={item.icon} />
                     </div>
-
-                    {/* Number label */}
                     <span className="text-sm font-medium text-[#6B7280]">
                       {item.number}
                     </span>
                   </div>
 
-                  {/* Card Title */}
                   <h3 className="font-montserrat text-[22px] font-semibold text-[#0B1F44] leading-7 pt-1">
                     {item.title}
                   </h3>
-
-                  {/* Points List */}
                   <div className="flex flex-col gap-3 pt-1">
                     {item.points.map((point, ptIndex) => (
                       <div
                         key={ptIndex}
                         className="flex items-start gap-2.5"
                       >
-                        {/* Check Icon Badge */}
                         <div
                           className={`w-5 h-5 rounded-lg ${checkBg} flex items-center justify-center shrink-0 mt-0.5 shadow-xs`}
                         >
@@ -274,7 +261,6 @@ export default function EventExperience({
                           </svg>
                         </div>
 
-                        {/* Point Text */}
                         <p className="text-sm text-[#1A1A1A] leading-5">
                           {point}
                         </p>

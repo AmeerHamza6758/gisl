@@ -66,9 +66,6 @@ export class EventPackageEntity {
   @Column({ type: 'varchar', length: 150, nullable: true, default: null })
   priceNote: string | null;
 
-  @Column({ type: 'text', nullable: true, default: null })
-  notice: string | null;
-
   @Column({ type: 'text', array: true, default: () => "'{}'" })
   features: string[];
 
