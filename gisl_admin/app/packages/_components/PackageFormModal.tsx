@@ -48,7 +48,6 @@ export default function PackageFormModal({
     price: initial ? (initial.price / 100).toString() : "",
     currency: initial?.currency ?? "USD",
     priceNote: initial?.priceNote ?? "",
-    notice: initial?.notice ?? "",
     features: initial?.features.join("\n") ?? "",
     iconType: initial?.iconType ?? ("TICKET" as PackageIconType),
     order: initial?.order ?? nextOrder,
@@ -97,7 +96,6 @@ export default function PackageFormModal({
         price: priceInCents,
         currency: form.currency.trim().toUpperCase(),
         priceNote: form.priceNote.trim() ? form.priceNote.trim() : null,
-        notice: form.isFeatured && form.notice.trim() ? form.notice.trim() : null,
         features: form.features.split("\n").map((f) => f.trim()).filter(Boolean),
         iconType: form.iconType,
         order: Number(form.order) || 0,
@@ -235,9 +233,6 @@ export default function PackageFormModal({
               helperText="e.g. 100. Displayed automatically if no custom sub-badge is entered"
             />
           </div>
-
-
-
           <Textarea
             label="Features"
             rows={5}
@@ -280,35 +275,12 @@ export default function PackageFormModal({
 
           <div className="flex flex-wrap items-center gap-6 pt-2">
             <Toggle
-              id="isFeatured"
-              label="Featured (large card)"
-              checked={form.isFeatured}
-              onChange={(v) => set("isFeatured", v)}
-            />
-            <Toggle
               id="isActive"
               label="Active (open for applications)"
               checked={form.isActive}
               onChange={(v) => set("isActive", v)}
             />
           </div>
-
-          {form.isFeatured && (
-            <div className="p-4 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] flex flex-col gap-2 transition-all">
-              <Textarea
-                label="Featured Note / Notice"
-                rows={2}
-                maxLength={1000}
-                value={form.notice}
-                onChange={(e) => set("notice", e.target.value)}
-                placeholder="e.g. Fully funded places are limited and awarded through the official selection process..."
-                helperText="Notice note displayed at the bottom of the featured card on the website"
-                className="bg-white"
-              />
-            </div>
-          )}
-
-          {error && <p role="alert" className="text-sm font-medium text-[#DC2626]">{error}</p>}
 
           <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#F1F5F9]">
             <Button

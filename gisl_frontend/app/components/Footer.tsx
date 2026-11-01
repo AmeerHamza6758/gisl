@@ -57,11 +57,11 @@ export default function Footer() {
             <strong className="text-sm font-medium text-white">Get in touch</strong>
             <div className="flex flex-col gap-3">
               <a href={`mailto:${SITE_EMAIL}`} className="flex items-center gap-2">
-                <img src="/icons/mail.svg" alt="" className="shrink-0" />
+                <img src="/icons/mail.svg" alt="" height={16} width={16} />
                 <p className="text-sm text-white font-normal leading-5 break-all">{SITE_EMAIL}</p>
               </a>
               <a href={`tel:${(SITE_PHONE_TEL || "").replace(/[^0-9+]/g, "")}`} className="flex items-center gap-2">
-                <img src="/icons/phone.svg" alt="" />
+                <img src="/icons/phone.svg" alt="" height={16} width={16} />
                 <p className="text-sm text-white font-normal leading-5">{SITE_PHONE_TEL}</p>
               </a>
               <a
@@ -70,12 +70,16 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 className="flex items-center gap-2"
               >
-                <img src="/icons/whatsapp.svg" alt="" />
+                <img src="/icons/whatsapp.svg" alt="" height={16} width={16} />
                 <p className="text-sm text-white font-normal leading-5">{SITE_WHATSAPP}</p>
               </a>
               <div className="flex items-center gap-2">
-                <img src="/icons/clock.svg" alt="" />
+                <img src="/icons/clock.svg" alt="" height={16} width={16} />
                 <p className="text-sm text-white font-normal leading-5">Mon–Fri, 09:00–17:00 GMT</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <img src="/icons/location.svg" alt="" height={16} width={16} className="shrink-0" />
+                <p className="text-sm text-white font-normal leading-5">12941 NORTH FWY HOUSTON TX 77060-1240</p>
               </div>
             </div>
           </div>

@@ -163,7 +163,6 @@ export default function EventExperience({
   subtitle = "Four ways the Forum turns sustainability conversations into connections, skills and action.",
   experiences = defaultExperiences,
 }: EventExperienceProps) {
-  // Desktop staggered offsets as specified in Figma
   const getDesktopOffset = (index: number) => {
     switch (index) {
       case 0:
@@ -182,12 +181,8 @@ export default function EventExperience({
   return (
     <section className="relative w-full bg-[#0B1F44] py-16 sm:py-20 lg:py-24 overflow-hidden">
       <div className="container-page flex flex-col gap-12 sm:gap-14 lg:gap-16">
-        
-        {/* Head Section */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
-          {/* Heading */}
           <div className="flex flex-col items-start gap-4 max-w-[776px]">
-            {/* Eyebrow */}
             <div className="flex items-center gap-3">
               <div className="w-8 h-[2px] bg-[#E0A800] rounded-full" />
               <span className="text-sm font-medium tracking-[0.08em] text-[#FFC107] uppercase">
@@ -195,19 +190,15 @@ export default function EventExperience({
               </span>
             </div>
 
-            {/* Title */}
             <h2 className="font-montserrat text-3xl sm:text-4xl lg:text-[36px] font-bold text-white leading-tight lg:leading-[44px]">
               {heading}
             </h2>
           </div>
 
-          {/* Subtitle description */}
           <p className="text-base text-white/72 leading-6 max-w-[400px]">
             {subtitle}
           </p>
         </div>
-
-        {/* Timeline Tracks Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 relative">
           {experiences.map((item, index) => {
             const isYellowCard = item.variant === "yellow";
@@ -225,7 +216,7 @@ export default function EventExperience({
                   <span className="text-xs uppercase tracking-[0.08em] font-medium text-[#FFC107]">
                     {item.themeLabel}
                   </span>
-                  
+
                   {/* Track Marker Dot */}
                   <div className="w-[10px] h-[10px] rounded-full bg-[#FFC107] ring-4 ring-[#0B1F44] shadow-sm" />
                 </div>

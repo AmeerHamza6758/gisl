@@ -71,9 +71,9 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   const paragraphs = event?.description
     ? event.description
-        .split(/\n\s*\n/)
-        .map((p) => p.trim())
-        .filter(Boolean)
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean)
     : undefined;
 
   return (
@@ -92,10 +92,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         isActive={event ? event.isActive : true}
       />
 
-      {/* About the forum */}
       <EventAbout paragraphs={paragraphs} />
 
-      {/* The Forum Experience */}
       <EventExperience />
       <EventThemes />
       <EventScholarships slug={slug} eventShortName={event?.shortName} />

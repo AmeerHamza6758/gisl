@@ -1,5 +1,3 @@
-import Image from "next/image";
-import type { ReactNode } from "react";
 import Button from "../Button";
 import type { EventData } from "@/lib/api/events";
 import { formatDateRange, formatLongDate } from "@/lib/format";
@@ -7,113 +5,189 @@ import { ROUTES } from "@/lib/routes";
 
 interface UpcomingEventCardProps {
   event: EventData;
-  /** Only the first card's image is above the fold-ish, so only it is preloaded */
-  priority?: boolean;
 }
 
-const ICON_PATHS = {
-  clock: [
-    "M14.6667 7.99967C14.6667 11.6816 11.6819 14.6663 8.00004 14.6663C4.31814 14.6663 1.33337 11.6816 1.33337 7.99967C1.33337 4.31778 4.31814 1.33301 8.00004 1.33301C11.6819 1.33301 14.6667 4.31778 14.6667 7.99967Z",
-    "M8 4V8L10.6667 9.33333",
-  ],
-  check: ["M13.3333 4L6 11.3333L2.66667 8"],
-  calendar: [
-    "M3.33333 2.66699H12.6667C13.403 2.66699 14 3.26395 14 4.00033V13.3337C14 14.07 13.403 14.667 12.6667 14.667H3.33333C2.59695 14.667 2 14.07 2 13.3337V4.00033C2 3.26395 2.59695 2.66699 3.33333 2.66699Z",
-    "M10.6667 1.33301V3.99967M5.33333 1.33301V3.99967M2 6.66634H14",
-  ],
-  pin: [
-    "M13.3333 6.66634C13.3333 10.6663 7.99996 14.6663 7.99996 14.6663C7.99996 14.6663 2.66663 10.6663 2.66663 6.66634C2.66663 5.25185 3.22853 3.8953 4.22872 2.8951C5.22892 1.89491 6.58547 1.33301 7.99996 1.33301C9.41445 1.33301 10.771 1.89491 11.7712 2.8951C12.7714 3.8953 13.3333 5.25185 13.3333 6.66634Z",
-    "M10 6.66699C10 7.77156 9.10457 8.66699 8 8.66699C6.89543 8.66699 6 7.77156 6 6.66699C6 5.56242 6.89543 4.66699 8 4.66699C9.10457 4.66699 10 5.56242 10 6.66699Z",
-  ],
-} as const;
-
-function ChipIcon({ name }: { name: keyof typeof ICON_PATHS }) {
-  return (
-    <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      {ICON_PATHS[name].map((d) => (
-        <path key={d} d={d} stroke="#FFC107" strokeWidth="1.33333" strokeLinecap="round" strokeLinejoin="round" />
-      ))}
-    </svg>
-  );
-}
-
-function Chip({ icon, children }: { icon: keyof typeof ICON_PATHS; children: ReactNode }) {
-  return (
-    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border-2 border-white/14 text-white text-xs">
-      <ChipIcon name={icon} />
-      <span>{children}</span>
-    </div>
-  );
-}
-
-/** One published event in the landing page "Upcoming Forums" list */
-export default function UpcomingEventCard({ event, priority = false }: UpcomingEventCardProps) {
+export default function UpcomingEventCard({ event }: UpcomingEventCardProps) {
   const deadline = formatLongDate(event.applicationDeadline);
   const dates = formatDateRange(event.startDate, event.endDate);
+  const location = [event.hostCity, event.hostCountry].filter(Boolean).join(", ");
+
+  const applyHref = event.isActive
+    ? ROUTES.eventPackages(event.slug)
+    : ROUTES.event(event.slug);
+  const exploreHref = ROUTES.event(event.slug);
 
   return (
-    <article className="upcoming-card w-full p-6 sm:p-8 flex flex-col-reverse lg:flex-row items-stretch lg:items-center justify-between gap-8 group">
-      <div className="relative z-10 flex-1 flex flex-col items-start gap-4 max-w-[700px] w-full">
-        <span className="text-xs font-normal tracking-[0.08em] uppercase text-[#FFC107]">
-          {event.isFeatured ? "Featured programme" : "Upcoming programme"}
-        </span>
+    <article className="upcoming-card w-full rounded-[20px] bg-[#13305F] shadow-[0px_24px_48px_rgba(0,0,0,0.25)] border-2 border-white/14 overflow-hidden flex flex-col lg:flex-row min-h-0 lg:min-h-[440px] transition-all duration-300">
+      <div className="w-full lg:w-[340px] shrink-0 bg-[#163E79] p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-5 sm:gap-6 relative z-10">
+        <div className="flex flex-row md:flex-col items-center sm:items-center lg:items-center gap-4 sm:gap-6 w-full">
+          <div className="w-[112px] h-[107px] bg-white rounded-xl p-3.5 flex items-center justify-center shrink-0 shadow-md">
+            {event.logoUrl ? (
+              <img
+                src={event.logoUrl}
+                alt={event.shortName || event.name}
+                className="w-20 h-[75px] object-contain"
+              />
+            ) : (
+              <img
+                src="/images/Logo.svg"
+                alt={event.shortName || event.name}
+                className="w-20 h-[75px] object-contain"
+              />
+            )}
+          </div>
 
-        <div className="flex items-center gap-3 flex-wrap">
-          {event.logoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- logo is served by the API, size unknown
-            <img
-              src={event.logoUrl}
-              alt={event.shortName}
-              className="w-9 h-9 rounded-lg object-contain bg-white/10 p-1 shrink-0"
-            />
-          )}
-          <h4 className="font-montserrat text-2xl sm:text-[28px] font-semibold text-white leading-tight sm:leading-[36px]">
-            {event.name}
-          </h4>
+          <div className="flex flex-col items-center gap-3 min-w-0 flex-1">
+            <span className="text-xs font-normal uppercase tracking-[0.08em] text-white/72">
+              {event.isFeatured ? "Featured programme" : "Upcoming programme"}
+            </span>
+            {event.shortName && (
+              <span className="font-montserrat font-bold text-xl sm:text-2xl text-white truncate max-w-full">
+                {event.shortName}
+              </span>
+            )}
+            {dates && (
+              <span className="box-border inline-flex items-center gap-2 px-3 py-2 min-h-[36px] max-w-full rounded-lg bg-white/[0.12] border-2 border-white/20 text-white text-xs leading-4">
+                <img
+                  src="/icons/calendar.svg"
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="w-4 h-4 shrink-0"
+                />
+                <span className="truncate">{dates}</span>
+              </span>
+            )}
+          </div>
         </div>
 
-        <p className="text-sm font-normal text-white/72 leading-relaxed line-clamp-3">{event.description}</p>
+        <div className="hidden lg:flex flex-col gap-3 w-full mt-auto pt-6">
+          <Button
+            variant="primary"
+            size="md"
+            href={applyHref}
+            className="w-full justify-center"
+          >
+            {event.isActive ? "Apply Now" : "View programme"}
+          </Button>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {deadline && <Chip icon="clock">Application Deadline {deadline}</Chip>}
-          {event.resultsNotice && <Chip icon="check">{event.resultsNotice}</Chip>}
-          {dates && <Chip icon="calendar">Event date {dates}</Chip>}
-        </div>
-
-        <div className="w-full pt-2">
-          {event.isActive ? (
-            <Button variant="primary" size="md" className="w-full justify-center" href={ROUTES.eventPackages(event.slug)}>
-              Apply Now
-            </Button>
-          ) : (
-            <Button
-              variant="outline-dark"
-              size="md"
-              className="w-full justify-center"
-              href={ROUTES.event(event.slug)}
-            >
-              Applications closed · View programme
-            </Button>
-          )}
+          <Button
+            variant="outline-dark"
+            size="md"
+            showIcon={false}
+            href={exploreHref}
+            className="w-full justify-center"
+          >
+            Explore programme
+          </Button>
         </div>
       </div>
 
-      <div className="relative z-10 w-full lg:w-[400px] h-[240px] sm:h-[300px] lg:h-[352px] shrink-0 rounded-xl overflow-hidden shadow-lg group-hover:shadow-[0px_12px_32px_rgba(255,193,7,0.15)] transition-shadow duration-300">
-        <Image
-          src="/images/Baku photo (add image) 1.png"
-          alt={event.name}
-          fill
-          className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-          sizes="(max-width: 1024px) 100vw, 400px"
-          priority={priority}
-        />
+      <div className="flex-1 bg-[#13305F] p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-6 relative z-10 min-w-0">
+        <div className="flex flex-col gap-4 sm:gap-5">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            {event.isActive ? (
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#FFC107] text-[#163E79] shadow-sm shrink-0">
+                <svg
+                  className="w-3.5 h-3.5 shrink-0"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  stroke="#163E79"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2.5 6.5L4.5 8.5L9.5 3.5" />
+                </svg>
+                <span className="text-xs font-semibold uppercase tracking-[0.08em]">
+                  Applications open
+                </span>
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-white/75 shrink-0">
+                <span className="w-2 h-2 rounded-full bg-white/40 shrink-0" />
+                <span className="text-xs font-medium uppercase tracking-[0.08em]">
+                  Applications closed
+                </span>
+              </div>
+            )}
 
-        {event.hostCountry && (
-          <div className="absolute left-4 bottom-4 flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0B1F44]/75 backdrop-blur-md border border-white/10 text-white text-xs shadow-md">
-            <ChipIcon name="pin" />
-            <span>Host country · {event.hostCountry}</span>
+            {event.isFeatured && (
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[#FFC107] bg-[#FFC107]/10 border border-[#FFC107]/25 px-3 py-1 rounded-full shrink-0">
+                Featured Forum
+              </span>
+            )}
           </div>
-        )}
+
+          <h3 className="font-montserrat font-bold text-xl sm:text-2xl lg:text-[32px] xl:text-[36px] text-white leading-snug sm:leading-tight lg:leading-[42px] xl:leading-[44px] tracking-tight break-words">
+            {event.name}
+          </h3>
+
+          <p className="whitespace-pre-wrap font-normal text-sm sm:text-base text-white/72 leading-relaxed line-clamp-4 sm:line-clamp-5 lg:line-clamp-6 break-words">
+            {event.description}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {deadline && (
+              <div className="box-border inline-flex items-center gap-2 px-3 py-2 min-h-[36px] max-w-full rounded-lg bg-white/[0.12] border-2 border-white/20 text-white text-xs leading-4">
+                <img
+                  src="/icons/clock.svg"
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"
+                />
+                <span className="truncate">Deadline {deadline}</span>
+              </div>
+            )}
+            {location && (
+              <div className="box-border inline-flex items-center gap-2 px-3 py-2 min-h-[36px] max-w-full rounded-lg bg-white/[0.12] border-2 border-white/20 text-white text-xs leading-4">
+                <img
+                  src="/icons/location.svg"
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"
+                />
+                <span className="truncate">{location}</span>
+              </div>
+            )}
+            {event.resultsNotice && (
+              <div className="box-border inline-flex items-center gap-2 px-3 py-2 min-h-[36px] max-w-full rounded-lg bg-white/[0.12] border-2 border-white/20 text-white text-xs leading-4">
+                <img
+                  src="/icons/golden-tick.svg"
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"
+                />
+                <span className="truncate">{event.resultsNotice}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex lg:hidden flex-col sm:flex-row gap-3 w-full pt-4 mt-auto border-t border-white/10">
+          <Button
+            variant="primary"
+            size="md"
+            href={applyHref}
+            className="w-full sm:flex-1 justify-center"
+          >
+            {event.isActive ? "Apply Now" : "View programme"}
+          </Button>
+
+          <Button
+            variant="outline-dark"
+            size="md"
+            showIcon={false}
+            href={exploreHref}
+            className="w-full sm:flex-1 justify-center"
+          >
+            Explore programme
+          </Button>
+        </div>
       </div>
     </article>
   );

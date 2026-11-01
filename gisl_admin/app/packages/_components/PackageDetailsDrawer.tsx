@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui";
 import PackageIcon from "@/components/common/PackageIcon";
@@ -58,16 +57,14 @@ export default function PackageDetailsDrawer({
               </h2>
               <div className="flex flex-wrap gap-2 pt-1">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-chivo text-xs font-semibold ${
-                    pkg.isActive
-                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                      : "bg-gray-100 text-gray-600 border border-gray-200"
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-chivo text-xs font-semibold ${pkg.isActive
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : "bg-gray-100 text-gray-600 border border-gray-200"
+                    }`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      pkg.isActive ? "bg-emerald-600" : "bg-gray-400"
-                    }`}
+                    className={`w-1.5 h-1.5 rounded-full ${pkg.isActive ? "bg-emerald-600" : "bg-gray-400"
+                      }`}
                   />
                   {pkg.isActive ? "Active" : "Inactive"}
                 </span>
@@ -101,9 +98,7 @@ export default function PackageDetailsDrawer({
           </button>
         </header>
 
-        {/* Content Body */}
         <div className="p-6 flex flex-col gap-6 flex-1">
-          {/* Key Metrics Grid */}
           <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col gap-1">
               <span className="font-chivo text-xs font-semibold text-[#64748B] uppercase tracking-wider">
@@ -132,7 +127,6 @@ export default function PackageDetailsDrawer({
             </div>
           </section>
 
-          {/* Allocation & Ordering Details */}
           <section className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <span className="font-chivo text-xs text-[#6B7280] block">Seat Allocation</span>
@@ -154,19 +148,6 @@ export default function PackageDetailsDrawer({
             </div>
           </section>
 
-          {/* Notice Card if present */}
-          {pkg.notice && (
-            <section className="p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex flex-col gap-1">
-              <span className="font-chivo text-xs font-bold text-[#B45309] uppercase tracking-wider">
-                Featured Notice Note
-              </span>
-              <p className="font-chivo text-sm text-[#92400E] leading-relaxed whitespace-pre-line">
-                {pkg.notice}
-              </p>
-            </section>
-          )}
-
-          {/* Features List */}
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h3 className="font-montserrat font-semibold text-sm text-[#0B1F44] uppercase tracking-wider">
@@ -194,7 +175,6 @@ export default function PackageDetailsDrawer({
             )}
           </section>
 
-          {/* Timestamps */}
           {(pkg.createdAt || pkg.updatedAt) && (
             <section className="text-xs font-chivo text-[#94A3B8] flex flex-wrap gap-4 pt-2 border-t border-[#F1F5F9]">
               {pkg.createdAt && <span>Created: {formatDate(pkg.createdAt)}</span>}
@@ -203,7 +183,6 @@ export default function PackageDetailsDrawer({
           )}
         </div>
 
-        {/* Footer Actions */}
         <footer className="sticky bottom-0 bg-white border-t border-[#F1F5F9] p-6 flex items-center justify-end gap-3 mt-auto">
           <Button variant="outline-gray" size="md" showIcon={false} onClick={onClose}>
             Close
