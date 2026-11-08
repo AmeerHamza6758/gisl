@@ -25,11 +25,14 @@ import { StorageModule } from './common/storage/storage.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
-const envFilePaths = [
-  fileURLToPath(new URL('../.env', import.meta.url)),
-  resolve(process.cwd(), '.env'),
-  resolve(process.cwd(), 'gisl_backend', '.env'),
-];
+// NODE_ENV=production → `.env.production` is loaded first (its values win), then `.env` as fallback.
+// Locally (NODE_ENV unset/development) only `.env` is used.
+const envFiles = process.env.NODE_ENV === 'production' ? ['.env.production', '.env'] : ['.env'];
+const envFilePaths = envFiles.flatMap((file) => [
+  fileURLToPath(new URL(`../${file}`, import.meta.url)),
+  resolve(process.cwd(), file),
+  resolve(process.cwd(), 'gisl_backend', file),
+]);
 
 @Module({
   imports: [

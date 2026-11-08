@@ -45,12 +45,9 @@ export class StripeService {
   constructor(config: ConfigService) {
     const secretKey = config.get<string>('stripe.secretKey');
     this.webhookSecret = config.get<string>('stripe.webhookSecret') ?? '';
-    this.defaultSuccessUrl =
-      config.get<string>('stripe.successUrl') ??
-      'http://localhost:3000/events/{slug}/apply/success?session_id={CHECKOUT_SESSION_ID}';
-    this.defaultCancelUrl =
-      config.get<string>('stripe.cancelUrl') ??
-      'http://localhost:3000/events/{slug}/apply?cancelled=true';
+    // Defaults are built from FRONTEND_URL in stripe.config.ts
+    this.defaultSuccessUrl = config.getOrThrow<string>('stripe.successUrl');
+    this.defaultCancelUrl = config.getOrThrow<string>('stripe.cancelUrl');
 
     this.client = secretKey ? new Stripe(secretKey) : null;
   }

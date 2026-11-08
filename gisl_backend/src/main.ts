@@ -12,9 +12,14 @@ async function bootstrap() {
   });
 
   const config = app.get(ConfigService);
-  const port = Number(config.get<number>('app.port') ?? config.get('PORT') ?? 3002);
+  const port = Number(config.get<number>('app.port') ?? 4000);
   const apiPrefix = config.get<string>('app.apiPrefix') || 'api/v1';
-  const frontendUrl = config.get<string>('app.frontendUrl') || 'http://localhost:3001';
+  const isProduction = config.get<boolean>('app.isProduction') ?? false;
+  const frontendUrl = config.get<string>('app.frontendUrl') || 'http://localhost:3000';
+  const adminUrl = config.get<string>('app.adminUrl') || 'http://localhost:3001';
+
+  // Behind nginx / a load balancer: trust X-Forwarded-* so req.ip and req.protocol are correct
+  if (isProduction) app.set('trust proxy', 1);
 
   app.setGlobalPrefix(apiPrefix, {
     exclude: [
@@ -33,10 +38,11 @@ async function bootstrap() {
     ],
   });
 
-  const allowedOrigins: (string | RegExp)[] = [
-    frontendUrl,
-    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
-  ];
+  // Website + admin panel; any localhost port is allowed only outside production
+  const allowedOrigins: (string | RegExp)[] = [frontendUrl, adminUrl];
+  if (!isProduction) {
+    allowedOrigins.push(/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/);
+  }
 
   app.enableCors({
     origin: allowedOrigins,
@@ -58,7 +64,7 @@ async function bootstrap() {
   await app.listen(port);
 
   const logger = new Logger('Bootstrap');
-  logger.log(`Server: http://localhost:${port}/${apiPrefix}`);
-  logger.log(`CORS: ${frontendUrl}`);
+  logger.log(`Env: ${config.get<string>('app.env')} | Port: ${port} | Prefix: /${apiPrefix}`);
+  logger.log(`CORS: ${allowedOrigins.map(String).join(', ')}`);
 }
 void bootstrap();

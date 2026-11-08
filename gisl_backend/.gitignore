@@ -81,3 +81,7 @@ Thumbs.db
 
 # Uploaded files (CVs) - private, never commit
 /storage
+
+# env files with secrets (keep .env.example committed)
+.env.*
+!.env.example

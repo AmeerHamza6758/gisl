@@ -16,7 +16,7 @@ interface ApiEnvelope<T> {
 }
 
 export async function serverGet<T>(path: string, init?: RequestInit): Promise<T> {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002/api/v1";
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
   const response = await fetch(`${baseUrl}${path}`, {
     headers: { Accept: "application/json", ...init?.headers },
     next: { revalidate: 60 },
