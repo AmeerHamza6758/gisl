@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { seconds, ThrottlerModule } from '@nestjs/throttler';
 import { createObserveModule } from '@nestjs/observe';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
@@ -25,8 +26,6 @@ import { StorageModule } from './common/storage/storage.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
-// NODE_ENV=production → `.env.production` is loaded first (its values win), then `.env` as fallback.
-// Locally (NODE_ENV unset/development) only `.env` is used.
 const envFiles = process.env.NODE_ENV === 'production' ? ['.env.production', '.env'] : ['.env'];
 const envFilePaths = envFiles.flatMap((file) => [
   fileURLToPath(new URL(`../${file}`, import.meta.url)),
@@ -49,6 +48,16 @@ const envFilePaths = envFiles.flatMap((file) => [
       ],
       envFilePath: envFilePaths,
       cache: true,
+    }),
+    // Applied per-route, not globally: the Next.js server fetches public data from a single IP
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          name: 'default',
+          ttl: seconds(Number(process.env.THROTTLE_TTL) || 60),
+          limit: Number(process.env.THROTTLE_LIMIT) || 100,
+        },
+      ],
     }),
     StorageModule,
     TypeOrmModule.forRootAsync({

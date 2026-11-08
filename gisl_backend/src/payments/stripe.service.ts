@@ -45,7 +45,6 @@ export class StripeService {
   constructor(config: ConfigService) {
     const secretKey = config.get<string>('stripe.secretKey');
     this.webhookSecret = config.get<string>('stripe.webhookSecret') ?? '';
-    // Defaults are built from FRONTEND_URL in stripe.config.ts
     this.defaultSuccessUrl = config.getOrThrow<string>('stripe.successUrl');
     this.defaultCancelUrl = config.getOrThrow<string>('stripe.cancelUrl');
 

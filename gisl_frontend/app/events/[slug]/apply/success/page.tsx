@@ -37,46 +37,155 @@ const NEXT_STEPS = [
   },
 ] as const;
 
+type PageState = "loading" | "paid" | "pending" | "failed" | "invalid";
+
+const POLL_INTERVAL_MS = 2500;
+const MAX_POLLS = 8;
+
 export default function ThankYouPage() {
   const params = useParams();
   const searchParams = useSearchParams();
 
   const slug = params.slug as string;
   const sessionId = searchParams.get("session_id");
-  const queryRef = searchParams.get("reference");
 
-  const [loading, setLoading] = useState(true);
-  const [reference, setReference] = useState(queryRef || "");
+  const [state, setState] = useState<PageState>(sessionId ? "loading" : "invalid");
+  const [reference, setReference] = useState("");
   const [eventName, setEventName] = useState("");
   const [eventShortName, setEventShortName] = useState("");
 
   useEffect(() => {
-    async function init() {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    http
+      .get(ENDPOINTS.EVENTS.DETAIL(slug))
+      .then((res) => {
+        if (cancelled) return;
+        const event = res.data?.data || res.data;
+        setEventName(event?.name ?? "");
+        setEventShortName(event?.shortName || event?.name || "event");
+      })
+      .catch(() => undefined);
+
+    if (!sessionId) return;
+
+    let attempts = 0;
+    const check = async () => {
+      attempts += 1;
       try {
-        const [eventRes, statusData] = await Promise.all([
-          http.get(ENDPOINTS.EVENTS.DETAIL(slug)),
-          sessionId ? getApplicationStatusBySession(sessionId) : Promise.resolve(null),
-        ]);
+        const status = await getApplicationStatusBySession(sessionId);
+        if (cancelled) return;
+        setReference(status.reference);
 
-        const event = eventRes.data?.data || eventRes.data;
-        setEventName(event.name);
-        setEventShortName(event.shortName || event.name);
-
-        if (statusData?.reference) {
-          setReference(statusData.reference);
+        if (status.paymentStatus === "succeeded") {
+          setState("paid");
+        } else if (status.paymentStatus === "pending" && attempts < MAX_POLLS) {
+          timer = setTimeout(check, POLL_INTERVAL_MS);
+        } else {
+          setState(status.paymentStatus === "pending" ? "pending" : "failed");
         }
-      } catch (err) {
-        console.error("Failed to load confirmation:", err);
-      } finally {
-        setLoading(false);
+      } catch {
+        if (cancelled) return;
+        if (attempts < MAX_POLLS) {
+          timer = setTimeout(check, POLL_INTERVAL_MS);
+        } else {
+          setState("invalid");
+        }
       }
-    }
+    };
+    void check();
 
-    init();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [slug, sessionId]);
 
-  if (loading) {
-    return <GlobalLoader text="Verifying your application..." className="!bg-[#F4F6FA]" />;
+  if (state === "loading") {
+    return <GlobalLoader text="Confirming your payment..." className="!bg-[#F4F6FA]" />;
+  }
+
+  if (state !== "paid") {
+    const copy = {
+      pending: {
+        badge: "Payment processing",
+        title: "We’re confirming your payment",
+        text: "Your payment is still being processed. You’ll receive a confirmation email as soon as it completes — please don’t submit a second payment.",
+      },
+      failed: {
+        badge: "Payment not completed",
+        title: "Your payment didn’t go through",
+        text: "Your application has not been submitted because the payment was not completed. You can try again — your card has not been charged for this attempt.",
+      },
+      invalid: {
+        badge: "Unable to verify",
+        title: "We couldn’t verify this payment",
+        text: "This confirmation link is invalid or has expired. If you completed a payment, check your email for a confirmation or contact us.",
+      },
+    }[state];
+
+    return (
+      <main
+        id="thank-you-page"
+        className="fixed inset-0 z-[100] w-screen h-screen overflow-y-auto bg-[#F4F6FA] flex flex-col items-center justify-start py-6 sm:py-10 px-4"
+      >
+        <div className="w-full max-w-[600px] bg-white border-2 border-[#E6EEFC] rounded-[16px] sm:rounded-[20px] shadow-[0px_16px_40px_rgba(11,31,68,0.08)] p-5 sm:p-8 flex flex-col items-center gap-4 text-center mx-auto my-auto">
+          <div className="flex items-center justify-center px-3 py-1 h-7 bg-[#FFFBEB] rounded-[8px] shrink-0">
+            <span className="font-chivo font-medium text-[13px] leading-5 text-[#92400E]">
+              {copy.badge}
+            </span>
+          </div>
+          <h2 className="font-montserrat font-bold text-[24px] leading-8 sm:text-[28px] sm:leading-9 text-[#0B1F44] self-stretch tracking-tight">
+            {copy.title}
+          </h2>
+          <p className="font-chivo font-normal text-[14px] leading-[22px] sm:text-[16px] sm:leading-6 text-[#6B7280] max-w-[520px] mx-auto">
+            {copy.text}
+          </p>
+          {reference && (
+            <p className="font-chivo font-medium text-[13px] leading-5 text-[#0B1F44]">
+              Reference: <strong className="font-mono font-semibold break-all">{reference}</strong>
+            </p>
+          )}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full mt-1">
+            {state === "pending" ? (
+              <Button
+                onClick={() => window.location.reload()}
+                variant="primary"
+                size="md"
+                className="w-full sm:w-auto justify-center"
+              >
+                Check again
+              </Button>
+            ) : (
+              <Button
+                href={`/events/${slug}/apply`}
+                variant="primary"
+                size="md"
+                className="w-full sm:w-auto justify-center"
+              >
+                Try again
+              </Button>
+            )}
+            <Button
+              href={`/events/${slug}`}
+              variant="outline"
+              size="md"
+              showIcon={false}
+              className="w-full sm:w-auto justify-center"
+            >
+              View {eventShortName || "event"}
+            </Button>
+          </div>
+          <p className="font-chivo font-normal text-[12px] leading-4 text-center text-[#6B7280] max-w-[520px]">
+            Need help? Contact us at{" "}
+            <a href={`mailto:${SITE_EMAIL}`} className="underline break-all hover:text-[#0B1F44] transition-colors">
+              {SITE_EMAIL}
+            </a>
+          </p>
+        </div>
+      </main>
+    );
   }
 
   return (

@@ -6,9 +6,11 @@ import {
   Post,
   Query,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { minutes, Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { ApplicationsService } from './applications.service.js';
 import { assertValidCv, cvUploadOptions, type CvFile } from './cv-upload.js';
 import { ApplicationStatusQueryDto } from './dto/application-status-query.dto.js';
@@ -20,6 +22,8 @@ export class ApplicationsController {
   constructor(private readonly applicationsService: ApplicationsService) {}
 
   /** multipart/form-data: form fields + `cv` (PDF, max 10MB) */
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 10, ttl: minutes(1) } })
   @Post('events/:eventSlug/applications')
   @UseInterceptors(FileInterceptor('cv', cvUploadOptions))
   async create(

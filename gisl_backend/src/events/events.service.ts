@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Not, Repository } from 'typeorm';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { QueryEventsDto } from './dto/query-events.dto.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
@@ -27,16 +27,16 @@ export class EventsService {
     private readonly eventRepo: Repository<EventEntity>,
   ) { }
 
-  async findPublic(status = EventStatus.PUBLISHED): Promise<EventEntity[]> {
+  async findPublic(): Promise<EventEntity[]> {
     return this.eventRepo.find({
-      where: { status },
+      where: { status: EventStatus.PUBLISHED },
       order: { startDate: 'ASC' },
     });
   }
 
   async findPublicBySlug(slug: string): Promise<EventEntity> {
     const event = await this.eventRepo.findOne({
-      where: { slug: slug.toLowerCase() },
+      where: { slug: slug.toLowerCase(), status: Not(EventStatus.DRAFT) },
       relations: {
         packages: true,
         faqs: true,
@@ -64,7 +64,7 @@ export class EventsService {
     });
     if (!featured) {
       featured = await this.eventRepo.findOne({
-        where: { isFeatured: true },
+        where: { isFeatured: true, status: Not(EventStatus.DRAFT) },
         relations: { packages: true },
         order: { startDate: 'ASC' },
       });
@@ -78,6 +78,7 @@ export class EventsService {
     }
     if (!featured) {
       featured = await this.eventRepo.findOne({
+        where: { status: Not(EventStatus.DRAFT) },
         relations: { packages: true },
         order: { id: 'ASC' },
       });

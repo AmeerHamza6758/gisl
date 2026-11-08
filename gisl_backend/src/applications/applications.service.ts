@@ -21,6 +21,7 @@ import { StorageService } from '../common/storage/storage.service.js';
 import { isUniqueViolation } from '../common/utils/db-errors.js';
 import { Paginated, toPaginated, toSkipTake } from '../common/utils/paginate.js';
 import { EventsService } from '../events/events.service.js';
+import { EventStatus } from '../events/entities/event.entity.js';
 import { PackagesService } from '../packages/packages.service.js';
 import { StripeService } from '../payments/stripe.service.js';
 import { UserEntity } from '../auth/entities/user.entity.js';
@@ -105,6 +106,9 @@ export class ApplicationsService {
     this.assertDateOfBirthInPast(dto.dateOfBirth);
 
     const event = await this.eventsService.findPublicBySlug(eventSlug);
+    if (event.status !== EventStatus.PUBLISHED) {
+      throw new BadRequestException('Applications for this event are closed');
+    }
     if (event.applicationDeadline && new Date(event.applicationDeadline).getTime() < Date.now()) {
       throw new BadRequestException('Applications for this event are closed');
     }

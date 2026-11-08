@@ -11,9 +11,9 @@ export class TokenService {
   ) {}
 
   async generateTokens(payload: JwtPayload): Promise<Tokens> {
-    const accessSecret = this.configService.get<string>('jwt.secret') || 'default_jwt_secret';
+    const accessSecret = this.configService.getOrThrow<string>('jwt.secret');
     const accessExpiresIn = this.configService.get<string>('jwt.expiresIn') || '1d';
-    const refreshSecret = this.configService.get<string>('jwt.refreshSecret') || 'default_refresh_secret';
+    const refreshSecret = this.configService.getOrThrow<string>('jwt.refreshSecret');
     const refreshExpiresIn = this.configService.get<string>('jwt.refreshExpiresIn') || '7d';
 
     const [accessToken, refreshToken] = await Promise.all([
@@ -35,7 +35,7 @@ export class TokenService {
 
   async verifyAccessToken(token: string): Promise<JwtPayload> {
     try {
-      const secret = this.configService.get<string>('jwt.secret') || 'default_jwt_secret';
+      const secret = this.configService.getOrThrow<string>('jwt.secret');
       return await this.jwtService.verifyAsync<JwtPayload>(token, { secret });
     } catch {
       throw new UnauthorizedException('Invalid or expired access token');
@@ -44,7 +44,7 @@ export class TokenService {
 
   async verifyRefreshToken(token: string): Promise<JwtPayload> {
     try {
-      const secret = this.configService.get<string>('jwt.refreshSecret') || 'default_refresh_secret';
+      const secret = this.configService.getOrThrow<string>('jwt.refreshSecret');
       return await this.jwtService.verifyAsync<JwtPayload>(token, { secret });
     } catch {
       throw new UnauthorizedException('Invalid or expired refresh token');

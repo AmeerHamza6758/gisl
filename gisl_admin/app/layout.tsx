@@ -20,6 +20,7 @@ const montserrat = Montserrat({
 export const metadata: Metadata = {
   title: "GISL Admin Portal",
   description: "Global Institute for Sustainable Leadership - Administration Portal",
+  robots: { index: false, follow: false },
   icons: {
     icon: "/icons/favicon.svg",
     shortcut: "/icons/favicon.svg",

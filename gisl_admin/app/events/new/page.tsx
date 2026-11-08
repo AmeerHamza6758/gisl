@@ -109,7 +109,7 @@ export default function AddEventPage() {
       <div className="flex flex-col gap-6 w-full max-w-5xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Button
+            {/* <Button
               href="/events"
               variant="outline-gray"
               size="sm"
@@ -117,7 +117,7 @@ export default function AddEventPage() {
               icon={<ArrowLeftIcon size={16} />}
             >
               Back
-            </Button>
+            </Button> */}
             <div className="flex flex-col gap-0.5">
               <h2 className="font-montserrat font-semibold text-[26px] sm:text-[28px] leading-9 text-[#0B1F44]">
                 Create New Event

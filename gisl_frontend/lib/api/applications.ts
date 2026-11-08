@@ -38,14 +38,26 @@ export interface ApplicationCheckout {
   sessionId?: string | null;
 }
 
+export type PaymentStatus = "pending" | "succeeded" | "failed" | "refunded" | "partially_refunded";
+
+export type ApplicationStatusValue =
+  | "pending_payment"
+  | "submitted"
+  | "under_review"
+  | "approved"
+  | "rejected"
+  | "expired"
+  | "cancelled"
+  | "refunded";
+
 export interface ApplicationStatus {
   reference: string;
   eventSlug?: string;
   packageName: string;
   amount: number;
   currency: string;
-  paymentStatus: "UNPAID" | "PAID" | "FAILED" | "REFUNDED";
-  status: "PENDING_PAYMENT" | "SUBMITTED" | "ACCEPTED" | "REJECTED";
+  paymentStatus: PaymentStatus;
+  status: ApplicationStatusValue;
 }
 
 /** Saves the application (multipart: fields + `cv` PDF) and starts the Stripe payment */
@@ -102,7 +114,7 @@ export async function getApplicationStatusBySession(
   sessionId: string,
 ): Promise<ApplicationStatus & { email: string; fullName: string }> {
   const response = await http.get<ApplicationStatus & { email: string; fullName: string }>(
-    `applications/session/${sessionId}/status`,
+    `applications/session/${encodeURIComponent(sessionId)}/status`,
   );
   return response.data;
 }

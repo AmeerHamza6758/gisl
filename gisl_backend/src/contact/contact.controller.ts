@@ -10,6 +10,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { minutes, Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { ContactService } from './contact.service.js';
 import { CreateContactEnquiryDto } from './dto/create-contact-enquiry.dto.js';
 import { QueryContactEnquiriesDto } from './dto/query-contact-enquiries.dto.js';
@@ -23,6 +24,8 @@ export class ContactController {
   constructor(private readonly contactService: ContactService) {}
 
   /** Public: submitted by the website Contact Us form */
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: minutes(1) } })
   @Public()
   @Post()
   create(@Body() dto: CreateContactEnquiryDto) {
