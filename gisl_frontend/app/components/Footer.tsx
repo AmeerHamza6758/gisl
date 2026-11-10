@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ROUTES } from "@/lib/routes";
 import {
+  SITE_ADDRESS,
   SITE_EMAIL,
   SITE_PHONE_TEL,
   SITE_WHATSAPP,
@@ -75,11 +76,11 @@ export default function Footer() {
               </a>
               <div className="flex items-center gap-2">
                 <img src="/icons/clock.svg" alt="" height={16} width={16} />
-                <p className="text-sm text-white font-normal leading-5">Mon–Fri, 09:00–17:00 GMT</p>
+                <p className="text-sm text-white font-normal leading-5">Mon–Fri, 09:00–17:00 ET</p>
               </div>
               <div className="flex items-center gap-2">
                 <img src="/icons/location.svg" alt="" height={16} width={16} className="shrink-0" />
-                <p className="text-sm text-white font-normal leading-5">12941 NORTH FWY HOUSTON TX 77060-1240</p>
+                <p className="text-sm text-white font-normal leading-5">{SITE_ADDRESS}</p>
               </div>
             </div>
           </div>
@@ -95,9 +96,9 @@ export default function Footer() {
               <a href="https://www.facebook.com/share/14v3ShryXCk/?mibextid=wwXIfr" target="_blank" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
                 <img src="/icons/facebook.svg" alt="" className=" w-5 h-5" />
               </a>
-              <a href="#!" target="_blank" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+              {/* <a href="#!" target="_blank" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
                 <img src="/icons/youtube.svg" alt="" className=" w-5 h-5" />
-              </a>
+              </a> */}
             </div>
           </div>
         </div>

@@ -14,10 +14,9 @@ export const termsAndConditions: LegalDocumentContent = {
         {
           type: "list",
           items: [
-            `Global Institute of Sustainable Leadership (GISL) operates the website ${SITE_URL} ("Website").`,
+            `Global Institute of Sustainable Leadership (GISL) operates the website ${SITE_URL}.`,
             "GISL is committed to advancing sustainable development, leadership, education, research, and international cooperation.",
             "GISL reserves the right to update or modify these Terms and Conditions when necessary. Updated terms will be published on the official website.",
-            "The country of registration and applicable governing jurisdiction of GISL is [Insert Country and Jurisdiction].",
             "Any dispute arising from the use of GISL's website or services shall be subject to the applicable laws of the relevant jurisdiction.",
           ],
         },

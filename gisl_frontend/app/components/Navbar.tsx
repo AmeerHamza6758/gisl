@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Button from "./Button";
 import { ROUTES } from "@/lib/routes";
 
@@ -24,14 +24,34 @@ const navLinks: NavLink[] = [
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const closeMenu = () => setMobileMenuOpen(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) setMobileMenuOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   return (
-    <header className="absolute top-0 z-50 w-full bg-transparent pt-4 lg:pt-6">
+    <header ref={headerRef} className="absolute top-0 z-50 w-full bg-transparent pt-4 lg:pt-6">
       <div className="container-page">
         {/* Figma: 1200 × 76, padding 12/12/12/16 */}
         <nav className="flex items-center justify-between rounded-[var(--radius-md)] bg-[var(--color-bg-page)] py-3 pl-4 pr-3 shadow-[0px_8px_32px_rgba(11,31,68,0.12)]">
           {/* Logo */}
-          <Link href="/" className="h-[52px] w-[52px] shrink-0">
+          <Link href="/" onClick={closeMenu} className="h-[52px] w-[52px] shrink-0">
             <Image src={'/images/Logo.svg'} alt="GISL" width={52} height={52} />
           </Link>
 
@@ -44,7 +64,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             {/* Visibility on a wrapper: Button.css (unlayered) would override a `hidden` utility */}
             <div className="hidden sm:block">
-              <Button variant="primary" size="md" href={ROUTES.upcomingForums}>
+              <Button variant="primary" size="md" href={ROUTES.upcomingForums} onClick={closeMenu}>
                 Upcoming Forums
               </Button>
             </div>
@@ -75,8 +95,8 @@ export default function Navbar() {
             id="mobile-menu"
             className="mt-2 rounded-[var(--radius-md)] bg-[var(--color-bg-page)] p-3 shadow-[0px_8px_32px_rgba(11,31,68,0.12)] lg:hidden"
           >
-            <Suspense fallback={<NavLinks pathname={null} mobile onNavigate={() => setMobileMenuOpen(false)} />}>
-              <ActiveNavLinks mobile onNavigate={() => setMobileMenuOpen(false)} />
+            <Suspense fallback={<NavLinks pathname={null} mobile onNavigate={closeMenu} />}>
+              <ActiveNavLinks mobile onNavigate={closeMenu} />
             </Suspense>
             <div className="mt-3 sm:hidden">
               <Button
@@ -84,7 +104,7 @@ export default function Navbar() {
                 size="md"
                 className="w-full"
                 href={ROUTES.upcomingForums}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={closeMenu}
               >
                 Upcoming Forums
               </Button>
@@ -106,7 +126,6 @@ function ActiveNavLinks(props: NavLinksProps) {
 }
 
 function NavLinks({ pathname, mobile = false, onNavigate }: NavLinksProps & { pathname: string | null }) {
-  // Nested routes (e.g. /events/wsf-2027) keep their section highlighted
   const isActive = ({ href, activePath }: NavLink) => {
     if (pathname === null) return false;
     const path = activePath ?? href;

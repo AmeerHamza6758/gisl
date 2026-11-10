@@ -2,7 +2,7 @@
 
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import Button from "../Button";
-import { COUNTRIES } from "@/lib/countries";
+import CountryDropdown from "../ui/CountryDropdown";
 import {
   useContact,
   ENQUIRY_REASONS,
@@ -11,8 +11,6 @@ import {
 } from "@/hooks/useContact";
 import {
   CheckCircleIcon,
-  ChevronDownIcon,
-  GlobeIcon,
   MailIcon,
   ShieldCheckIcon,
   UserIcon,
@@ -169,30 +167,13 @@ export default function ContactForm() {
           </Field>
         </div>
 
-        <Field label="Country" htmlFor={fieldId("countryCode")} error={errors.countryCode}>
-          <div className={`${fieldBase} relative h-12 ${borderFor("countryCode")}`}>
-            <GlobeIcon className="shrink-0 text-[var(--color-text-muted)]" />
-            <select
-              id={fieldId("countryCode")}
-              autoComplete="country"
-              value={values.countryCode}
-              onChange={(e) => set("countryCode", e.target.value)}
-              className={`${controlBase} h-full cursor-pointer appearance-none pr-6 ${values.countryCode ? "" : "text-[var(--color-text-placeholder)]"
-                }`}
-              {...errorProps("countryCode")}
-            >
-              <option value="" disabled>
-                Select your country
-              </option>
-              {COUNTRIES.map((c) => (
-                <option key={c.code} value={c.code} className="text-[var(--color-primary-dark)]">
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <ChevronDownIcon className="pointer-events-none absolute right-4 text-[var(--color-text-muted)]" />
-          </div>
-        </Field>
+        <CountryDropdown
+          id={fieldId("countryCode")}
+          required
+          value={values.countryCode}
+          onChange={(val) => set("countryCode", val)}
+          error={errors.countryCode}
+        />
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 flex gap-1 text-sm font-medium leading-5 text-[var(--color-primary-dark)]">

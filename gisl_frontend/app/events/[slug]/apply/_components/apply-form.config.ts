@@ -1,7 +1,6 @@
 import * as countryCodes from "country-codes-list";
 import type { ReferralSource } from "@/lib/api/applications";
 import type { EventData } from "@/lib/api/events";
-import { COUNTRIES } from "@/lib/countries";
 import { formatLongDate } from "@/lib/format";
 import { SITE_EMAIL, SITE_PHONE_TEL, SITE_WHATSAPP, SITE_WHATSAPP_LINK } from "@/lib/site";
 
@@ -25,8 +24,6 @@ export const MOTIVATION_MIN_LENGTH = 20;
 export const MOTIVATION_MAX_LENGTH = 2000;
 
 export const VISIBLE_BENEFITS = 6;
-
-export const COUNTRY_OPTIONS = COUNTRIES.map((c) => ({ value: c.code, label: c.name }));
 
 export const REFERRAL_OPTIONS: { value: ReferralSource; label: string }[] = [
   { value: "SOCIAL_MEDIA", label: "Social Media (LinkedIn, Instagram, X)" },
@@ -84,5 +81,5 @@ export const DEFAULT_HELP: HelpContact = {
   phone: SITE_PHONE_TEL,
   whatsapp: SITE_WHATSAPP,
   whatsappLink: SITE_WHATSAPP_LINK,
-  hours: "Mon–Fri 09:00–17:00 GMT · reply within 24 hours",
+  hours: "Mon–Fri 09:00–17:00 ET · reply within 24 hours",
 };

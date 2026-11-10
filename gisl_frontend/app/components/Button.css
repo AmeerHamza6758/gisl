@@ -75,6 +75,37 @@
   height: 16px;
 }
 
+@media (max-width: 639px) {
+  .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .btn-xl {
+    padding: 16px 28px;
+    font-size: 16px;
+  }
+
+  .btn-xl .btn-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .btn-lg {
+    padding: 14px 24px;
+  }
+
+  .btn-lg .btn-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .btn-md {
+    padding: 12px 20px;
+  }
+}
+
 /* =============================================
    Variant: PRIMARY  (Highest emphasis)
    bg: yellow-500 · text: navy-900

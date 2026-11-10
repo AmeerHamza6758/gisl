@@ -17,4 +17,4 @@ export const SITE_WHATSAPP_LINK =
   process.env.NEXT_PUBLIC_SITE_WHATSAPP_LINK || "https://wa.me/19412934880";
 
 export const SITE_ADDRESS =
-  process.env.NEXT_PUBLIC_SITE_ADDRESS || "Delaware, United States";
+  process.env.NEXT_PUBLIC_SITE_ADDRESS || "7901 NW 3rd St, Pembroke Pines, Florida";

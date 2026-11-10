@@ -62,15 +62,15 @@ function SectionCard({ section, index }: { section: LegalSection; index: number 
     <section
       id={section.id}
       aria-labelledby={`${section.id}-title`}
-      className="scroll-mt-8 rounded-[var(--radius-lg)] border-2 border-[var(--color-border-subtle)] bg-white p-5 sm:p-6 md:p-8"
+      className="scroll-mt-8 rounded-[var(--radius-lg)] border-2 border-[var(--color-border-subtle)] bg-white p-4 sm:p-6 md:p-8"
     >
-      <header className="flex items-start gap-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-yellow-100)] font-montserrat text-base font-bold text-[var(--color-primary-dark)]">
+      <header className="flex items-start gap-3 sm:gap-4">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-yellow-100)] font-montserrat text-sm font-bold text-[var(--color-primary-dark)] sm:h-11 sm:w-11 sm:text-base">
           {sectionNumber(index)}
         </span>
         <h2
           id={`${section.id}-title`}
-          className="pt-1.5 font-montserrat text-xl font-bold leading-8 text-[var(--color-primary-dark)] md:text-2xl"
+          className="min-w-0 pt-1.5 font-montserrat text-lg font-bold leading-7 text-[var(--color-primary-dark)] sm:text-xl sm:leading-8 md:text-2xl"
         >
           {section.title}
         </h2>
@@ -94,8 +94,8 @@ export default function LegalDocument({ content }: { content: LegalDocumentConte
         lastUpdated={lastUpdated ?? "1 November 2026"}
       />
 
-      <section className="bg-[var(--color-bg-subtle)] py-16 lg:py-24">
-        <div className="container-page grid items-start gap-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-12">
+      <section className="bg-[var(--color-bg-subtle)] py-10 sm:py-16 lg:py-24">
+        <div className="container-page grid items-start gap-6 sm:gap-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-12">
           <aside className="flex flex-col gap-4 lg:sticky lg:top-8">
             <details className="group rounded-[var(--radius-lg)] border-2 border-[var(--color-border-subtle)] bg-white lg:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
@@ -122,7 +122,7 @@ export default function LegalDocument({ content }: { content: LegalDocumentConte
             </div> */}
           </aside>
 
-          <article className="flex min-w-0 flex-col gap-6">
+          <article className="flex min-w-0 flex-col gap-4 sm:gap-6">
             {sections.map((section, i) => (
               <SectionCard key={section.id} section={section} index={i} />
             ))}

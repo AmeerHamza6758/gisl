@@ -17,7 +17,7 @@ function ListBlock({ intro, items }: { intro?: string; items: string[] }) {
         {items.map((item) => (
           <li key={item} className="flex items-start gap-3 text-base leading-7 text-[var(--color-text-muted)]">
             <CheckCircleIcon size={20} className="mt-[4px] shrink-0 text-[var(--color-primary)]" />
-            <span>{item}</span>
+            <span className="min-w-0 wrap-anywhere">{item}</span>
           </li>
         ))}
       </ul>
@@ -102,7 +102,7 @@ export default function LegalBlocks({ blocks }: { blocks: LegalBlock[] }) {
     switch (block.type) {
       case "paragraph":
         return (
-          <p key={i} className="text-base leading-7 text-[var(--color-text-muted)]">
+          <p key={i} className="text-base leading-7 text-[var(--color-text-muted)] wrap-anywhere">
             {block.text}
           </p>
         );
@@ -110,7 +110,7 @@ export default function LegalBlocks({ blocks }: { blocks: LegalBlock[] }) {
         return (
           <p
             key={i}
-            className="rounded-r-[var(--radius-sm)] border-l-4 border-[var(--color-accent)] bg-[var(--color-yellow-50)] px-4 py-3 text-base font-medium leading-7 text-[var(--color-primary-dark)]"
+            className="rounded-r-[var(--radius-sm)] border-l-4 border-[var(--color-accent)] bg-[var(--color-yellow-50)] px-4 py-3 text-base font-medium leading-7 text-[var(--color-primary-dark)] wrap-anywhere"
           >
             {block.text}
           </p>

@@ -26,6 +26,7 @@ export interface DropdownProps {
   leftIcon?: React.ReactNode;
   className?: string;
   containerClassName?: string;
+  searchable?: boolean;
 }
 
 export const Dropdown: React.FC<DropdownProps> = ({
@@ -44,10 +45,12 @@ export const Dropdown: React.FC<DropdownProps> = ({
   helperText,
   className = "",
   containerClassName = "",
+  searchable = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const [internalValue, setInternalValue] = useState<string>(
-    defaultValue || ""
+    defaultValue || "",
   );
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -56,11 +59,27 @@ export const Dropdown: React.FC<DropdownProps> = ({
 
   // Normalize options into { label, value, disabled } objects
   const normalizedOptions: DropdownOption[] = options.map((opt) =>
-    typeof opt === "string" ? { label: opt, value: opt } : opt
+    typeof opt === "string" ? { label: opt, value: opt } : opt,
   );
 
   // Active value: controlled value takes precedence
   const activeValue = value !== undefined ? value : internalValue;
+
+  const search = query.trim().toLowerCase();
+  const visibleOptions = search
+    ? [
+        ...normalizedOptions.filter((opt) => opt.label.toLowerCase().startsWith(search)),
+        ...normalizedOptions.filter((opt) => {
+          const label = opt.label.toLowerCase();
+          return !label.startsWith(search) && label.includes(search);
+        }),
+      ]
+    : normalizedOptions;
+
+  const open = (initialQuery = "") => {
+    setQuery(initialQuery);
+    setIsOpen(true);
+  };
 
   // Close on outside click
   useEffect(() => {
@@ -95,20 +114,34 @@ export const Dropdown: React.FC<DropdownProps> = ({
 
   // Find currently selected option
   const selectedOption = normalizedOptions.find(
-    (opt) => opt.value === activeValue
+    (opt) => opt.value === activeValue,
   );
 
   // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
-    if (e.key === "Enter" || e.key === " ") {
+    if (searchable && e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
-      setIsOpen((prev) => !prev);
+      open(e.key);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (isOpen) setIsOpen(false);
+      else open();
     } else if (e.key === "Escape") {
       setIsOpen(false);
     } else if (e.key === "ArrowDown" && !isOpen) {
       e.preventDefault();
-      setIsOpen(true);
+      open();
+    }
+  };
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const first = visibleOptions.find((opt) => !opt.disabled);
+      if (first) handleSelect(first);
+    } else if (e.key === "Escape") {
+      setIsOpen(false);
     }
   };
 
@@ -143,20 +176,25 @@ export const Dropdown: React.FC<DropdownProps> = ({
         type="button"
         id={dropdownId}
         disabled={disabled}
-        onClick={() => !disabled && setIsOpen((prev) => !prev)}
+        onClick={() => {
+          if (disabled) return;
+          if (isOpen) setIsOpen(false);
+          else open();
+        }}
         onKeyDown={handleKeyDown}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         className={`
           w-full h-[50px] rounded-[12px] px-4 py-3 flex items-center justify-between gap-2
           bg-white outline-none transition-all duration-200 cursor-pointer select-none text-left
-          ${disabled
-            ? "bg-[#F4F6FA] text-[#9CA3AF] cursor-not-allowed border border-[#E5E7EB]"
-            : isOpen
-              ? "border-2 border-[#1E4FB8] p-[11px_15px]"
-              : error
-                ? "border-2 border-[#DC3545]"
-                : "border border-[#D1D5DB] hover:border-[#9CA3AF]"
+          ${
+            disabled
+              ? "bg-[#F4F6FA] text-[#9CA3AF] cursor-not-allowed border border-[#E5E7EB]"
+              : isOpen
+                ? "border-2 border-[#1E4FB8] p-[11px_15px]"
+                : error
+                  ? "border-2 border-[#DC3545]"
+                  : "border border-[#D1D5DB] hover:border-[#9CA3AF]"
           }
           ${className}
         `}
@@ -169,8 +207,9 @@ export const Dropdown: React.FC<DropdownProps> = ({
           )}
           {/* Selected Value / Placeholder */}
           <span
-            className={`truncate text-base leading-6 ${selectedOption ? "text-[#1A1A1A]" : "text-[#868D99]"
-              }`}
+            className={`truncate text-base leading-6 ${
+              selectedOption ? "text-[#1A1A1A]" : "text-[#868D99]"
+            }`}
           >
             {selectedOption ? selectedOption.label : placeholder}
           </span>
@@ -178,8 +217,9 @@ export const Dropdown: React.FC<DropdownProps> = ({
 
         {/* Chevron Icon */}
         <div
-          className={`w-5 h-5 flex items-center justify-center shrink-0 transition-transform duration-200 text-[#6B7280] ${isOpen ? "rotate-180" : ""
-            }`}
+          className={`w-5 h-5 flex items-center justify-center shrink-0 transition-transform duration-200 text-[#6B7280] ${
+            isOpen ? "rotate-180" : ""
+          }`}
           aria-hidden="true"
         >
           <svg
@@ -199,23 +239,37 @@ export const Dropdown: React.FC<DropdownProps> = ({
 
       {/* Menu Dropdown Popup */}
       {isOpen && !disabled && (
-        <ul
-          role="listbox"
-          tabIndex={-1}
+        <div
           className="
             absolute top-full mt-2 left-0 right-0 z-50
             w-full p-2 bg-white rounded-[12px]
             border border-[#D1D5DB] shadow-[0px_8px_24px_rgba(11,31,68,0.12)]
-            max-h-[260px] overflow-y-auto outline-none
           "
         >
-          {normalizedOptions.length === 0 ? (
+          {searchable && (
+            <input
+              type="text"
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
+              placeholder="Search..."
+              aria-label={label ? `Search ${label}` : "Search"}
+              className="mb-2 w-full h-[44px] rounded-[8px] border border-[#D1D5DB] px-3 text-base leading-6 text-[#1A1A1A] outline-none focus:border-[#1E4FB8]"
+            />
+          )}
+          <ul
+            role="listbox"
+            tabIndex={-1}
+            className="max-h-[260px] overflow-y-auto outline-none"
+          >
+          {visibleOptions.length === 0 ? (
             <li className="px-4 py-3 text-sm text-[#6B7280]">
-              No options available
+              {search ? "No matches found" : "No options available"}
             </li>
           ) : (
-            normalizedOptions.map((option) => {
-              const isSelected = option.value === internalValue;
+            visibleOptions.map((option) => {
+              const isSelected = option.value === activeValue;
 
               return (
                 <li
@@ -226,11 +280,12 @@ export const Dropdown: React.FC<DropdownProps> = ({
                   className={`
                     w-full h-[48px] px-4 py-3 flex items-center justify-between gap-2
                     text-base leading-6 cursor-pointer select-none transition-colors duration-150
-                    ${option.disabled
-                      ? "text-[#9CA3AF] cursor-not-allowed bg-transparent"
-                      : isSelected
-                        ? "bg-[#E6EEFC] text-[#1E4FB8] font-medium"
-                        : "text-[#1A1A1A] hover:bg-[#F4F6FA]"
+                    ${
+                      option.disabled
+                        ? "text-[#9CA3AF] cursor-not-allowed bg-transparent"
+                        : isSelected
+                          ? "bg-[#E6EEFC] text-[#1E4FB8] font-medium"
+                          : "text-[#1A1A1A] hover:bg-[#F4F6FA]"
                     }
                   `}
                 >
@@ -257,7 +312,8 @@ export const Dropdown: React.FC<DropdownProps> = ({
               );
             })
           )}
-        </ul>
+          </ul>
+        </div>
       )}
 
       {(error || helperText) && (

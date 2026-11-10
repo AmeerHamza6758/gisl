@@ -9,8 +9,6 @@ interface Goal {
     color: string;
 }
 
-const ICON_DIR = "/icons/17 Sustainable Development Goals";
-
 const goals: Goal[] = [
     {
         number: 1,
@@ -122,13 +120,6 @@ const goals: Goal[] = [
     }
 ];
 
-const iconSrc = (goal: Goal) => {
-    if (goal.number === 18 || goal.number === "" || goal.number === "18") {
-        return encodeURI(`${ICON_DIR}/SDG 18. logo (links to sdgs.un.org).svg`);
-    }
-    return encodeURI(`${ICON_DIR}/SDG ${goal.number} · ${goal.title}.svg`);
-};
-
 export default function SustainableGoals() {
     return (
 
@@ -144,11 +135,9 @@ export default function SustainableGoals() {
                     <h3 className="text-[30px] leading-[38px] sm:text-4xl lg:text-[44px] lg:leading-normal text-white font-montserrat font-bold">Aligned with the 17 Sustainable Development Goals</h3>
                 </div>
 
-                <p className="max-w-[420px] text-base text-white/72">WSF 2027 brings young leaders together around the global goals adopted by all UN
+                <p className="max-w-[420px] text-base text-white/72">GISL brings young leaders together around the global goals adopted by all UN
                     Member States in 2015 — from climate action to quality education and partnerships.</p>
             </div>
-            {/* w-full: auto margins would otherwise shrink-wrap this and collapse the % card widths */}
-            {/* 6 per row from lg: 18 cards = 3 full rows. xl: fixed 184px cards spaced evenly across 1200px (19.2px gaps) */}
             <div className="mx-auto flex w-full flex-wrap justify-center gap-4 lg:gap-x-4 lg:gap-y-6 xl:justify-between">
                 {goals.map((goal) => (
                     <FlipCard key={goal?.number || ''} goal={goal} />
@@ -188,7 +177,7 @@ function FlipCard({ goal }: { goal: Goal }) {
                 {/* Front Side */}
                 <div className="absolute inset-0 overflow-hidden rounded-xl [backface-visibility:hidden]">
                     <Image
-                        src={iconSrc(goal)}
+                        src={`/icons/sdg/sdg-${goal.number || 18}.svg`}
                         alt={goal.title}
                         fill
                         className="object-cover"

@@ -61,6 +61,7 @@ async function ApplyContent({ params, searchParams }: ApplyPageProps) {
     <>
       <ApplyHero
         slug={slug}
+        eventShortName={eventShortName}
         eventName={`Apply for ${eventShortName}`}
         eventSubtitle={eventSubtitle}
         packageType={pkg.badge}

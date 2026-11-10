@@ -71,11 +71,10 @@ export default async function Home() {
       label: "Of dialogue & workshops",
       value: durationDays ? `${durationDays} ${durationDays === 1 ? "Day" : "Days"}` : "",
     },
+    { label: activeEvent?.hostCountry ?? "", value: activeEvent?.hostCity ?? "" },
     { label: "Start date", value: formatShortDate(activeEvent?.startDate) },
     { label: "End date", value: formatShortDate(activeEvent?.endDate) },
-    { label: activeEvent?.hostCountry ?? "", value: activeEvent?.hostCity ?? "" },
   ].filter((stat) => stat.label && stat.value);
-  // Every published event (the API only returns PUBLISHED, sorted by start date) that hasn't finished
   const upcomingEvents = (allEvents ?? []).filter((event) => !hasEventEnded(event.endDate));
 
   return (
@@ -105,7 +104,7 @@ export default async function Home() {
 
             </div>
             {heroStats.length > 0 && (
-              <dl className="grid w-full grid-cols-2 gap-x-6 gap-y-5 sm:flex sm:w-auto sm:flex-wrap sm:items-start sm:gap-x-10">
+              <dl className="grid w-full grid-cols-2 gap-x-3 md:gap-x-6 gap-y-5 sm:flex sm:w-auto sm:flex-wrap sm:items-start sm:gap-x-10">
                 {heroStats.map((stat) => (
                   <div key={stat.label} className="flex flex-col-reverse gap-1">
                     <dt className="text-[12px] leading-4 tracking-[0.04em] text-white/60 uppercase">
@@ -227,6 +226,7 @@ export default async function Home() {
               <span className="text-sm font-medium tracking-wider uppercase text-[#1E4FB8]">
                 WHY CHOOSE GISL
               </span>
+              <div className="w-8 h-[2px] bg-[#B38600]"></div>
             </div>
 
             <h2 className="font-montserrat text-3xl sm:text-4xl text-[#0B1F44] font-bold text-center">
@@ -463,8 +463,6 @@ export default async function Home() {
         eventSlug={activeEvent?.slug}
         eventName={activeEvent?.shortName || activeEvent?.name}
       />
-      {/* 17 Goals */}
-
       <SustainableGoals />
 
 

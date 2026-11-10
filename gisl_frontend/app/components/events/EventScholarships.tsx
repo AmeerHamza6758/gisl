@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { getEventPackages, type EventPackage, type PackageIconType } from "@/lib/api/packages";
 import { formatPrice } from "@/lib/format";
@@ -137,11 +136,9 @@ function TierCard({ pkg, applyUrl }: { pkg: EventPackage; applyUrl: string }) {
             ))}
           </ul>
         </div>
-        <Link href={applyUrl} className="mt-auto block">
-          <Button className="w-full" variant="outline-dark" size="lg">
-            Apply Now
-          </Button>
-        </Link>
+        <Button href={applyUrl} className="mt-auto w-full" variant="outline-dark" size="lg">
+          Apply Now
+        </Button>
       </div>
     </div>
   );

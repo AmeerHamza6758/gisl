@@ -4,6 +4,7 @@ import { ROUTES } from "@/lib/routes";
 
 export interface ApplyHeroProps {
   slug?: string;
+  eventShortName?: string;
   eventName?: string;
   eventSubtitle?: string;
   packageType?: string;
@@ -12,6 +13,7 @@ export interface ApplyHeroProps {
 
 export default function ApplyHero({
   slug,
+  eventShortName,
   eventName,
   eventSubtitle,
   packageType,
@@ -32,37 +34,13 @@ export default function ApplyHero({
     >
       <div className="container-page flex flex-col gap-6">
 
-        {/* Top Row: Back Button + Breadcrumb */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          {/* Back Button */}
-          <Link
-            href={`/events/${slug}`}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.12] border-2 border-white/[0.24] text-white hover:bg-white/[0.18] transition-colors"
-          >
-            <svg
-              className="w-4 h-4 shrink-0 text-[#FFC107]"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="#FFC107"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M10 12L6 8L10 4" />
-            </svg>
-            <span className="font-chivo text-sm font-medium leading-5">
-              Back to WSF 2027
-            </span>
-          </Link>
-
-          {/* Breadcrumb */}
           <div className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.08] border-2 border-white/16 text-xs text-white/72">
             <Link
               href={`/events/${slug}`}
               className="hover:text-white transition-colors"
             >
-              WSF 2027
+              {eventShortName}
             </Link>
 
             <svg
@@ -99,7 +77,6 @@ export default function ApplyHero({
           </div>
         </div>
 
-        {/* Heading & Subtitle */}
         <div className="flex flex-col gap-2">
           <h1 className="font-montserrat text-3xl sm:text-4xl lg:text-[56px] font-bold text-white leading-tight lg:leading-[64px]">
             {eventName}
@@ -110,10 +87,8 @@ export default function ApplyHero({
           </p>
         </div>
 
-        {/* Steps Progress Indicator */}
         <div className="flex flex-wrap items-center gap-2 pt-1">
 
-          {/* Step 1: Choose package (Completed) — goes back to the packages section */}
           <Link
             href={ROUTES.eventPackages(slug)}
             title="Choose a different package"

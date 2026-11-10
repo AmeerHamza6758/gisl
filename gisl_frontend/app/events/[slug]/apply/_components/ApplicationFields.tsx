@@ -2,20 +2,20 @@
 
 import Link from "next/link";
 import Checkbox from "@/app/components/ui/Checkbox";
+import CountryDropdown from "@/app/components/ui/CountryDropdown";
 import Dropdown from "@/app/components/ui/Dropdown";
 import Input from "@/app/components/ui/Input";
 import Textarea from "@/app/components/ui/Textarea";
 import type { ReferralSource } from "@/lib/api/applications";
 import { ROUTES } from "@/lib/routes";
 import {
-  COUNTRY_OPTIONS,
   MOTIVATION_MAX_LENGTH,
   phoneCodes,
   REFERRAL_OPTIONS,
 } from "./apply-form.config";
 import CvUpload from "./CvUpload";
 import FormSection, { SectionDivider } from "./FormSection";
-import { BriefcaseIcon, BuildingIcon, GlobeIcon, MailIcon, UserIcon } from "./icons";
+import { BriefcaseIcon, BuildingIcon, MailIcon, UserIcon } from "./icons";
 import type { ApplyFormState } from "./useApplyForm";
 
 const fieldIcon = "text-[#6B7280]";
@@ -94,16 +94,12 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
               </div>
             }
           />
-          <Dropdown
+          <CountryDropdown
             id="countryCode"
-            label="Country"
             required
-            placeholder="Select your country"
-            options={COUNTRY_OPTIONS}
             value={values.countryCode}
             onChange={(val) => setField("countryCode", val)}
             error={errors.countryCode}
-            leftIcon={<GlobeIcon className={fieldIcon} />}
           />
         </div>
 
