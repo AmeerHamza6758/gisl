@@ -35,7 +35,7 @@ export class RefundEntity {
   @Column({ type: 'int' })
   paymentId: number;
 
-  @ManyToOne(() => PaymentEntity, (p) => p.refunds, { onDelete: 'RESTRICT' })
+  @ManyToOne(() => PaymentEntity, (p) => p.refunds, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'paymentId', foreignKeyConstraintName: 'FK_refunds_payment' })
   payment?: Relation<PaymentEntity>;
 

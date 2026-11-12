@@ -1,31 +1,37 @@
 import http from "./http";
 import { ENDPOINTS } from "./endpoint";
 
-/** Values of "How did you hear about us?" — must match the backend ReferralSource enum */
-export type ReferralSource =
-  | "SOCIAL_MEDIA"
-  | "UNIVERSITY"
-  | "PEER_REFERRAL"
-  | "ONLINE_SEARCH"
-  | "NEWSLETTER"
-  | "PARTNER_ORGANIZATION"
-  | "OTHER";
+export type Gender = "MALE" | "FEMALE" | "OTHER" | "PREFER_NOT_TO_SAY";
+
+export type ForumModule =
+  | "CLIMATE_ENERGY_CITIES"
+  | "AI_TECH_INNOVATION"
+  | "BUSINESS_GREEN_ECONOMY"
+  | "YOUTH_LEADERSHIP_COOPERATION";
 
 /** Apply form fields, named exactly like the backend's CreateApplicationDto */
 export interface ApplicationFormValues {
-  fullName: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phoneCode: string;
   phoneNumber: string;
-  /** ISO 3166-1 alpha-2 */
-  countryCode: string;
   /** YYYY-MM-DD */
   dateOfBirth: string;
-  educationOrJob: string;
-  organization: string;
-  motivation: string;
-  referralSource: ReferralSource | "";
+  gender: Gender | "";
+  nationalityCode: string;
+  /** ISO 3166-1 alpha-2 */
+  countryCode: string;
+  professionalIntro: string;
+  contributionPlan: string;
+  forumModule: ForumModule | "";
   consents: boolean;
+}
+
+export interface ApplicationFiles {
+  profilePhoto: File;
+  passport: File;
+  cv: File;
 }
 
 /** Returned when the application is saved; `clientSecret` confirms the card payment */
@@ -60,16 +66,18 @@ export interface ApplicationStatus {
   status: ApplicationStatusValue;
 }
 
-/** Saves the application (multipart: fields + `cv` PDF) and starts the Stripe payment */
+/** Saves the application (multipart: fields + documents) and starts the Stripe payment */
 export async function createApplication(
   eventSlug: string,
   packageSlug: string,
   values: ApplicationFormValues,
-  cv: File,
+  files: ApplicationFiles,
+  includeQuestions: boolean,
 ): Promise<ApplicationCheckout> {
   const body = new FormData();
   body.append("packageSlug", packageSlug);
-  body.append("fullName", values.fullName.trim());
+  body.append("firstName", values.firstName.trim());
+  body.append("lastName", values.lastName.trim());
   body.append("email", values.email.trim());
   body.append("phoneCode", values.phoneCode.trim());
 
@@ -79,16 +87,21 @@ export async function createApplication(
     : `${values.phoneCode} ${rawNumber}`.trim();
   body.append("phoneNumber", joinedPhoneNumber);
 
-  body.append("countryCode", values.countryCode.trim());
   body.append("dateOfBirth", values.dateOfBirth.trim());
-  body.append("educationOrJob", values.educationOrJob.trim());
-  body.append("organization", values.organization.trim());
-  body.append("motivation", values.motivation.trim());
-  body.append("referralSource", values.referralSource);
+  body.append("gender", values.gender);
+  body.append("nationalityCode", values.nationalityCode.trim());
+  body.append("countryCode", values.countryCode.trim());
 
-  const isConsented = Boolean(values.consents || (values as unknown as { privacyAccepted?: boolean }).privacyAccepted);
-  body.append("consents", String(isConsented));
-  body.append("cv", cv);
+  if (includeQuestions) {
+    body.append("professionalIntro", values.professionalIntro.trim());
+    body.append("contributionPlan", values.contributionPlan.trim());
+    body.append("forumModule", values.forumModule);
+  }
+
+  body.append("consents", String(values.consents));
+  body.append("profilePhoto", files.profilePhoto);
+  body.append("passport", files.passport);
+  body.append("cv", files.cv);
 
   const response = await http.post<ApplicationCheckout>(
     ENDPOINTS.APPLICATIONS.CREATE(eventSlug),

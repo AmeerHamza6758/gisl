@@ -1,5 +1,5 @@
 import * as countryCodes from "country-codes-list";
-import type { ReferralSource } from "@/lib/api/applications";
+import type { ApplicationFiles, ForumModule, Gender } from "@/lib/api/applications";
 import type { EventData } from "@/lib/api/events";
 import { formatLongDate } from "@/lib/format";
 import { SITE_EMAIL, SITE_PHONE_TEL, SITE_WHATSAPP, SITE_WHATSAPP_LINK } from "@/lib/site";
@@ -19,21 +19,68 @@ export interface HelpContact {
   hours: string;
 }
 
-export const CV_MAX_SIZE_BYTES = 10 * 1024 * 1024;
-export const MOTIVATION_MIN_LENGTH = 20;
-export const MOTIVATION_MAX_LENGTH = 2000;
+const MB = 1024 * 1024;
+
+export const ANSWER_MIN_LENGTH = 50;
+export const ANSWER_MAX_LENGTH = 2000;
 
 export const VISIBLE_BENEFITS = 6;
 
-export const REFERRAL_OPTIONS: { value: ReferralSource; label: string }[] = [
-  { value: "SOCIAL_MEDIA", label: "Social Media (LinkedIn, Instagram, X)" },
-  { value: "UNIVERSITY", label: "University or Professor Recommendation" },
-  { value: "PEER_REFERRAL", label: "Colleague or Peer Referral" },
-  { value: "ONLINE_SEARCH", label: "Online Search (Google)" },
-  { value: "NEWSLETTER", label: "Email Newsletter" },
-  { value: "PARTNER_ORGANIZATION", label: "Partner Organization" },
+export const GENDER_OPTIONS: { value: Gender; label: string }[] = [
+  { value: "MALE", label: "Male" },
+  { value: "FEMALE", label: "Female" },
   { value: "OTHER", label: "Other" },
+  { value: "PREFER_NOT_TO_SAY", label: "Prefer not to say" },
 ];
+
+export const FORUM_MODULE_OPTIONS: { value: ForumModule; label: string }[] = [
+  { value: "CLIMATE_ENERGY_CITIES", label: "01. Climate Action, Green Energy & Sustainable Cities" },
+  { value: "AI_TECH_INNOVATION", label: "02. AI, Technology & Innovation for Sustainability" },
+  { value: "BUSINESS_GREEN_ECONOMY", label: "03. Sustainable Business, Green Economy & Resource Security" },
+  { value: "YOUTH_LEADERSHIP_COOPERATION", label: "04. Youth Leadership, Global Cooperation & Sustainable Development" },
+];
+
+export type DocumentField = keyof ApplicationFiles;
+
+export interface DocumentRule {
+  label: string;
+  hint: string;
+  accept: string;
+  extensions: string[];
+  mimeTypes: string[];
+  maxBytes: number;
+  formatsText: string;
+}
+
+export const DOCUMENT_RULES: Record<DocumentField, DocumentRule> = {
+  profilePhoto: {
+    label: "Profile photo",
+    hint: "A clear, recent photo of your face",
+    accept: ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp",
+    extensions: [".jpg", ".jpeg", ".png", ".webp"],
+    mimeTypes: ["image/jpeg", "image/png", "image/webp"],
+    maxBytes: 5 * MB,
+    formatsText: "JPG, PNG or WebP · max 5MB",
+  },
+  passport: {
+    label: "Passport picture",
+    hint: "The photo page of your passport",
+    accept: ".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf",
+    extensions: [".jpg", ".jpeg", ".png", ".pdf"],
+    mimeTypes: ["image/jpeg", "image/png", "application/pdf"],
+    maxBytes: 5 * MB,
+    formatsText: "JPG, PNG or PDF · max 5MB",
+  },
+  cv: {
+    label: "Resume / CV",
+    hint: "Your latest resume",
+    accept: ".pdf,application/pdf",
+    extensions: [".pdf"],
+    mimeTypes: ["application/pdf"],
+    maxBytes: 10 * MB,
+    formatsText: "PDF only · max 10MB",
+  },
+};
 
 export const phoneCodes = Array.from(
   new Map(

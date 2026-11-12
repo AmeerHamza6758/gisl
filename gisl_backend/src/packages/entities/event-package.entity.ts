@@ -75,6 +75,9 @@ export class EventPackageEntity {
   @Column({ type: 'boolean', default: false })
   isFeatured: boolean;
 
+  @Column({ type: 'boolean', default: false })
+  requiresQuestions: boolean;
+
   @Column({ type: 'int', default: 0 })
   order: number;
 

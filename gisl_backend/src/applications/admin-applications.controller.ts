@@ -15,7 +15,7 @@ import type { Response } from 'express';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { UserEntity } from '../auth/entities/user.entity.js';
-import { ApplicationsService } from './applications.service.js';
+import { ApplicationsService, type ApplicationDocument } from './applications.service.js';
 import { QueryApplicationsDto } from './dto/query-applications.dto.js';
 import { UpdateApplicationStatusDto } from './dto/update-application-status.dto.js';
 
@@ -45,25 +45,32 @@ export class AdminApplicationsController {
     return this.applicationsService.findOne(id);
   }
 
-  /** `?inline=true` renders the PDF in the browser (view); otherwise it downloads */
+  /** `?inline=true` renders the file in the browser (view); otherwise it downloads */
   @Get(':id/cv')
-  async getCv(
+  getCv(
     @Param('id', ParseIntPipe) id: number,
     @Query('inline') inline: string | undefined,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const result = await this.applicationsService.getCv(id);
-    if (result.url) {
-      return res.redirect(result.url);
-    }
-    if (result.stream) {
-      res.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
-      return new StreamableFile(result.stream, {
-        type: 'application/pdf',
-        length: result.length,
-        disposition: `${inline === 'true' ? 'inline' : 'attachment'}; filename="${result.fileName}"`,
-      });
-    }
+    return this.sendDocument(id, 'cv', inline, res);
+  }
+
+  @Get(':id/photo')
+  getPhoto(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('inline') inline: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.sendDocument(id, 'photo', inline, res);
+  }
+
+  @Get(':id/passport')
+  getPassport(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('inline') inline: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.sendDocument(id, 'passport', inline, res);
   }
 
   @Patch(':id/status')
@@ -94,5 +101,23 @@ export class AdminApplicationsController {
   async syncStripe(@Param('id', ParseIntPipe) id: number) {
     const data = await this.applicationsService.syncStripeStatus(id);
     return { message: 'Application synced with Stripe', data };
+  }
+
+  private async sendDocument(
+    id: number,
+    document: ApplicationDocument,
+    inline: string | undefined,
+    res: Response,
+  ) {
+    const result = await this.applicationsService.getDocument(id, document);
+    if (result.url) {
+      return res.redirect(result.url);
+    }
+    res.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' });
+    return new StreamableFile(result.stream!, {
+      type: result.contentType,
+      length: result.length,
+      disposition: `${inline === 'true' ? 'inline' : 'attachment'}; filename="${result.fileName}"`,
+    });
   }
 }

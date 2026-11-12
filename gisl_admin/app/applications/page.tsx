@@ -131,8 +131,8 @@ function ApplicationsContent() {
     refundApplication,
     syncStripe,
     exportCsv,
-    downloadCv,
-    viewCv,
+    downloadDocument,
+    viewDocument,
   } = useApplicationsAdmin(query);
 
   const { events } = useEventsAdmin();
@@ -404,7 +404,7 @@ function ApplicationsContent() {
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <RowActions
                           applicantName={app.fullName}
-                          onViewCv={() => void viewCv(app)}
+                          onViewCv={() => void viewDocument(app, "cv")}
                           onViewDetails={() => setSelected(app)}
                         />
                       </td>
@@ -430,10 +430,10 @@ function ApplicationsContent() {
       {selected && (
         <ApplicationDrawer
           application={selected}
-          countryName={nameOf(selected.countryCode)}
+          countryName={nameOf}
           onClose={() => setSelected(null)}
-          onDownloadCv={() => void downloadCv(selected)}
-          onViewCv={() => void viewCv(selected)}
+          onDownloadDocument={(document) => void downloadDocument(selected, document)}
+          onViewDocument={(document) => void viewDocument(selected, document)}
           onUpdateStatus={(status) => void handleUpdateStatus(selected, status)}
           onRefund={(reason) => void handleRefund(selected, reason)}
           onSyncStripe={() => void handleSyncStripe(selected)}

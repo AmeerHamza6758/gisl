@@ -28,16 +28,26 @@ export enum ApplicationStatus {
   REFUNDED = 'refunded',
 }
 
-/** "How did you hear about us?" options on the apply form */
-export enum ReferralSource {
-  SOCIAL_MEDIA = 'SOCIAL_MEDIA',
-  UNIVERSITY = 'UNIVERSITY',
-  PEER_REFERRAL = 'PEER_REFERRAL',
-  ONLINE_SEARCH = 'ONLINE_SEARCH',
-  NEWSLETTER = 'NEWSLETTER',
-  PARTNER_ORGANIZATION = 'PARTNER_ORGANIZATION',
+export enum Gender {
+  MALE = 'MALE',
+  FEMALE = 'FEMALE',
   OTHER = 'OTHER',
+  PREFER_NOT_TO_SAY = 'PREFER_NOT_TO_SAY',
 }
+
+export enum ForumModule {
+  CLIMATE_ENERGY_CITIES = 'CLIMATE_ENERGY_CITIES',
+  AI_TECH_INNOVATION = 'AI_TECH_INNOVATION',
+  BUSINESS_GREEN_ECONOMY = 'BUSINESS_GREEN_ECONOMY',
+  YOUTH_LEADERSHIP_COOPERATION = 'YOUTH_LEADERSHIP_COOPERATION',
+}
+
+export const FORUM_MODULE_LABELS: Record<ForumModule, string> = {
+  [ForumModule.CLIMATE_ENERGY_CITIES]: 'Climate Action, Green Energy & Sustainable Cities',
+  [ForumModule.AI_TECH_INNOVATION]: 'AI, Technology & Innovation for Sustainability',
+  [ForumModule.BUSINESS_GREEN_ECONOMY]: 'Sustainable Business, Green Economy & Resource Security',
+  [ForumModule.YOUTH_LEADERSHIP_COOPERATION]: 'Youth Leadership, Global Cooperation & Sustainable Development',
+};
 
 @Entity({ name: 'applications' })
 @Index('IDX_applications_event_email', ['eventId', 'email'])
@@ -60,7 +70,7 @@ export class ApplicationEntity {
   applicantId: number;
 
   @ManyToOne(() => ApplicantEntity, (applicant) => applicant.applications, {
-    onDelete: 'RESTRICT',
+    onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'applicantId', foreignKeyConstraintName: 'FK_applications_applicant' })
   applicant?: Relation<ApplicantEntity>;
@@ -87,6 +97,12 @@ export class ApplicationEntity {
   @JoinColumn({ name: 'packageId', foreignKeyConstraintName: 'FK_applications_package' })
   package?: Relation<EventPackageEntity>;
 
+  @Column({ type: 'varchar', length: 60, nullable: true, default: null })
+  firstName: string | null;
+
+  @Column({ type: 'varchar', length: 60, nullable: true, default: null })
+  lastName: string | null;
+
   @Column({ type: 'varchar', length: 120 })
   fullName: string;
 
@@ -99,23 +115,32 @@ export class ApplicationEntity {
   @Column({ type: 'varchar', length: 2 })
   countryCode: string;
 
+  @Column({ type: 'varchar', length: 2, nullable: true, default: null })
+  nationalityCode: string | null;
+
   @Column({ type: 'date' })
   dateOfBirth: string;
 
-  @Column({ type: 'varchar', length: 150 })
-  educationOrJob: string;
-
-  @Column({ type: 'varchar', length: 200 })
-  organization: string;
-
-  @Column({ type: 'text' })
-  motivation: string;
-
-  @Column({ type: 'enum', enum: ReferralSource, default: ReferralSource.OTHER })
-  referralSource: ReferralSource;
+  @Column({ type: 'enum', enum: Gender, nullable: true, default: null })
+  gender: Gender | null;
 
   @Column({ type: 'varchar', length: 1024, nullable: true, default: null })
   resumeLink: string | null;
+
+  @Column({ type: 'varchar', length: 1024, nullable: true, default: null })
+  profilePhotoKey: string | null;
+
+  @Column({ type: 'varchar', length: 1024, nullable: true, default: null })
+  passportKey: string | null;
+
+  @Column({ type: 'text', nullable: true, default: null })
+  professionalIntro: string | null;
+
+  @Column({ type: 'text', nullable: true, default: null })
+  contributionPlan: string | null;
+
+  @Column({ type: 'enum', enum: ForumModule, nullable: true, default: null })
+  forumModule: ForumModule | null;
 
   get cvUrl(): string | null {
     return this.resumeLink;

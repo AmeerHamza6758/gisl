@@ -6,24 +6,38 @@ import CountryDropdown from "@/app/components/ui/CountryDropdown";
 import Dropdown from "@/app/components/ui/Dropdown";
 import Input from "@/app/components/ui/Input";
 import Textarea from "@/app/components/ui/Textarea";
-import type { ReferralSource } from "@/lib/api/applications";
+import type { ForumModule, Gender } from "@/lib/api/applications";
 import { ROUTES } from "@/lib/routes";
 import {
-  MOTIVATION_MAX_LENGTH,
+  ANSWER_MAX_LENGTH,
+  DOCUMENT_RULES,
+  FORUM_MODULE_OPTIONS,
+  GENDER_OPTIONS,
   phoneCodes,
-  REFERRAL_OPTIONS,
+  type DocumentField,
 } from "./apply-form.config";
-import CvUpload from "./CvUpload";
+import DocumentUpload from "./DocumentUpload";
 import FormSection, { SectionDivider } from "./FormSection";
-import { BriefcaseIcon, BuildingIcon, MailIcon, UserIcon } from "./icons";
+import { MailIcon, UserIcon } from "./icons";
 import type { ApplyFormState } from "./useApplyForm";
 
 const fieldIcon = "text-[#6B7280]";
 
-/** Card 1 of the apply page: applicant details, CV and consent (sections 1–5) */
+/** Card 1 of the apply page: personal details, documents, questions and consent */
 export default function ApplicationFields({ form }: { form: ApplyFormState }) {
-  const { values, errors, cv, setField, selectCv, removeCv } = form;
+  const { values, errors, documents, requiresQuestions, setField, selectDocument, removeDocument } = form;
   const today = new Date().toISOString().slice(0, 10);
+
+  const documentUpload = (field: DocumentField) => (
+    <DocumentUpload
+      id={field}
+      rule={DOCUMENT_RULES[field]}
+      file={documents[field]}
+      error={errors[field]}
+      onSelect={(file) => selectDocument(field, file)}
+      onRemove={() => removeDocument(field)}
+    />
+  );
 
   return (
     <div className="w-full bg-white border-2 border-[#E6EEFC] rounded-[20px] p-6 sm:p-8 shadow-[0px_12px_32px_rgba(11,31,68,0.08)] flex flex-col items-start gap-8">
@@ -36,24 +50,39 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
         </p>
       </div>
 
-      <FormSection number={1} title="Personal details" description="Tell us who you are.">
+      <FormSection number={1} title="Personal information" description="Tell us who you are.">
         <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
-            id="fullName"
-            label="Full name"
+            id="firstName"
+            label="First name"
             required
-            autoComplete="name"
-            maxLength={120}
-            placeholder="Enter your full name"
-            value={values.fullName}
-            onChange={(e) => setField("fullName", e.target.value)}
-            error={errors.fullName}
+            autoComplete="given-name"
+            maxLength={60}
+            placeholder="Enter your first name"
+            value={values.firstName}
+            onChange={(e) => setField("firstName", e.target.value)}
+            error={errors.firstName}
             leftIcon={<UserIcon className={fieldIcon} />}
           />
           <Input
+            id="lastName"
+            label="Last name"
+            required
+            autoComplete="family-name"
+            maxLength={60}
+            placeholder="Enter your last name"
+            value={values.lastName}
+            onChange={(e) => setField("lastName", e.target.value)}
+            error={errors.lastName}
+            leftIcon={<UserIcon className={fieldIcon} />}
+          />
+        </div>
+
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Input
             id="email"
             type="email"
-            label="Email"
+            label="Email address"
             required
             autoComplete="email"
             maxLength={254}
@@ -63,13 +92,10 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
             error={errors.email}
             leftIcon={<MailIcon className={fieldIcon} />}
           />
-        </div>
-
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
             id="phoneNumber"
             type="tel"
-            label="Phone / WhatsApp"
+            label="Phone number"
             required
             autoComplete="tel-national"
             maxLength={20}
@@ -94,16 +120,9 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
               </div>
             }
           />
-          <CountryDropdown
-            id="countryCode"
-            required
-            value={values.countryCode}
-            onChange={(val) => setField("countryCode", val)}
-            error={errors.countryCode}
-          />
         </div>
 
-        <div className="w-full">
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
             id="dateOfBirth"
             type="date"
@@ -115,108 +134,138 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
             onChange={(e) => setField("dateOfBirth", e.target.value)}
             error={errors.dateOfBirth}
           />
+          <Dropdown
+            id="gender"
+            label="Gender"
+            required
+            placeholder="Select your gender"
+            options={GENDER_OPTIONS}
+            value={values.gender}
+            onChange={(val) => setField("gender", val as Gender)}
+            error={errors.gender}
+          />
         </div>
-      </FormSection>
 
-      <SectionDivider />
-
-      <FormSection number={2} title="Education & work" description="Your current studies or role.">
         <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input
-            id="educationOrJob"
-            label="Education or job"
+          <CountryDropdown
+            id="nationalityCode"
+            label="Nationality"
+            placeholder="Select your nationality"
             required
-            maxLength={150}
-            placeholder="e.g. MSc student or Policy analyst"
-            value={values.educationOrJob}
-            onChange={(e) => setField("educationOrJob", e.target.value)}
-            error={errors.educationOrJob}
-            leftIcon={<BriefcaseIcon className={fieldIcon} />}
+            value={values.nationalityCode}
+            onChange={(val) => setField("nationalityCode", val)}
+            error={errors.nationalityCode}
           />
-          <Input
-            id="organization"
-            label="University or organization"
+          <CountryDropdown
+            id="countryCode"
+            label="Country of residence"
+            placeholder="Select your country of residence"
             required
-            autoComplete="organization"
-            maxLength={200}
-            placeholder="Name of your university or organization"
-            value={values.organization}
-            onChange={(e) => setField("organization", e.target.value)}
-            error={errors.organization}
-            leftIcon={<BuildingIcon className={fieldIcon} />}
+            value={values.countryCode}
+            onChange={(val) => setField("countryCode", val)}
+            error={errors.countryCode}
           />
         </div>
       </FormSection>
 
       <SectionDivider />
 
-      <FormSection number={3} title="Your motivation" description="A short answer is enough.">
-        <div className="w-full">
-          <Textarea
-            id="motivation"
-            label="Why do you want to attend?"
-            required
-            maxLength={MOTIVATION_MAX_LENGTH}
-            placeholder="Share what you hope to learn, contribute and take back to your community…"
-            value={values.motivation}
-            onChange={(e) => setField("motivation", e.target.value)}
-            helperText="Keep it short — a few sentences."
-            error={errors.motivation}
-            showCharCount={false}
-            rows={4}
-          />
+      <FormSection
+        number={2}
+        title="Documents"
+        description="Uploaded securely and only visible to the GISL review team."
+      >
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+          {documentUpload("profilePhoto")}
+          {documentUpload("passport")}
         </div>
+        {documentUpload("cv")}
       </FormSection>
+
+      {requiresQuestions && (
+        <>
+          <SectionDivider />
+
+          <FormSection
+            number={3}
+            title="Application questions"
+            description="Help the selection committee get to know you."
+          >
+            <div className="w-full">
+              <Textarea
+                id="professionalIntro"
+                label="Please provide a brief professional introduction, highlighting your background, experience, key skills, and notable achievements."
+                required
+                maxLength={ANSWER_MAX_LENGTH}
+                placeholder="Your background, experience, key skills and notable achievements…"
+                value={values.professionalIntro}
+                onChange={(e) => setField("professionalIntro", e.target.value)}
+                error={errors.professionalIntro}
+                showCharCount={false}
+                rows={5}
+              />
+            </div>
+
+            <div className="w-full">
+              <Textarea
+                id="contributionPlan"
+                label="How would you contribute your knowledge, experience, or ideas to the discussions at the World Sustainability Forum?"
+                required
+                maxLength={ANSWER_MAX_LENGTH}
+                placeholder="The perspectives, expertise or ideas you would bring to the forum…"
+                value={values.contributionPlan}
+                onChange={(e) => setField("contributionPlan", e.target.value)}
+                error={errors.contributionPlan}
+                showCharCount={false}
+                rows={5}
+              />
+            </div>
+
+            <Dropdown
+              id="forumModule"
+              label="Which of the following forum modules best matches your interests and professional or academic background?"
+              required
+              placeholder="Select one module"
+              options={FORUM_MODULE_OPTIONS}
+              value={values.forumModule}
+              onChange={(val) => setField("forumModule", val as ForumModule)}
+              helperText="Please select the one module you are most interested in."
+              error={errors.forumModule}
+            />
+          </FormSection>
+        </>
+      )}
 
       <SectionDivider />
 
-      <FormSection number={4} title="CV" description="Upload your latest CV.">
-        <CvUpload file={cv} error={errors.cv} onSelect={selectCv} onRemove={removeCv} />
-      </FormSection>
-
-      <SectionDivider />
-
-      <div className="w-full flex flex-col items-start gap-4">
-        <Dropdown
-          id="referralSource"
-          label="How did you hear about us?"
-          required
-          placeholder="Select an option"
-          options={REFERRAL_OPTIONS}
-          value={values.referralSource}
-          onChange={(val) => setField("referralSource", val as ReferralSource)}
-          error={errors.referralSource}
+      <div className="w-full pt-2">
+        <Checkbox
+          id="consents"
+          checked={values.consents}
+          onChange={(e) => setField("consents", e.target.checked)}
+          error={errors.consents}
+          label={
+            <span className="font-chivo text-sm text-[#1A1A1A] leading-5">
+              I agree to the{" "}
+              <Link
+                href={ROUTES.privacyPolicy}
+                target="_blank"
+                className="text-[#1E4FB8] underline hover:text-[#163c8c]"
+              >
+                Privacy Policy
+              </Link>{" "}
+              and{" "}
+              <Link
+                href={ROUTES.refundPolicy}
+                target="_blank"
+                className="text-[#1E4FB8] underline hover:text-[#163c8c]"
+              >
+                Refund &amp; Cancellation Policy
+              </Link>
+              .<span className="text-[#DC2626] font-bold ml-1">*</span>
+            </span>
+          }
         />
-
-        <div className="w-full pt-2">
-          <Checkbox
-            id="consents"
-            checked={values.consents}
-            onChange={(e) => setField("consents", e.target.checked)}
-            error={errors.consents}
-            label={
-              <span className="font-chivo text-sm text-[#1A1A1A] leading-5">
-                I agree to the{" "}
-                <Link
-                  href={ROUTES.privacyPolicy}
-                  target="_blank"
-                  className="text-[#1E4FB8] underline hover:text-[#163c8c]"
-                >
-                  Privacy Policy
-                </Link>{" "}
-                and{" "}
-                <Link
-                  href={ROUTES.refundPolicy}
-                  target="_blank"
-                  className="text-[#1E4FB8] underline hover:text-[#163c8c]"
-                >
-                  Refund &amp; Cancellation Policy
-                </Link>
-                .<span className="text-[#DC2626] font-bold ml-1">*</span>
-              </span>
-            }
-          />
-        </div>
       </div>
     </div>
   );

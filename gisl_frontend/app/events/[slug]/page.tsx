@@ -96,8 +96,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
       <EventExperience />
       <EventThemes />
-      <EventScholarships slug={slug} eventShortName={event?.shortName} />
-      <TimerCounter
+       <TimerCounter
         deadline={event?.applicationDeadline ?? ""}
         eventDates={eventDates}
         location={locationLabel}
@@ -105,6 +104,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         eventSlug={slug}
         eventName={event?.shortName || event?.name}
       />
+      <EventScholarships slug={slug} eventShortName={event?.shortName} />
+     
       <JoinGisl eventSlug={slug} />
       <Faqs
         eventId={event?.id}

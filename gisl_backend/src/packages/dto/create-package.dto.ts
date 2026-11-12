@@ -91,6 +91,10 @@ export class CreatePackageDto {
   @IsOptional()
   isFeatured?: boolean;
 
+  @IsBoolean()
+  @IsOptional()
+  requiresQuestions?: boolean;
+
   @IsInt()
   @Min(0)
   @IsOptional()

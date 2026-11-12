@@ -216,6 +216,15 @@ export default async function Home() {
 
       {/* Whoe We are */}
       <WhoWeAre />
+       {/* Counter */}
+      <TimerCounter
+        deadline={activeEvent?.applicationDeadline}
+        eventDates={eventDates}
+        location={locationLabel}
+        description={activeEvent?.resultsNotice ?? undefined}
+        eventSlug={activeEvent?.slug}
+        eventName={activeEvent?.shortName || activeEvent?.name}
+      />
       {/* Why choose GISL */}
       <section className="bg-white py-16 sm:py-20 lg:py-24">
         <div className="container-page flex flex-col items-center gap-12">
@@ -454,15 +463,7 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Counter */}
-      <TimerCounter
-        deadline={activeEvent?.applicationDeadline}
-        eventDates={eventDates}
-        location={locationLabel}
-        description={activeEvent?.resultsNotice ?? undefined}
-        eventSlug={activeEvent?.slug}
-        eventName={activeEvent?.shortName || activeEvent?.name}
-      />
+     
       <SustainableGoals />
 
 
@@ -506,7 +507,7 @@ export default async function Home() {
         </div>
 
       </section>
-      <JoinGisl />
+      <JoinGisl eventSlug={activeEvent?.slug} />
       {/* FAQ */}
       <Faqs />
     </main >

@@ -5,14 +5,20 @@ import {
   Param,
   Post,
   Query,
-  UploadedFile,
+  UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { minutes, Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { ApplicationsService } from './applications.service.js';
-import { assertValidCv, cvUploadOptions, type CvFile } from './cv-upload.js';
+import {
+  applicationFileFields,
+  applicationUploadOptions,
+  validateApplicationFiles,
+  type ApplicationFileField,
+  type UploadedDocument,
+} from './application-files.js';
 import { ApplicationStatusQueryDto } from './dto/application-status-query.dto.js';
 import { CreateApplicationDto } from './dto/create-application.dto.js';
 
@@ -21,20 +27,20 @@ import { CreateApplicationDto } from './dto/create-application.dto.js';
 export class ApplicationsController {
   constructor(private readonly applicationsService: ApplicationsService) {}
 
-  /** multipart/form-data: form fields + `cv` (PDF, max 10MB) */
+  /** multipart/form-data: form fields + `profilePhoto`, `passport` and `cv` */
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 10, ttl: minutes(1) } })
   @Post('events/:eventSlug/applications')
-  @UseInterceptors(FileInterceptor('cv', cvUploadOptions))
+  @UseInterceptors(FileFieldsInterceptor(applicationFileFields, applicationUploadOptions))
   async create(
     @Param('eventSlug') eventSlug: string,
     @Body() dto: CreateApplicationDto,
-    @UploadedFile() cv: CvFile | undefined,
+    @UploadedFiles() files: Partial<Record<ApplicationFileField, UploadedDocument[]>> | undefined,
   ) {
     const data = await this.applicationsService.create(
       eventSlug.toLowerCase(),
       dto,
-      assertValidCv(cv),
+      validateApplicationFiles(files),
     );
     return { message: 'Application saved. Complete the payment to submit it.', data };
   }

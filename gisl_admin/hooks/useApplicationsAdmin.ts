@@ -29,6 +29,22 @@ export type PaymentStatus =
   | "FAILED"
   | "REFUNDED";
 
+export type Gender = "MALE" | "FEMALE" | "OTHER" | "PREFER_NOT_TO_SAY";
+
+export type ForumModule =
+  | "CLIMATE_ENERGY_CITIES"
+  | "AI_TECH_INNOVATION"
+  | "BUSINESS_GREEN_ECONOMY"
+  | "YOUTH_LEADERSHIP_COOPERATION";
+
+export type ApplicationDocument = "cv" | "photo" | "passport";
+
+export const DOCUMENT_LABELS: Record<ApplicationDocument, string> = {
+  cv: "Resume",
+  photo: "Profile photo",
+  passport: "Passport",
+};
+
 /** Statuses an admin can set */
 export type ReviewStatus = "submitted" | "under_review" | "approved" | "rejected";
 
@@ -38,17 +54,21 @@ export interface Application {
   eventSlug: string;
   packageId: number;
   package: Pick<EventPackage, "id" | "slug" | "badge"> & Partial<EventPackage>;
+  firstName: string | null;
+  lastName: string | null;
   fullName: string;
   email: string;
-  /** Full international number as saved by the backend, e.g. "+92 3011110793" */
   phoneNumber: string;
   countryCode: string;
+  nationalityCode: string | null;
   dateOfBirth: string;
-  educationOrJob: string;
-  organization: string;
-  motivation: string;
-  referralSource: string;
-  cvOriginalName: string;
+  gender: Gender | null;
+  resumeLink: string | null;
+  profilePhotoKey: string | null;
+  passportKey: string | null;
+  professionalIntro: string | null;
+  contributionPlan: string | null;
+  forumModule: ForumModule | null;
   consents: boolean;
   /** Fee in minor units (cents) at the time of applying */
   priceMinorAtApply: number;
@@ -80,6 +100,13 @@ interface Paginated<T> {
   limit: number;
   totalPages: number;
 }
+
+const EXTENSIONS: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
 
 const EMPTY_PAGE: Paginated<Application> = { items: [], total: 0, page: 1, limit: 10, totalPages: 1 };
 
@@ -171,33 +198,38 @@ export function useApplicationsAdmin(query: ApplicationsQuery) {
     }
   };
 
-  const downloadCv = async (application: Pick<Application, "id" | "reference">) => {
+  const fetchDocument = (id: number, document: ApplicationDocument, inline = false) =>
+    http.get<Blob>(ENDPOINTS.ADMIN_APPLICATIONS.DOCUMENT(id, document), {
+      params: inline ? { inline: true } : undefined,
+      responseType: "blob",
+    });
+
+  const downloadDocument = async (
+    application: Pick<Application, "id" | "reference">,
+    document: ApplicationDocument,
+  ) => {
     try {
-      const res = await http.get<Blob>(ENDPOINTS.ADMIN_APPLICATIONS.CV(application.id), {
-        responseType: "blob",
-      });
-      saveBlob(res.data, `${application.reference}-CV.pdf`);
+      const res = await fetchDocument(application.id, document);
+      const extension = EXTENSIONS[res.data.type] ?? "pdf";
+      saveBlob(res.data, `${application.reference}-${DOCUMENT_LABELS[document].replace(/\s+/g, "-")}.${extension}`);
     } catch (err) {
-      toaster.error(errorMessage(err, "Failed to download CV"));
+      toaster.error(errorMessage(err, `Failed to download ${DOCUMENT_LABELS[document].toLowerCase()}`));
     }
   };
 
-  /** The CV route needs the auth header, so fetch it as a blob and open that in a new tab */
-  const viewCv = async (application: Pick<Application, "id">) => {
+  /** Document routes need the auth header, so fetch as a blob and open that in a new tab */
+  const viewDocument = async (application: Pick<Application, "id">, document: ApplicationDocument) => {
     // Opened before the request so the popup isn't blocked after the await
     const tab = window.open("", "_blank");
     try {
-      const res = await http.get<Blob>(ENDPOINTS.ADMIN_APPLICATIONS.CV(application.id), {
-        params: { inline: true },
-        responseType: "blob",
-      });
-      const url = URL.createObjectURL(new Blob([res.data], { type: "application/pdf" }));
+      const res = await fetchDocument(application.id, document, true);
+      const url = URL.createObjectURL(res.data);
       if (tab) tab.location.href = url;
       else window.open(url, "_blank");
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (err) {
       tab?.close();
-      toaster.error(errorMessage(err, "Failed to open CV"));
+      toaster.error(errorMessage(err, `Failed to open ${DOCUMENT_LABELS[document].toLowerCase()}`));
     }
   };
 
@@ -209,7 +241,7 @@ export function useApplicationsAdmin(query: ApplicationsQuery) {
     refundApplication,
     syncStripe,
     exportCsv,
-    downloadCv,
-    viewCv,
+    downloadDocument,
+    viewDocument,
   };
 }

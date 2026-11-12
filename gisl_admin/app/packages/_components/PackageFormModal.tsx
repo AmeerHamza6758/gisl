@@ -52,6 +52,7 @@ export default function PackageFormModal({
     iconType: initial?.iconType ?? ("TICKET" as PackageIconType),
     order: initial?.order ?? nextOrder,
     isFeatured: initial?.isFeatured ?? false,
+    requiresQuestions: initial?.requiresQuestions ?? false,
     isActive: initial?.isActive ?? true,
   });
   const [error, setError] = useState<string | null>(null);
@@ -100,6 +101,7 @@ export default function PackageFormModal({
         iconType: form.iconType,
         order: Number(form.order) || 0,
         isFeatured: form.isFeatured,
+        requiresQuestions: form.requiresQuestions,
         isActive: form.isActive,
       });
       onClose();
@@ -279,6 +281,12 @@ export default function PackageFormModal({
               label="Active (open for applications)"
               checked={form.isActive}
               onChange={(v) => set("isActive", v)}
+            />
+            <Toggle
+              id="requiresQuestions"
+              label="Show application questions (Fully Funded)"
+              checked={form.requiresQuestions}
+              onChange={(v) => set("requiresQuestions", v)}
             />
           </div>
 

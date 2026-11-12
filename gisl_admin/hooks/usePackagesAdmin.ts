@@ -22,6 +22,7 @@ export interface EventPackage {
   features: string[];
   iconType: PackageIconType;
   isFeatured: boolean;
+  requiresQuestions: boolean;
   order: number;
   isActive: boolean;
   createdAt: string;
@@ -46,6 +47,7 @@ export interface PackagePayload {
   features: string[];
   iconType: PackageIconType;
   isFeatured: boolean;
+  requiresQuestions: boolean;
   order: number;
   isActive: boolean;
   eventSlug?: string;

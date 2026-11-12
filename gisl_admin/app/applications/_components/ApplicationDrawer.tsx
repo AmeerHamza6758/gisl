@@ -2,38 +2,49 @@
 
 import { useState, type ReactNode } from "react";
 import Button from "@/components/ui/Button";
-import type { Application, ReviewStatus } from "@/hooks/useApplicationsAdmin";
+import {
+  DOCUMENT_LABELS,
+  type Application,
+  type ApplicationDocument,
+  type ForumModule,
+  type Gender,
+  type ReviewStatus,
+} from "@/hooks/useApplicationsAdmin";
 import { formatDate, formatPrice } from "@/lib/format";
 import { APPLICATION_STATUS, PAYMENT_STATUS, StatusBadge } from "./StatusBadge";
 
 interface ApplicationDrawerProps {
   application: Application;
-  countryName: string;
+  countryName: (code: string) => string;
   onClose: () => void;
-  onDownloadCv: () => void;
-  onViewCv: () => void;
+  onDownloadDocument: (document: ApplicationDocument) => void;
+  onViewDocument: (document: ApplicationDocument) => void;
   onUpdateStatus: (status: ReviewStatus) => Promise<boolean | void> | void;
   onRefund: (reason: string) => Promise<boolean | void> | void;
   onSyncStripe: () => Promise<boolean | void> | void;
 }
 
-const REFERRAL_LABELS: Record<string, string> = {
-  SOCIAL_MEDIA: "Social media",
-  UNIVERSITY: "University or professor",
-  PEER_REFERRAL: "Colleague or peer",
-  ONLINE_SEARCH: "Online search",
-  NEWSLETTER: "Email newsletter",
-  PARTNER_ORGANIZATION: "Partner organization",
+const GENDER_LABELS: Record<Gender, string> = {
+  MALE: "Male",
+  FEMALE: "Female",
   OTHER: "Other",
+  PREFER_NOT_TO_SAY: "Prefer not to say",
 };
 
-/** Full application details with CV download, review actions, Stripe sync, and refund workflow */
+const FORUM_MODULE_LABELS: Record<ForumModule, string> = {
+  CLIMATE_ENERGY_CITIES: "01. Climate Action, Green Energy & Sustainable Cities",
+  AI_TECH_INNOVATION: "02. AI, Technology & Innovation for Sustainability",
+  BUSINESS_GREEN_ECONOMY: "03. Sustainable Business, Green Economy & Resource Security",
+  YOUTH_LEADERSHIP_COOPERATION: "04. Youth Leadership, Global Cooperation & Sustainable Development",
+};
+
+/** Full application details with document downloads, review actions, Stripe sync, and refund workflow */
 export default function ApplicationDrawer({
   application: a,
   countryName,
   onClose,
-  onDownloadCv,
-  onViewCv,
+  onDownloadDocument,
+  onViewDocument,
   onUpdateStatus,
   onRefund,
   onSyncStripe,
@@ -57,6 +68,12 @@ export default function ApplicationDrawer({
     a.status === "refunded";
 
   const canReview = isPaid && !isRefunded;
+  const hasAnswers = Boolean(a.professionalIntro || a.contributionPlan || a.forumModule);
+  const documents: { type: ApplicationDocument; present: boolean }[] = [
+    { type: "photo", present: Boolean(a.profilePhotoKey) },
+    { type: "passport", present: Boolean(a.passportKey) },
+    { type: "cv", present: Boolean(a.resumeLink) },
+  ];
   const canRefund = isPaid && !isRefunded;
 
   const handleStatusChange = async (status: ReviewStatus) => {
@@ -165,7 +182,8 @@ export default function ApplicationDrawer({
 
           {/* Applicant Profile */}
           <Section title="Applicant Profile">
-            <Row label="Full Name">{a.fullName}</Row>
+            <Row label="First name">{a.firstName || "—"}</Row>
+            <Row label="Last name">{a.lastName || "—"}</Row>
             <Row label="Email">
               <a href={`mailto:${a.email}`} className="text-[#1E4FB8] hover:underline break-all">
                 {a.email}
@@ -181,38 +199,46 @@ export default function ApplicationDrawer({
                 {a.phoneNumber}
               </a>
             </Row>
-            <Row label="Country">{countryName}</Row>
             <Row label="Date of birth">{formatDate(a.dateOfBirth)}</Row>
-            <Row label="Education / Job">{a.educationOrJob || "—"}</Row>
-            <Row label="Organization">{a.organization || "—"}</Row>
-            <Row label="Heard about us">{REFERRAL_LABELS[a.referralSource] ?? a.referralSource}</Row>
+            <Row label="Gender">{a.gender ? GENDER_LABELS[a.gender] : "—"}</Row>
+            <Row label="Nationality">{a.nationalityCode ? countryName(a.nationalityCode) : "—"}</Row>
+            <Row label="Country of residence">{countryName(a.countryCode)}</Row>
           </Section>
 
-          {/* Motivation */}
-          <Section title="Statement of Motivation">
-            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#1A1A1A] leading-relaxed whitespace-pre-wrap text-[13px]">
-              {a.motivation || "No statement provided."}
-            </div>
-          </Section>
+          {hasAnswers && (
+            <Section title="Application Questions">
+              <Answer question="Professional introduction">{a.professionalIntro}</Answer>
+              <Answer question="Contribution to the forum">{a.contributionPlan}</Answer>
+              <Row label="Forum module">{a.forumModule ? FORUM_MODULE_LABELS[a.forumModule] : "—"}</Row>
+            </Section>
+          )}
 
-          {/* CV Document */}
-          <Section title="CV / Resume">
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-[#E2E8F0] bg-white gap-4">
-              <div className="flex items-center gap-3 min-w-0">
-                <svg className="w-6 h-6 text-[#1E4FB8] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <span className="text-[#1A1A1A] text-sm truncate font-medium">{a.cvOriginalName}</span>
+          <Section title="Documents">
+            {documents.map(({ type, present }) => (
+              <div
+                key={type}
+                className="flex items-center justify-between p-3.5 rounded-xl border border-[#E2E8F0] bg-white gap-4"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <svg className="w-6 h-6 text-[#1E4FB8] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span className="text-[#1A1A1A] text-sm truncate font-medium">{DOCUMENT_LABELS[type]}</span>
+                </div>
+                {present ? (
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button type="button" variant="outline" size="sm" showIcon={false} onClick={() => onViewDocument(type)}>
+                      View
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" showIcon={false} onClick={() => onDownloadDocument(type)}>
+                      Download
+                    </Button>
+                  </div>
+                ) : (
+                  <span className="text-xs text-[#94A3B8] shrink-0">Not provided</span>
+                )}
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <Button type="button" variant="outline" size="sm" showIcon={false} onClick={onViewCv}>
-                  View CV
-                </Button>
-                <Button type="button" variant="outline" size="sm" showIcon={false} onClick={onDownloadCv}>
-                  Download
-                </Button>
-              </div>
-            </div>
+            ))}
           </Section>
         </div>
 
@@ -350,6 +376,17 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
     <div className="grid grid-cols-[140px_1fr] gap-3 items-baseline">
       <span className="text-[#6B7280] font-normal text-xs">{label}</span>
       <span className="text-[#1A1A1A] font-medium text-sm min-w-0">{children}</span>
+    </div>
+  );
+}
+
+function Answer({ question, children }: { question: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[#6B7280] font-normal text-xs">{question}</span>
+      <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#1A1A1A] leading-relaxed whitespace-pre-wrap text-[13px]">
+        {children || "—"}
+      </div>
     </div>
   );
 }

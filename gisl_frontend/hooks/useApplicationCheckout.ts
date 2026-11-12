@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   createApplication,
+  type ApplicationFiles,
   type ApplicationFormValues,
   type ApplicationStatus,
 } from "@/lib/api/applications";
@@ -14,7 +15,7 @@ export interface CheckoutResult extends ApplicationStatus {
 
 /**
  * Apply + pay workflow:
- * 1. Submits application details and CV to backend
+ * 1. Submits application details and documents to backend
  * 2. Redirects applicant smoothly to Stripe's official Hosted Checkout screen
  */
 export function useApplicationCheckout(eventSlug: string, packageSlug: string) {
@@ -24,13 +25,17 @@ export function useApplicationCheckout(eventSlug: string, packageSlug: string) {
 
   const isReady = true;
 
-  const submit = async (values: ApplicationFormValues, cv: File): Promise<void> => {
+  const submit = async (
+    values: ApplicationFormValues,
+    files: ApplicationFiles,
+    includeQuestions: boolean,
+  ): Promise<void> => {
     setIsSubmitting(true);
     setError(null);
 
     try {
       // Save application & generate Stripe Hosted Checkout Session
-      const checkout = await createApplication(eventSlug, packageSlug, values, cv);
+      const checkout = await createApplication(eventSlug, packageSlug, values, files, includeQuestions);
 
       // Navigate to Stripe's secure hosted payment portal
       if (checkout.checkoutUrl) {

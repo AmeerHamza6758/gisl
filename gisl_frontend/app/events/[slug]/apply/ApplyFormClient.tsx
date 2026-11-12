@@ -33,7 +33,8 @@ export default function ApplyFormClient({
   helpContact = DEFAULT_HELP,
 }: ApplyFormClientProps) {
   const router = useRouter();
-  const form = useApplyForm();
+  const requiresQuestions = Boolean(pkg.requiresQuestions);
+  const form = useApplyForm(requiresQuestions);
   const checkout = useApplicationCheckout(slug, pkg.slug);
   const amountLabel = formatPrice(pkg.price, pkg.currency);
   const feeTitle = `${pkg.badge} · ${pkg.priceNote ?? "Fee"}`;
@@ -47,17 +48,15 @@ export default function ApplyFormClient({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const values = form.validateAll();
-    if (!values || !form.cv) {
+    const result = form.validateAll();
+    if (result.invalidField) {
       // Bring first validation error into view
-      requestAnimationFrame(() =>
-        document
-          .querySelector('[aria-invalid="true"], .text-\\[\\#DC2626\\]')
-          ?.scrollIntoView({ behavior: "smooth", block: "center" }),
-      );
+      const field = document.getElementById(result.invalidField);
+      const target = field && field.offsetParent === null ? field.parentElement : field;
+      target?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    await checkout.submit(values, form.cv);
+    await checkout.submit(result.values, result.files, requiresQuestions);
   };
 
   return (

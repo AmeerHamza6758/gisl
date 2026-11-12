@@ -178,6 +178,14 @@ function PackageIcon({ type, color = "#0B1F44" }: { type?: PackageIconType; colo
           <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
         </svg>
       );
+    case "PRESENTATION":
+      return (
+        <svg {...common}>
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <line x1="8" y1="21" x2="16" y2="21" />
+          <line x1="12" y1="17" x2="12" y2="21" />
+        </svg>
+      );
     case "MAIL":
       return (
         <svg {...common}>

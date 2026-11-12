@@ -30,7 +30,7 @@ export class PaymentEntity {
   @Column({ type: 'int' })
   applicationId: number;
 
-  @ManyToOne(() => ApplicationEntity, (app) => app.payments, { onDelete: 'RESTRICT' })
+  @ManyToOne(() => ApplicationEntity, (app) => app.payments, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'applicationId', foreignKeyConstraintName: 'FK_payments_application' })
   application?: Relation<ApplicationEntity>;
 

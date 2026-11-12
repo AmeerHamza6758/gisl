@@ -27,7 +27,11 @@ import { StripeService } from '../payments/stripe.service.js';
 import { UserEntity } from '../auth/entities/user.entity.js';
 import { toApplicationsCsv } from './applications-csv.js';
 import { ApplicationNotificationsService } from './application-notifications.service.js';
-import type { CvFile } from './cv-upload.js';
+import {
+  contentTypeForKey,
+  type ApplicationFileField,
+  type ValidatedDocument,
+} from './application-files.js';
 import { CreateApplicationDto } from './dto/create-application.dto.js';
 import { QueryApplicationsDto } from './dto/query-applications.dto.js';
 import { UpdateApplicationStatusDto } from './dto/update-application-status.dto.js';
@@ -70,7 +74,18 @@ export interface ApplicationPublicStatus {
   status: ApplicationStatus;
 }
 
-const CV_FOLDER = 'cv';
+const DOCUMENT_FOLDERS: Record<ApplicationFileField, string> = {
+  cv: 'cv',
+  profilePhoto: 'profile-photos',
+  passport: 'passports',
+};
+
+export type ApplicationDocument = 'cv' | 'photo' | 'passport';
+const DOCUMENT_COLUMNS = {
+  cv: { column: 'resumeLink', label: 'Resume' },
+  photo: { column: 'profilePhotoKey', label: 'Profile-Photo' },
+  passport: { column: 'passportKey', label: 'Passport' },
+} as const;
 const EXPORT_LIMIT = 10_000;
 const REFERENCE_ATTEMPTS = 5;
 
@@ -101,7 +116,7 @@ export class ApplicationsService {
   async create(
     eventSlug: string,
     dto: CreateApplicationDto,
-    cv?: CvFile,
+    files: Record<ApplicationFileField, ValidatedDocument>,
   ): Promise<ApplicationCheckout> {
     this.assertDateOfBirthInPast(dto.dateOfBirth);
 
@@ -113,6 +128,7 @@ export class ApplicationsService {
       throw new BadRequestException('Applications for this event are closed');
     }
     const pkg = await this.packagesService.getPurchasable(eventSlug, dto.packageSlug);
+    const answers = this.resolveAnswers(dto, pkg.requiresQuestions);
     const normalizedEmail = dto.email.toLowerCase().trim();
 
     // 1. Check existing applications for this event + email
@@ -137,6 +153,10 @@ export class ApplicationsService {
       (a) => a.status === ApplicationStatus.PENDING_PAYMENT,
     )?.id;
 
+    const firstName = dto.firstName.trim();
+    const lastName = dto.lastName.trim();
+    const fullName = `${firstName} ${lastName}`.trim();
+
     const fullPhone = dto.phoneNumber.startsWith('+')
       ? dto.phoneNumber.trim()
       : dto.phoneCode
@@ -150,26 +170,14 @@ export class ApplicationsService {
       applicant = await this.applicantRepository.save(
         this.applicantRepository.create({
           email: normalizedEmail,
-          fullName: dto.fullName.trim(),
+          fullName,
           phoneNumber: fullPhone,
         }),
       );
     }
 
-    let resumeLink: string | null = dto.resumeLink?.trim() || null;
-    let storedKey: string | null = null;
-    if (cv) {
-      const stored = await this.storage.save(cv.buffer, {
-        folder: CV_FOLDER,
-        extension: 'pdf',
-        contentType: 'application/pdf',
-        visibility: 'private',
-      });
-      storedKey = stored.key;
-      resumeLink = stored.key;
-    }
-
-    let resumeLinked = false;
+    const storedKeys = await this.storeDocuments(files);
+    let documentsLinked = false;
 
     try {
       const application = pendingId
@@ -180,21 +188,30 @@ export class ApplicationsService {
           reference: '',
         });
 
+      const replacedKeys = [
+        application.resumeLink,
+        application.profilePhotoKey,
+        application.passportKey,
+      ].filter((key): key is string => Boolean(key) && !/^https?:\/\//.test(key as string));
+
       Object.assign(application, {
         applicantId: applicant.id,
         eventId: event.id,
         packageId: pkg.id,
-        fullName: dto.fullName.trim(),
+        firstName,
+        lastName,
+        fullName,
         email: normalizedEmail,
         phoneNumber: fullPhone,
-        countryCode: dto.countryCode,
         dateOfBirth: dto.dateOfBirth,
-        educationOrJob: dto.educationOrJob.trim(),
-        organization: dto.organization.trim(),
-        motivation: dto.motivation.trim(),
-        referralSource: dto.referralSource,
-        resumeLink,
-        consents: Boolean(dto.consents),
+        gender: dto.gender,
+        nationalityCode: dto.nationalityCode,
+        countryCode: dto.countryCode,
+        resumeLink: storedKeys.cv,
+        profilePhotoKey: storedKeys.profilePhoto,
+        passportKey: storedKeys.passport,
+        ...answers,
+        consents: dto.consents === true,
         priceMinorAtApply: pkg.price,
         currency: pkg.currency,
         status: ApplicationStatus.PENDING_PAYMENT,
@@ -202,7 +219,8 @@ export class ApplicationsService {
       });
 
       const saved = await this.saveWithUniqueReference(application, event.slug);
-      resumeLinked = true;
+      documentsLinked = true;
+      await Promise.all(replacedKeys.map((key) => this.storage.delete(key)));
 
       await this.statusLogRepository.save(
         this.statusLogRepository.create({
@@ -286,7 +304,9 @@ export class ApplicationsService {
         clientSecret,
       };
     } catch (error) {
-      if (!resumeLinked && storedKey) await this.storage.delete(storedKey);
+      if (!documentsLinked) {
+        await Promise.all(Object.values(storedKeys).map((key) => this.storage.delete(key)));
+      }
       throw error;
     }
   }
@@ -355,7 +375,6 @@ export class ApplicationsService {
   }
 
   /* ================= Stripe Webhook Handler ================= */
-
 
   async handleStripeEvent(event: Stripe.Event): Promise<void> {
     const existing = await this.webhookEventRepository.findOne({
@@ -920,25 +939,32 @@ export class ApplicationsService {
     return refund;
   }
 
-  async getCv(id: number): Promise<{ stream?: Readable; length?: number; fileName: string; url?: string }> {
+  async getDocument(
+    id: number,
+    document: ApplicationDocument,
+  ): Promise<{ stream?: Readable; length?: number; contentType: string; fileName: string; url?: string }> {
+    const { column, label } = DOCUMENT_COLUMNS[document];
     const application = await this.applicationRepository.findOne({
       where: { id },
-      select: { id: true, reference: true, resumeLink: true },
+      select: { id: true, reference: true, [column]: true },
     });
-    if (!application || !application.resumeLink) {
-      throw new NotFoundException(`Resume or CV not found for application ${id}`);
+    const key = application?.[column];
+    if (!application || !key) {
+      throw new NotFoundException(`${label.replace('-', ' ')} not found for application ${id}`);
     }
-    if (application.resumeLink.startsWith('http://') || application.resumeLink.startsWith('https://')) {
-      return {
-        url: application.resumeLink,
-        fileName: `${application.reference}-Resume.pdf`,
-      };
+
+    if (/^https?:\/\//.test(key)) {
+      return { url: key, contentType: 'application/pdf', fileName: `${application.reference}-${label}.pdf` };
     }
-    const file = await this.storage.read(application.resumeLink);
+
+    const contentType = contentTypeForKey(key);
+    const extension = key.split('.').pop() ?? 'bin';
+    const file = await this.storage.read(key);
     return {
       stream: file.stream,
       length: file.contentLength,
-      fileName: `${application.reference}-Resume.pdf`,
+      contentType,
+      fileName: `${application.reference}-${label}.${extension}`,
     };
   }
 
@@ -1010,6 +1036,56 @@ export class ApplicationsService {
       }
     }
     throw new ConflictException('Could not generate an application reference');
+  }
+
+  private async storeDocuments(
+    files: Record<ApplicationFileField, ValidatedDocument>,
+  ): Promise<Record<ApplicationFileField, string>> {
+    const fields = Object.keys(files) as ApplicationFileField[];
+    const results = await Promise.allSettled(
+      fields.map((field) =>
+        this.storage.save(files[field].buffer, {
+          folder: DOCUMENT_FOLDERS[field],
+          extension: files[field].extension,
+          contentType: files[field].contentType,
+          visibility: 'private',
+        }),
+      ),
+    );
+
+    const failed = results.find((r) => r.status === 'rejected');
+    if (failed) {
+      await Promise.all(
+        results.map((r) => (r.status === 'fulfilled' ? this.storage.delete(r.value.key) : undefined)),
+      );
+      throw (failed as PromiseRejectedResult).reason;
+    }
+
+    return Object.fromEntries(
+      fields.map((field, i) => [field, (results[i] as PromiseFulfilledResult<{ key: string }>).value.key]),
+    ) as Record<ApplicationFileField, string>;
+  }
+
+  private resolveAnswers(
+    dto: CreateApplicationDto,
+    requiresQuestions: boolean,
+  ): Pick<ApplicationEntity, 'professionalIntro' | 'contributionPlan' | 'forumModule'> {
+    if (!requiresQuestions) {
+      return { professionalIntro: null, contributionPlan: null, forumModule: null };
+    }
+    const missing = [
+      !dto.professionalIntro && 'professional introduction',
+      !dto.contributionPlan && 'forum contribution',
+      !dto.forumModule && 'forum module',
+    ].filter(Boolean);
+    if (missing.length) {
+      throw new BadRequestException(`Please answer: ${missing.join(', ')}`);
+    }
+    return {
+      professionalIntro: dto.professionalIntro!.trim(),
+      contributionPlan: dto.contributionPlan!.trim(),
+      forumModule: dto.forumModule!,
+    };
   }
 
   private assertDateOfBirthInPast(dateOfBirth: string): void {

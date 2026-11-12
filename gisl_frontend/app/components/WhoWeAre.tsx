@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SITE_ADDRESS } from "@/lib/site";
 
 export default function WhoWeAre() {
 
@@ -21,7 +22,6 @@ export default function WhoWeAre() {
           <div className="flex flex-col sm:flex-row items-stretch gap-4 w-full">
 
             <div className="flex-1 bg-white hover:bg-[var(--color-yellow-50)] rounded-lg border-2 border-[var(--color-yellow-200)] hover:border-white p-6 flex flex-col gap-3 items-start transition-all duration-300 ease-out hover:shadow-[0px_8px_24px_rgba(11,31,68,0.06)] group cursor-default">
-              {/* icon */}
               <div className="h-[40px] w-[40px] rounded-md bg-[var(--color-blue-100)] group-hover:bg-white flex items-center justify-center transition-colors duration-300">
                 <img src="/icons/mission.svg" alt="Mission" width={20} height={20} />
               </div>
@@ -30,7 +30,6 @@ export default function WhoWeAre() {
             </div>
 
             <div className="flex-1 bg-white hover:bg-[var(--color-yellow-50)] rounded-lg border-2 border-[var(--color-yellow-200)] hover:border-white p-6 flex flex-col gap-3 items-start transition-all duration-300 ease-out hover:shadow-[0px_8px_24px_rgba(11,31,68,0.06)] group cursor-default">
-              {/* icon */}
               <div className="h-[40px] w-[40px] rounded-md bg-[var(--color-blue-100)] group-hover:bg-white flex items-center justify-center transition-colors duration-300">
                 <img src="/icons/eye.svg" alt="Vision" width={20} height={20} />
               </div>
@@ -39,9 +38,22 @@ export default function WhoWeAre() {
             </div>
           </div>
         </div>
-        {/* Exactly 576 × 560 from 1280px; scales between 1024–1279; 4:3 full-width when stacked */}
-        <div className="w-full aspect-[4/3] shrink-0 lg:w-[42%] lg:aspect-[576/560] xl:w-[576px] xl:h-[560px] xl:aspect-auto">
-          <Image src={'/images/PhotoWrap.png'} alt="Who we are" width={576} height={560} sizes="(max-width: 1024px) 100vw, (max-width: 1280px) 42vw, 576px" className="w-full h-full object-cover rounded-2xl" />
+        <div className="relative w-full shrink-0 self-start rounded-2xl bg-[#FFEBA3] p-3 sm:p-3 md:p-4 lg:self-center lg:w-[552px]">
+          <div className="relative absolute bottom-3 right-3 md:bottom-6 md:right-4 lg:bottom-6 lg:right-6 aspect-[4/3] w-full overflow-hidden rounded-xl lg:aspect-[552/536]">
+            <Image src={'/images/PhotoWrap.png'} alt="Who we are" width={552} height={536} sizes="(max-width: 1024px) 100vw, (max-width: 1280px) 42vw, 552px" className="w-full h-full object-cover" />
+            <div className="absolute bottom-3 left-3 right-3 flex items-center gap-1 md:2 lg::gap-3 rounded-lg bg-white px-4 py-3 shadow-[0px_8px_24px_rgba(11,31,68,0.12)] sm:bottom-6 sm:left-6 sm:right-auto sm:max-w-[calc(100%-3rem)]">
+              <div className="flex h-8 md:h-10 w-8 md:w-10 shrink-0 items-center justify-center rounded-sm bg-[#E6EEFC]">
+                <img src="/icons/whoWeAre.svg" alt="" />
+              </div>
+              <div className="flex min-w-0 flex-col gap-1">
+                <h1 className="text-xs md:text-sm font-medium text-[#0B1F44]">Global Institute for Sustainable Leadership</h1>
+                <div className="flex items-start gap-1">
+                  <img src="/icons/location.svg" width={12} height={12} alt="" />
+                  <address className=" text-[10px] md:text-xs not-italic text-[#6B7280] sm:text-sm">{SITE_ADDRESS}</address>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

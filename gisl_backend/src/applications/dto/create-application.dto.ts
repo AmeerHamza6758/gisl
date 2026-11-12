@@ -1,7 +1,6 @@
 import { Transform } from 'class-transformer';
 import {
   Equals,
-  IsBoolean,
   IsDateString,
   IsEmail,
   IsEnum,
@@ -15,8 +14,10 @@ import {
 } from 'class-validator';
 import { COUNTRY_CODES } from '../../countries/countries.data.js';
 import { toBoolean, trim, trimLower, trimUpper } from '../../common/utils/transforms.js';
-import { ReferralSource } from '../entities/application.entity.js';
+import { ForumModule, Gender } from '../entities/application.entity.js';
 
+export const ANSWER_MIN_LENGTH = 50;
+export const ANSWER_MAX_LENGTH = 2000;
 
 export class CreateApplicationDto {
   @Transform(trimLower)
@@ -25,9 +26,15 @@ export class CreateApplicationDto {
   @MaxLength(100)
   packageSlug: string;
 
+  @Transform(trim)
   @IsString()
-  @Length(2, 120)
-  fullName: string;
+  @Length(1, 60)
+  firstName: string;
+
+  @Transform(trim)
+  @IsString()
+  @Length(1, 60)
+  lastName: string;
 
   @Transform(trimLower)
   @IsEmail()
@@ -45,38 +52,38 @@ export class CreateApplicationDto {
   })
   phoneNumber: string;
 
-  @Transform(trimUpper)
-  @IsIn([...COUNTRY_CODES], { message: 'countryCode must be a valid ISO 3166-1 alpha-2 code' })
-  countryCode: string;
-
   @IsDateString({ strict: true })
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'dateOfBirth must be in YYYY-MM-DD format' })
   dateOfBirth: string;
 
-  @Transform(trim)
-  @IsString()
-  @Length(2, 150)
-  educationOrJob: string;
+  @Transform(trimUpper)
+  @IsIn([...COUNTRY_CODES], { message: 'nationalityCode must be a valid ISO 3166-1 alpha-2 code' })
+  nationalityCode: string;
+
+  @Transform(trimUpper)
+  @IsIn([...COUNTRY_CODES], { message: 'countryCode must be a valid ISO 3166-1 alpha-2 code' })
+  countryCode: string;
+
+  @IsEnum(Gender)
+  gender: Gender;
 
   @Transform(trim)
-  @IsString()
-  @Length(2, 200)
-  organization: string;
-
-  @Transform(trim)
-  @IsString()
-  @Length(20, 2000)
-  motivation: string;
-
-  @IsEnum(ReferralSource)
-  referralSource: ReferralSource;
-
-  @Transform(trim)
-  @IsString()
   @IsOptional()
-  @MaxLength(1024)
-  resumeLink?: string;
+  @IsString()
+  @Length(ANSWER_MIN_LENGTH, ANSWER_MAX_LENGTH)
+  professionalIntro?: string;
 
-  @IsBoolean()
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @Length(ANSWER_MIN_LENGTH, ANSWER_MAX_LENGTH)
+  contributionPlan?: string;
+
+  @IsOptional()
+  @IsEnum(ForumModule)
+  forumModule?: ForumModule;
+
+  @Transform(toBoolean)
+  @Equals(true, { message: 'You must accept the Privacy Policy and Refund Policy' })
   consents: boolean;
 }
