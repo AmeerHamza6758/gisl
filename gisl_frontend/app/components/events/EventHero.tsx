@@ -5,7 +5,7 @@ import { ROUTES } from "@/lib/routes";
 export interface EventHeroProps {
   title?: string;
   shortName?: string;
-  slug?: string;
+  slug: string;
   logoUrl?: string;
   subtitle?: string;
   hostCountry?: string;
@@ -50,13 +50,6 @@ export default function EventHero({
               href={ROUTES.upcomingForums}
               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.08] border-2 border-white/16 text-xs text-white/72 hover:bg-white/[0.12] transition-colors"
             >
-              {/* {logoUrl ? (
-                <img
-                  src={logoUrl}
-                  alt={shortName}
-                  className="w-4 h-4 object-contain shrink-0"
-                />
-              ) : null} */}
               <span>Programmes</span>
               <svg
                 className="w-3 h-3 shrink-0"
@@ -73,7 +66,6 @@ export default function EventHero({
               <span className="text-white font-medium">{shortName}</span>
             </Link>
 
-            {/* Status */}
             <div
               className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold ${
                 isActive
@@ -150,7 +142,6 @@ export default function EventHero({
               </div>
             </div>
 
-            {/* Fact 2: Host city */}
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 bg-[#FFC107] rounded-xl flex items-center justify-center shrink-0 shadow-sm">
                 <svg
@@ -178,7 +169,6 @@ export default function EventHero({
               </div>
             </div>
 
-            {/* Fact 3: Event dates */}
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 bg-[#FFC107] rounded-xl flex items-center justify-center shrink-0 shadow-sm">
                 <svg
@@ -208,7 +198,6 @@ export default function EventHero({
               </div>
             </div>
 
-            {/* Fact 4: Application deadline */}
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 bg-[#FFC107] rounded-xl flex items-center justify-center shrink-0 shadow-sm">
                 <svg
@@ -238,7 +227,6 @@ export default function EventHero({
 
           </div>
 
-          {/* Results note */}
           <div className="flex items-center gap-2 text-sm text-white/72 px-1">
             <svg
               className="w-4 h-4 text-[#FFC107] shrink-0"

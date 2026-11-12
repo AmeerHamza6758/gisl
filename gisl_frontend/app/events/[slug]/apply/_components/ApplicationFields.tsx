@@ -10,11 +10,9 @@ import type { ForumModule, Gender } from "@/lib/api/applications";
 import { ROUTES } from "@/lib/routes";
 import {
   ANSWER_MAX_LENGTH,
-  DOCUMENT_RULES,
   FORUM_MODULE_OPTIONS,
   GENDER_OPTIONS,
   phoneCodes,
-  type DocumentField,
 } from "./apply-form.config";
 import DocumentUpload from "./DocumentUpload";
 import FormSection, { SectionDivider } from "./FormSection";
@@ -23,21 +21,9 @@ import type { ApplyFormState } from "./useApplyForm";
 
 const fieldIcon = "text-[#6B7280]";
 
-/** Card 1 of the apply page: personal details, documents, questions and consent */
 export default function ApplicationFields({ form }: { form: ApplyFormState }) {
-  const { values, errors, documents, requiresQuestions, setField, selectDocument, removeDocument } = form;
+  const { values, errors, requiresQuestions, setField } = form;
   const today = new Date().toISOString().slice(0, 10);
-
-  const documentUpload = (field: DocumentField) => (
-    <DocumentUpload
-      id={field}
-      rule={DOCUMENT_RULES[field]}
-      file={documents[field]}
-      error={errors[field]}
-      onSelect={(file) => selectDocument(field, file)}
-      onRemove={() => removeDocument(field)}
-    />
-  );
 
   return (
     <div className="w-full bg-white border-2 border-[#E6EEFC] rounded-[20px] p-6 sm:p-8 shadow-[0px_12px_32px_rgba(11,31,68,0.08)] flex flex-col items-start gap-8">
@@ -176,10 +162,10 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
         description="Uploaded securely and only visible to the GISL review team."
       >
         <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
-          {documentUpload("profilePhoto")}
-          {documentUpload("passport")}
+          <DocumentUpload field="profilePhoto" form={form} />
+          <DocumentUpload field="passport" form={form} />
         </div>
-        {documentUpload("cv")}
+        <DocumentUpload field="cv" form={form} />
       </FormSection>
 
       {requiresQuestions && (

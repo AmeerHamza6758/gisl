@@ -189,13 +189,11 @@ export default function ThankYouPage() {
   }
 
   return (
-    // justify-start + the card's my-auto: centred when it fits, scrolls from the top when it doesn't
     <main
       id="thank-you-page"
       className="fixed inset-0 z-[100] w-screen h-screen overflow-y-auto bg-[#F4F6FA] flex flex-col items-center justify-start py-6 sm:py-10 px-4"
     >
       <div className="w-full max-w-[600px] bg-white border-2 border-[#E6EEFC] rounded-[16px] sm:rounded-[20px] shadow-[0px_16px_40px_rgba(11,31,68,0.08)] p-5 sm:p-8 flex flex-col items-center gap-4 text-center mx-auto my-auto">
-        {/* Top green success icon */}
         <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-[rgba(22,163,74,0.08)] flex items-center justify-center shrink-0">
           <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[rgba(22,163,74,0.16)] flex items-center justify-center shrink-0">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#16A34A] flex items-center justify-center shrink-0 shadow-sm">
@@ -211,25 +209,21 @@ export default function ThankYouPage() {
           </div>
         </div>
 
-        {/* Status Badge */}
         <div className="flex items-center justify-center px-3 py-1 h-7 bg-[#E6EEFC] rounded-[8px] shrink-0">
           <span className="font-chivo font-medium text-[13px] leading-5 text-[#1E4FB8]">
             Application submitted
           </span>
         </div>
 
-        {/* Heading */}
         <h2 className="font-montserrat font-bold text-[24px] leading-8 sm:text-[28px] sm:leading-9 text-[#0B1F44] self-stretch tracking-tight">
           Thank you for applying!
         </h2>
 
-        {/* Description */}
         <p className="font-chivo font-normal text-[14px] leading-[22px] sm:text-[16px] sm:leading-6 text-[#6B7280] max-w-[520px] mx-auto">
           We’ve received your application for the {eventName}. A confirmation email is on its
           way to your inbox.
         </p>
 
-        {/* Details Pill */}
         <div className="rounded-md bg-[#F4F6FA] px-3 py-2.5 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 shrink-0">
           <div className="flex items-center gap-2 shrink-0">
             <Image src="/icons/hash-blue.svg" alt="Application ID" width={16} height={16} className="shrink-0" />
@@ -246,7 +240,6 @@ export default function ThankYouPage() {
           </div>
         </div>
 
-        {/* What happens next */}
         <div className="w-full flex flex-col items-start gap-2.5 text-left mt-1">
           <h3 className="font-montserrat font-semibold text-[16px] leading-6 text-[#0B1F44]">
             What happens next
@@ -265,11 +258,7 @@ export default function ThankYouPage() {
           ))}
         </div>
 
-        {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full mt-1">
-          <Button href="/" variant="primary" size="md" className="w-full sm:w-auto justify-center">
-            Go to Home
-          </Button>
           <Button
             href={`/events/${slug}`}
             variant="outline"
@@ -278,6 +267,9 @@ export default function ThankYouPage() {
             className="w-full sm:w-auto justify-center"
           >
             View {eventShortName}
+          </Button>
+            <Button href="/" variant="primary" size="md" className="w-full sm:w-auto justify-center">
+            Go to Home
           </Button>
         </div>
 

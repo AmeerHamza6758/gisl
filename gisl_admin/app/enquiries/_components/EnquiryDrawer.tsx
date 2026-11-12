@@ -72,12 +72,13 @@ export default function EnquiryDrawer({
   onDelete,
 }: EnquiryDrawerProps) {
   const [currentStatus, setCurrentStatus] = useState<string>(enquiry.status);
+  const [syncedStatus, setSyncedStatus] = useState<string>(enquiry.status);
+  if (syncedStatus !== enquiry.status) {
+    setSyncedStatus(enquiry.status);
+    setCurrentStatus(enquiry.status);
+  }
   const [isUpdating, setIsUpdating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    setCurrentStatus(enquiry.status);
-  }, [enquiry.status]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

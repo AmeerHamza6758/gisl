@@ -64,7 +64,6 @@ export default function AboutPage() {
         image="/images/about-us.png"
       />
 
-      {/* Whoe We are */}
       <WhoWeAre />
 
       <section className="py-16 lg:py-20 bg-white">
@@ -97,7 +96,6 @@ export default function AboutPage() {
                     <p className="text-sm font-medium text-[#0B1F44]">Policy practitioners</p>
                   </div>
 
-
                   <div className="rounded-md border-2 py-2 px-3 bg-[#F0F5FE] border-[#E6EEFC] flex items-center gap-2">
                     <div className="h-8 w-8 rounded-md bg-[#1E4FB8] flex items-center justify-center">
                       <img src="/icons/users-white.svg" alt="Users" />
@@ -120,7 +118,6 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
-
 
       <section className="bg-[#0B1F44] py-12 md:py-24">
         <div className="container-page flex flex-col gap-12">
@@ -167,7 +164,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* What we stand for */}
       <section className="bg-[var(--grey-100)] py-16 md:py-24">
         <div className="container-page flex flex-col gap-12">
           <div className="flex flex-col items-center gap-3">

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -15,6 +15,14 @@ interface SidebarProps {
 
 type Section = "applications" | "events" | "faqs" | "settings" | null;
 
+function sectionForPath(pathname: string): Section {
+  if (pathname.startsWith("/events")) return "events";
+  if (pathname.startsWith("/faqs")) return "faqs";
+  if (pathname.startsWith("/backup") || pathname.startsWith("/settings")) return "settings";
+  if (pathname.startsWith("/applications")) return "applications";
+  return null;
+}
+
 export default function Sidebar({
   isMobileOpen = false,
   onMobileClose,
@@ -26,22 +34,13 @@ export default function Sidebar({
   const currentStatus = searchParams?.get("status") || "all";
   const { user, logout } = useAuth();
 
-  const getActiveSection = (): Section => {
-    if (pathname.startsWith("/events")) return "events";
-    if (pathname.startsWith("/faqs")) return "faqs";
-    if (pathname.startsWith("/backup")) return "settings";
-    if (pathname.startsWith("/applications")) return "applications";
-    return null;
-  };
-
-  const [openSection, setOpenSection] = useState<Section>(getActiveSection);
-
-  useEffect(() => {
-    const active = getActiveSection();
-    if (active) {
-      setOpenSection(active);
-    }
-  }, [pathname]);
+  const [openSection, setOpenSection] = useState<Section>(() => sectionForPath(pathname));
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
+    const active = sectionForPath(pathname);
+    if (active) setOpenSection(active);
+  }
 
   const applicationsOpen = openSection === "applications";
   const eventsOpen = openSection === "events";
@@ -60,7 +59,8 @@ export default function Sidebar({
   const isFaqRoute = pathname.startsWith("/faqs");
   const isMessagesRoute = pathname.startsWith("/enquiries");
   const isPackagesRoute = pathname.startsWith("/packages");
-  const isSettingsRoute = pathname.startsWith("/backup");
+  const isSettingsRoute = pathname.startsWith("/backup") || pathname.startsWith("/settings");
+  const isSuperAdmin = Boolean(user?.isSuperAdmin);
 
   const adminInitials = user?.name
     ? user.name
@@ -510,7 +510,7 @@ export default function Sidebar({
               )}
             </Link>
 
-            {(user?.isSuperAdmin || user?.role === "SUPER_ADMIN") && (
+            {user && (
               <div className="flex flex-col">
                 <div
                   onClick={() => toggleSection("settings")}
@@ -562,18 +562,33 @@ export default function Sidebar({
                     <div className="w-[2px] bg-white/24 rounded-full self-stretch" />
                     <div className="flex flex-col gap-1 pl-2 flex-1">
                       <Link
-                        href="/backup"
+                        href="/settings/change-password"
                         onClick={onMobileClose}
                         className={`
                           px-3 py-2 rounded-lg font-chivo text-[14px] leading-5 transition-all
-                          ${pathname === "/backup"
+                          ${pathname === "/settings/change-password"
                             ? "bg-white text-[#1E4FB8] font-medium shadow-[0px_2px_8px_rgba(11,31,68,0.12)]"
                             : "text-white/75 hover:text-white hover:bg-white/10"
                           }
                         `}
                       >
-                        Sub Admins
+                        Change Password
                       </Link>
+                      {isSuperAdmin && (
+                        <Link
+                          href="/backup"
+                          onClick={onMobileClose}
+                          className={`
+                            px-3 py-2 rounded-lg font-chivo text-[14px] leading-5 transition-all
+                            ${pathname === "/backup"
+                              ? "bg-white text-[#1E4FB8] font-medium shadow-[0px_2px_8px_rgba(11,31,68,0.12)]"
+                              : "text-white/75 hover:text-white hover:bg-white/10"
+                            }
+                          `}
+                        >
+                          Sub Admins
+                        </Link>
+                      )}
                     </div>
                   </div>
                 )}
@@ -595,7 +610,7 @@ export default function Sidebar({
                     {user?.name || "Admin name"}
                   </span>
                   <span className="font-chivo font-normal text-[12px] leading-4 text-white/72 truncate">
-                    Owner
+                    {isSuperAdmin ? "Super Admin" : "Admin"}
                   </span>
                 </div>
 

@@ -89,10 +89,6 @@ export class CreatePackageDto {
 
   @IsBoolean()
   @IsOptional()
-  isFeatured?: boolean;
-
-  @IsBoolean()
-  @IsOptional()
   requiresQuestions?: boolean;
 
   @IsInt()

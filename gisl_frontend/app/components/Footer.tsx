@@ -87,18 +87,15 @@ export default function Footer() {
           <div className="w-full lg:w-[240px] flex flex-col gap-4 md:border-l md:border-white/12 md:pl-8">
             <strong className="text-sm font-medium text-white">Follow us</strong>
             <div className="flex items-center gap-3">
-              <a href="https://www.linkedin.com/company/global-institute-for-sustainable-leadership/" target="_blank" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+              <a href="https://www.linkedin.com/company/global-institute-for-sustainable-leadership/" target="_blank" rel="noopener noreferrer" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
                 <img src="/icons/linkedin.svg" alt="" className=" w-5 h-5" />
               </a>
-              <a href="https://www.instagram.com/gisl.official?mdxt=MWdscW1zeXB3bHZxdQ%3D%3D&utm_source=qr" target="_blank" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+              <a href="https://www.instagram.com/gisl.official?mdxt=MWdscW1zeXB3bHZxdQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
                 <img src="/icons/instagram.svg" alt="" className="w-5 h-5" />
               </a>
-              <a href="https://www.facebook.com/share/14v3ShryXCk/?mibextid=wwXIfr" target="_blank" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+              <a href="https://www.facebook.com/share/14v3ShryXCk/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
                 <img src="/icons/facebook.svg" alt="" className=" w-5 h-5" />
               </a>
-              {/* <a href="#!" target="_blank" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
-                <img src="/icons/youtube.svg" alt="" className=" w-5 h-5" />
-              </a> */}
             </div>
           </div>
         </div>

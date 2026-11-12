@@ -10,13 +10,11 @@ export const defaultEventPillars: EventPillar[] = [
 export interface EventAboutProps {
   eyebrow?: string;
   heading?: string;
-  /** First paragraph uses Body/Large; the rest use muted Body/Medium */
   paragraphs?: string[];
   pillars?: EventPillar[];
 }
 
 function PillarIcon({ name, color }: { name: string; color: string }) {
-  // 24 × 24 grid rendered at 22px → stroke 2 = 1.83px, as in the design
   const common = {
     width: 22,
     height: 22,
@@ -76,7 +74,6 @@ export default function EventAbout({
   return (
     <section className="w-full bg-white py-16 lg:py-24">
       <div className="container-page flex flex-col gap-12">
-        {/* Content: 456px heading + 64px gap + body (flex) on desktop */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-16">
           <div className="flex flex-col items-start gap-4 lg:w-[456px] lg:shrink-0">
             <div className="flex items-center gap-3">
@@ -102,12 +99,10 @@ export default function EventAbout({
           </div>
         </div>
 
-        {/* Pillars: 4 × 288px with 16px gaps on desktop */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {pillars.map((pillar) => {
             const isBlue = pillar.variant === "blue";
             return (
-              // 4px vertical padding reserves room for the hover lift (Figma "Event/Hover/About · Pillar")
               <div key={pillar.id} className="flex py-1">
                 <div
                   className={`flex w-full min-h-[92px] items-center gap-3 rounded-[var(--radius-lg)] border-2 p-4 transition-all duration-200 ease-out hover:-translate-y-1 hover:shadow-[0px_12px_24px_rgba(11,31,68,0.08)] ${

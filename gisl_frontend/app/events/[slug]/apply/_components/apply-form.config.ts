@@ -59,8 +59,8 @@ export const DOCUMENT_RULES: Record<DocumentField, DocumentRule> = {
     accept: ".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp",
     extensions: [".jpg", ".jpeg", ".png", ".webp"],
     mimeTypes: ["image/jpeg", "image/png", "image/webp"],
-    maxBytes: 5 * MB,
-    formatsText: "JPG, PNG or WebP · max 5MB",
+    maxBytes: 2 * MB,
+    formatsText: "JPG, PNG or WebP · max 2MB",
   },
   passport: {
     label: "Passport picture",
@@ -68,8 +68,8 @@ export const DOCUMENT_RULES: Record<DocumentField, DocumentRule> = {
     accept: ".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf",
     extensions: [".jpg", ".jpeg", ".png", ".pdf"],
     mimeTypes: ["image/jpeg", "image/png", "application/pdf"],
-    maxBytes: 5 * MB,
-    formatsText: "JPG, PNG or PDF · max 5MB",
+    maxBytes: 2 * MB,
+    formatsText: "JPG, PNG or PDF · max 2MB",
   },
   cv: {
     label: "Resume / CV",
@@ -77,8 +77,8 @@ export const DOCUMENT_RULES: Record<DocumentField, DocumentRule> = {
     accept: ".pdf,application/pdf",
     extensions: [".pdf"],
     mimeTypes: ["application/pdf"],
-    maxBytes: 10 * MB,
-    formatsText: "PDF only · max 10MB",
+    maxBytes: 5 * MB,
+    formatsText: "PDF only · max 5MB",
   },
 };
 

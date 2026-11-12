@@ -14,7 +14,7 @@ function highlightWhenArrived(target: HTMLElement) {
     done = true;
     window.removeEventListener("scrollend", highlight);
     target.classList.remove(ARRIVED_CLASS);
-    void target.offsetWidth; // restart the animation if the class was already there
+    void target.offsetWidth;
     target.classList.add(ARRIVED_CLASS);
     target.addEventListener("animationend", () => target.classList.remove(ARRIVED_CLASS), {
       once: true,

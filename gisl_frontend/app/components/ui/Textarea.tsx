@@ -55,7 +55,6 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 
     return (
       <div className={`flex flex-col items-start gap-2 w-full ${containerClassName}`}>
-        {/* Label */}
         {label && (
           <label
             htmlFor={textareaId}
@@ -66,7 +65,6 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           </label>
         )}
 
-        {/* Textarea Field */}
         <div className="relative w-full">
           <textarea
             ref={ref}
@@ -101,7 +99,6 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           />
         </div>
 
-        {/* Helper / Character count / Error */}
         <div className="flex items-center justify-between w-full min-h-[16px] text-xs leading-4">
           {error ? (
             <span className="text-[#DC3545]">{error}</span>

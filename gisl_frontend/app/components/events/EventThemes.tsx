@@ -7,15 +7,6 @@ export const defaultEventThemes: EventTheme[] = [
   {
     id: "theme-1",
     number: "01",
-    title: "Sustainable Cities & Communities: Building the Future",
-    description:
-      "Exploring how cities can become more inclusive, resilient, environmentally responsible, and future-ready through sustainable infrastructure, smart urban planning, clean transportation, renewable energy, and community participation.",
-    icon: "building",
-    variant: "blue",
-  },
-  {
-    id: "theme-2",
-    number: "02",
     title: "Climate Action, Resilience & Environmental Responsibility",
     description:
       "Examining the growing impact of climate change and discussing practical approaches to climate adaptation, mitigation, environmental protection, disaster resilience, and community-based climate action.",
@@ -23,8 +14,8 @@ export const defaultEventThemes: EventTheme[] = [
     variant: "yellow",
   },
   {
-    id: "theme-3",
-    number: "03",
+    id: "theme-2",
+    number: "02",
     title: "AI, Technology & Digital Solutions for Sustainability",
     description:
       "Exploring how artificial intelligence, digital technologies, data, and innovation can support sustainable development while considering responsible technology, digital inclusion, energy consumption, and ethical challenges.",
@@ -32,17 +23,8 @@ export const defaultEventThemes: EventTheme[] = [
     variant: "blue",
   },
   {
-    id: "theme-4",
-    number: "04",
-    title: "Circular Economy & Responsible Consumption",
-    description:
-      "Discussing how societies and businesses can move from linear production and consumption models toward circular approaches based on resource efficiency, recycling, reuse, responsible production, and waste reduction.",
-    icon: "recycle",
-    variant: "yellow",
-  },
-  {
-    id: "theme-5",
-    number: "05",
+    id: "theme-3",
+    number: "03",
     title: "Sustainable Business, Entrepreneurship & Green Innovation",
     description:
       "Exploring how entrepreneurs and businesses can create economic opportunities while addressing environmental and social challenges through green innovation, sustainable finance, responsible business models, and impact-driven entrepreneurship.",
@@ -50,31 +32,13 @@ export const defaultEventThemes: EventTheme[] = [
     variant: "blue",
   },
   {
-    id: "theme-6",
-    number: "06",
-    title: "Water, Food & Resource Security",
-    description:
-      "Examining the importance of water conservation, sustainable agriculture, food security, resource management, and innovative solutions for communities facing environmental and resource pressures.",
-    icon: "droplet",
-    variant: "yellow",
-  },
-  {
-    id: "theme-7",
-    number: "07",
+    id: "theme-4",
+    number: "04",
     title: "Youth, Education & the Future of Sustainability",
     description:
       "Highlighting the role of young people, universities, educators, and youth-led organizations in developing new ideas, building sustainability awareness, and preparing future generations to address global challenges.",
     icon: "grad",
     variant: "blue",
-  },
-  {
-    id: "theme-8",
-    number: "08",
-    title: "Azerbaijan’s Sustainability Transition & Green Development",
-    description:
-      "Exploring Azerbaijan’s efforts in renewable energy, green growth, environmental protection, sustainable tourism, climate resilience, energy transition, innovation, and sustainable economic development, while examining opportunities for greater regional and international cooperation.",
-    icon: "wind",
-    variant: "yellow",
   },
 ];
 
@@ -261,7 +225,7 @@ export interface EventThemesProps {
 
 export default function EventThemes({
   eyebrow = "KEY FORUM THEMES",
-  heading = "8 themes shaping WSF 2027",
+  heading = "4 themes shaping WSF 2027",
   description = "Each theme connects a global challenge with the practical solutions participants will explore together in Baku.",
   themes = defaultEventThemes,
 }: EventThemesProps) {
@@ -279,11 +243,8 @@ export default function EventThemes({
     >
       <div className="container-page relative z-10 flex flex-col gap-12 sm:gap-14 lg:gap-16">
         
-        {/* Head Section */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-2">
-          {/* Heading */}
           <div className="flex flex-col items-start gap-4 max-w-[776px]">
-            {/* Eyebrow */}
             <div className="flex items-center gap-3">
               <div className="w-8 h-[2px] bg-[#E0A800] rounded-full" />
               <span className="text-sm font-medium tracking-[0.08em] text-[#1E4FB8] uppercase">
@@ -291,27 +252,22 @@ export default function EventThemes({
               </span>
             </div>
 
-            {/* Title */}
             <h2 className="font-montserrat text-3xl sm:text-4xl lg:text-[36px] font-bold text-[#0B1F44] leading-tight lg:leading-[44px]">
               {heading}
             </h2>
           </div>
 
-          {/* Subtitle description */}
           <p className="text-base text-[#6B7280] leading-6 max-w-[400px]">
             {description}
           </p>
         </div>
 
-        {/* Board with 8 Themes */}
         <div className="relative w-full">
           
-          {/* Dashed wave connector lines (Desktop view) */}
           <div
             className="hidden lg:block absolute inset-0 pointer-events-none z-0"
             aria-hidden="true"
           >
-            {/* Row 1 Dashed wave line connecting pins 1, 2, 3, 4 */}
             <svg
               className="absolute top-0 left-0 w-full h-[500px]"
               viewBox="0 0 1200 500"
@@ -326,7 +282,6 @@ export default function EventThemes({
               />
             </svg>
 
-            {/* Row 2 Dashed wave line connecting pins 5, 6, 7, 8 */}
             <svg
               className="absolute top-[520px] left-0 w-full h-[500px]"
               viewBox="0 0 1200 500"
@@ -342,13 +297,11 @@ export default function EventThemes({
             </svg>
           </div>
 
-          {/* Grid of 8 theme cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 relative z-10">
             {themes.map((theme, index) => {
               const isEven = index % 2 === 1;
               const isSecondRow = index >= 4;
 
-              // Alternating color configuration
               const isYellow = theme.variant === "yellow" || (theme.variant === undefined && isEven);
               const outerBg = isYellow ? "#FFF6D6" : "#E6EEFC";
               const numberColor = isYellow ? "#E0A800" : "#1E4FB8";
@@ -364,22 +317,18 @@ export default function EventThemes({
                   key={theme.id || theme.number}
                   className={`group relative flex flex-col items-center transition-all duration-300 ease-out hover:z-30 ${desktopOffsetClass} ${secondRowMarginClass}`}
                 >
-                  {/* Pin (anchored on top of card) */}
                   <div
                     className="absolute -top-[10px] left-1/2 -translate-x-1/2 w-5 h-5 rounded-full z-20 shadow-[0px_4px_8px_rgba(11,31,68,0.3)] border-[3.5px] border-white transition-transform duration-300 group-hover:scale-110"
                     style={{ backgroundColor: pinBg }}
                     aria-hidden="true"
                   />
 
-                  {/* Outer Card with Staggered Angle and Colored Border Frame */}
                   <div
                     className={`w-full p-2 rounded-[20px] shadow-[0px_12px_32px_rgba(11,31,68,0.1)] transition-all duration-300 ease-out ${defaultRotationClass} group-hover:rotate-0 group-hover:-translate-y-2 group-hover:shadow-[0px_20px_40px_rgba(11,31,68,0.16)] flex flex-col`}
                     style={{ backgroundColor: outerBg }}
                   >
-                    {/* Inner White Panel */}
                     <div className="w-full bg-white rounded-[12px] p-5 sm:p-6 flex flex-col gap-3 min-h-[360px] sm:min-h-[380px] lg:min-h-[390px] h-full justify-between">
                       <div className="flex flex-col gap-3">
-                        {/* Top: Number + Icon */}
                         <div className="flex items-center justify-between w-full">
                           <span
                             className="font-montserrat text-4xl font-bold leading-none select-none"
@@ -399,12 +348,10 @@ export default function EventThemes({
                           </div>
                         </div>
 
-                        {/* Title */}
                         <h3 className="font-montserrat text-lg font-semibold text-[#0B1F44] leading-6 pt-1">
                           {theme.title}
                         </h3>
 
-                        {/* Description */}
                         <p className="text-sm text-[#6B7280] leading-5">
                           {theme.description}
                         </p>

@@ -33,7 +33,6 @@ export default function SelectedPackageCard({
       aria-label="Selected package"
       className="w-full flex flex-col lg:flex-row items-stretch rounded-[20px] bg-[#13305F] shadow-[0px_16px_40px_rgba(11,31,68,0.2)] overflow-hidden"
     >
-      {/* Forum */}
       <div className="flex-1 min-w-0 flex flex-col items-start gap-4 bg-[#0B1F44] p-6 sm:p-8">
         <span className="font-chivo text-xs leading-4 tracking-[0.08em] uppercase text-[#FFC107]">
           You&rsquo;re applying to

@@ -32,7 +32,6 @@ export async function generateMetadata({ params }: ApplyPageProps): Promise<Meta
 export default function ApplyPage({ params, searchParams }: ApplyPageProps) {
   return (
     <main className="w-full min-h-screen bg-[#F4F6FA] pb-24">
-      {/* `?tier=` and package data are request-time data → streamed inside Suspense */}
       <Suspense fallback={<ApplyPageSkeleton />}>
         <ApplyContent params={params} searchParams={searchParams} />
       </Suspense>
@@ -84,12 +83,11 @@ async function ApplyContent({ params, searchParams }: ApplyPageProps) {
   );
 }
 
-/** The `?tier=` package, or the event's featured package when no tier is given */
 async function resolvePackage(slug: string, tier?: string): Promise<EventPackage> {
   try {
     if (tier) return await getEventPackage(slug, tier);
     const packages = await getEventPackages(slug);
-    const pkg = packages.find((p) => p.isFeatured) ?? packages[0];
+    const pkg = packages[0];
     if (!pkg) notFound();
     return pkg;
   } catch (error) {

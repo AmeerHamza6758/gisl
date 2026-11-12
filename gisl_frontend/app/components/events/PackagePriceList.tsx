@@ -43,12 +43,11 @@ function PackagePriceListView({ packages }: { packages: EventPackage[] }) {
       {packages.map((pkg) => (
         <li
           key={pkg.id}
-          className={`bg-white ${pkg.isFeatured ? "border-2 border-[#FFC107]" : ""} ${ROW_SHADOW} rounded-lg px-3 py-1.5 flex items-center justify-between`}
+          className={`bg-white ${ROW_SHADOW} rounded-lg px-3 py-1.5 flex items-center justify-between`}
         >
           <span className="text-sm font-medium text-[#0B1F44]">{pkg.badge || pkg.name}</span>
           <span className="text-sm font-medium text-[#B38600]">
             {formatPrice(pkg.price, pkg.currency)}
-            {pkg.isFeatured && " fee"}
           </span>
         </li>
       ))}

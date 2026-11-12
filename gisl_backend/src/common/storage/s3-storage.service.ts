@@ -102,6 +102,10 @@ export class S3StorageService extends StorageService {
       if (error instanceof NoSuchKey || this.isNotFound(error)) {
         throw new NotFoundException('File not found');
       }
+      if (this.statusOf(error) === 403) {
+        this.logger.warn(`Access denied reading ${key}; treating as missing`);
+        throw new NotFoundException('File not found');
+      }
       throw error;
     }
   }
@@ -119,8 +123,10 @@ export class S3StorageService extends StorageService {
   }
 
   private isNotFound(error: unknown): boolean {
-    const status = (error as { $metadata?: { httpStatusCode?: number } })?.$metadata
-      ?.httpStatusCode;
-    return status === 404;
+    return this.statusOf(error) === 404;
+  }
+
+  private statusOf(error: unknown): number | undefined {
+    return (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
   }
 }

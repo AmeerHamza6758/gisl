@@ -74,7 +74,6 @@ function TierCard({ pkg, applyUrl }: { pkg: EventPackage; applyUrl: string }) {
 
   return (
     <div className="bg-[#0B1F44] rounded-[20px] shadow-[0px_16px_40px_rgba(11,31,68,0.1)] flex flex-col justify-between overflow-hidden">
-      {/* Header */}
       <div className="p-6 flex flex-col gap-4 bg-[#0B1F44]">
         <div className="flex items-center justify-between gap-3 w-full">
           <div className="flex flex-wrap items-center gap-2">

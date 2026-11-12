@@ -198,41 +198,6 @@ export function useApplicationsAdmin(query: ApplicationsQuery) {
     }
   };
 
-  const fetchDocument = (id: number, document: ApplicationDocument, inline = false) =>
-    http.get<Blob>(ENDPOINTS.ADMIN_APPLICATIONS.DOCUMENT(id, document), {
-      params: inline ? { inline: true } : undefined,
-      responseType: "blob",
-    });
-
-  const downloadDocument = async (
-    application: Pick<Application, "id" | "reference">,
-    document: ApplicationDocument,
-  ) => {
-    try {
-      const res = await fetchDocument(application.id, document);
-      const extension = EXTENSIONS[res.data.type] ?? "pdf";
-      saveBlob(res.data, `${application.reference}-${DOCUMENT_LABELS[document].replace(/\s+/g, "-")}.${extension}`);
-    } catch (err) {
-      toaster.error(errorMessage(err, `Failed to download ${DOCUMENT_LABELS[document].toLowerCase()}`));
-    }
-  };
-
-  /** Document routes need the auth header, so fetch as a blob and open that in a new tab */
-  const viewDocument = async (application: Pick<Application, "id">, document: ApplicationDocument) => {
-    // Opened before the request so the popup isn't blocked after the await
-    const tab = window.open("", "_blank");
-    try {
-      const res = await fetchDocument(application.id, document, true);
-      const url = URL.createObjectURL(res.data);
-      if (tab) tab.location.href = url;
-      else window.open(url, "_blank");
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    } catch (err) {
-      tab?.close();
-      toaster.error(errorMessage(err, `Failed to open ${DOCUMENT_LABELS[document].toLowerCase()}`));
-    }
-  };
-
   return {
     data,
     isLoading,
@@ -241,7 +206,28 @@ export function useApplicationsAdmin(query: ApplicationsQuery) {
     refundApplication,
     syncStripe,
     exportCsv,
-    downloadDocument,
-    viewDocument,
   };
+}
+
+/** Document routes need the auth header, so files are fetched as blobs */
+export async function loadDocument(id: number, document: ApplicationDocument): Promise<Blob> {
+  const res = await http.get<Blob>(ENDPOINTS.ADMIN_APPLICATIONS.DOCUMENT(id, document), {
+    params: { inline: true },
+    responseType: "blob",
+  });
+  return res.data;
+}
+
+export async function downloadDocument(
+  application: Pick<Application, "id" | "reference">,
+  document: ApplicationDocument,
+  file?: Blob,
+) {
+  try {
+    const blob = file ?? (await loadDocument(application.id, document));
+    const extension = EXTENSIONS[blob.type] ?? "pdf";
+    saveBlob(blob, `${application.reference}-${DOCUMENT_LABELS[document].replace(/\s+/g, "-")}.${extension}`);
+  } catch (err) {
+    toaster.error(errorMessage(err, `Failed to download ${DOCUMENT_LABELS[document].toLowerCase()}`));
+  }
 }

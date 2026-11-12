@@ -16,7 +16,6 @@ export interface EventPackage {
   priceNote: string | null;
   features: string[];
   iconType: PackageIconType;
-  isFeatured: boolean;
   requiresQuestions?: boolean;
   order: number;
   isActive: boolean;

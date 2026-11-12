@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import {
   EventHero,
@@ -11,39 +12,20 @@ import JoinGisl from "@/app/components/JoinGisl";
 import Faqs from "@/app/components/FAQS";
 import EventScholarships from "@/app/components/events/EventScholarships";
 import { getEventBySlug } from "@/lib/api/events";
+import { ApiError } from "@/lib/api/server";
+import { formatDateRange, formatLongDate } from "@/lib/format";
 
 type EventDetailPageProps = {
   params: Promise<{ slug: string }>;
 };
-function formatEventDates(startDate?: string, endDate?: string): string | undefined {
-  if (!startDate || !endDate) return undefined;
-  const start = new Date(startDate);
-  const end = new Date(endDate);
-  if (isNaN(start.getTime()) || isNaN(end.getTime())) return undefined;
-
-  const startDay = start.getDate();
-  const endDay = end.getDate();
-  const month = end.toLocaleDateString("en-GB", { month: "long" });
-  const year = end.getFullYear();
-
-  if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
-    return `${startDay}–${endDay} ${month} ${year}`;
-  }
-  return `${startDay} ${start.toLocaleDateString("en-GB", { month: "short" })} – ${endDay} ${month} ${year}`;
-}
-
-function formatDeadline(deadline?: string): string | undefined {
-  if (!deadline) return undefined;
-  const d = new Date(deadline);
-  if (isNaN(d.getTime())) return undefined;
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-}
-
 export const instant = false;
 
 export async function generateMetadata({ params }: EventDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const event = await getEventBySlug(slug).catch(() => null);
+  const event = await getEventBySlug(slug).catch((error: unknown) => {
+    if (error instanceof ApiError && error.status === 404) notFound();
+    return null;
+  });
 
   const formattedTitle =
     event?.name ??
@@ -60,10 +42,13 @@ export async function generateMetadata({ params }: EventDetailPageProps): Promis
 
 export default async function EventDetailPage({ params }: EventDetailPageProps) {
   const { slug } = await params;
-  const event = await getEventBySlug(slug).catch(() => null);
+  const event = await getEventBySlug(slug).catch((error: unknown) => {
+    if (error instanceof ApiError && error.status === 404) notFound();
+    throw error;
+  });
 
-  const eventDates = formatEventDates(event?.startDate, event?.endDate);
-  const deadlineLabel = formatDeadline(event?.applicationDeadline);
+  const eventDates = formatDateRange(event?.startDate, event?.endDate);
+  const deadlineLabel = formatLongDate(event?.applicationDeadline);
   const locationLabel =
     event?.hostCity && event?.hostCountry
       ? `${event.hostCity}, ${event.hostCountry}`

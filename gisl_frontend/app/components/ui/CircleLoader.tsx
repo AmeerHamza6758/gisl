@@ -34,7 +34,6 @@ export const CircleLoader: React.FC<CircleLoaderProps> = ({
       className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}
       style={{ width: pixelSize, height: pixelSize }}
     >
-      {/* Ambient Pulsing Glow */}
       {!isCompact && (
         <div
           aria-hidden="true"
@@ -48,7 +47,6 @@ export const CircleLoader: React.FC<CircleLoaderProps> = ({
         />
       )}
 
-      {/* Circular Vector Loader */}
       <svg
         viewBox="0 0 100 100"
         fill="none"
@@ -69,7 +67,6 @@ export const CircleLoader: React.FC<CircleLoaderProps> = ({
           </linearGradient>
         </defs>
 
-        {/* Outer Background Track */}
         <circle
           cx="50"
           cy="50"
@@ -79,7 +76,6 @@ export const CircleLoader: React.FC<CircleLoaderProps> = ({
           opacity="0.8"
         />
 
-        {/* Outer Rotating Arc */}
         <circle
           cx="50"
           cy="50"
@@ -90,7 +86,6 @@ export const CircleLoader: React.FC<CircleLoaderProps> = ({
           className="animate-gisl-circle-rotate animate-gisl-circle-dash"
         />
 
-        {/* Inner Counter-Rotating Ring & Core */}
         {!isCompact && (
           <>
             <circle

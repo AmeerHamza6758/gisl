@@ -12,7 +12,6 @@ interface ApplySidebarProps {
 
 const KEY_DATE_ICONS = { clock: ClockIcon, check: CheckIcon, calendar: CalendarIcon } as const;
 
-/** Right column: what the chosen package includes, key dates and help contact */
 export default function ApplySidebar({ benefits, keyDates, helpContact }: ApplySidebarProps) {
   const [showAll, setShowAll] = useState(false);
   const visible = showAll ? benefits : benefits.slice(0, VISIBLE_BENEFITS);
@@ -20,7 +19,6 @@ export default function ApplySidebar({ benefits, keyDates, helpContact }: ApplyS
 
   return (
     <aside className="w-full lg:w-[320px] xl:w-[384px] lg:shrink-0 flex flex-col items-start gap-6">
-      {/* What's included */}
       <div className="w-full bg-white border-2 border-[#E6EEFC] rounded-[20px] p-6 shadow-[0px_12px_32px_rgba(11,31,68,0.08)] flex flex-col items-start gap-4">
         <h3 className="font-montserrat font-semibold text-lg leading-6 text-[#0B1F44]">
           What’s included
@@ -52,7 +50,6 @@ export default function ApplySidebar({ benefits, keyDates, helpContact }: ApplyS
         )}
       </div>
 
-      {/* Key dates */}
       {keyDates.length > 0 && (
         <div className="w-full bg-[#FFFBEB] border-2 border-[#FFEBA3] rounded-[20px] p-6 flex flex-col items-start gap-4">
           <h3 className="font-montserrat font-semibold text-lg leading-6 text-[#0B1F44]">Key dates</h3>
@@ -79,7 +76,6 @@ export default function ApplySidebar({ benefits, keyDates, helpContact }: ApplyS
         </div>
       )}
 
-      {/* Need help? */}
       <div className="w-full bg-[#0B1F44] rounded-[20px] p-6 flex flex-col items-start gap-3 text-white">
         <h3 className="font-montserrat font-semibold text-lg leading-6 text-white">Need help?</h3>
         <div className="w-full flex items-center gap-3">

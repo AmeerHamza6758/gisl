@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import AdminLayout from "@/components/layout/AdminLayout";
@@ -9,7 +9,6 @@ import GlobalLoader from "@/components/ui/GlobalLoader";
 import PackageIcon from "@/components/common/PackageIcon";
 import { usePackagesAdmin, type EventPackage, type PackageIconType } from "@/hooks/usePackagesAdmin";
 import { useEventsAdmin } from "@/hooks/useEventsAdmin";
-import { CURRENT_EVENT_SLUG } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
 import PackageFormModal from "./_components/PackageFormModal";
 import PackageDetailsDrawer from "./_components/PackageDetailsDrawer";
@@ -25,20 +24,19 @@ export default function PackagesPage() {
 
 function PackagesContent() {
   const searchParams = useSearchParams();
-  const { events } = useEventsAdmin();
-  const initialEvent = searchParams?.get("event") || CURRENT_EVENT_SLUG;
-  const [selectedEventSlug, setSelectedEventSlug] = useState<string>(initialEvent);
-
-  useEffect(() => {
-    const eventParam = searchParams?.get("event");
-    if (eventParam) {
-      setSelectedEventSlug(eventParam);
-    }
-  }, [searchParams]);
+  const { events, isLoading: eventsLoading } = useEventsAdmin();
+  const eventParam = searchParams?.get("event") ?? "";
+  const [selectedEventSlug, setSelectedEventSlug] = useState<string>(eventParam);
+  const [lastEventParam, setLastEventParam] = useState(eventParam);
+  if (lastEventParam !== eventParam) {
+    setLastEventParam(eventParam);
+    if (eventParam) setSelectedEventSlug(eventParam);
+  }
 
   const activeSlug = events.some((e) => e.slug === selectedEventSlug)
     ? selectedEventSlug
-    : events[0]?.slug || selectedEventSlug;
+    : events[0]?.slug ?? "";
+  const hasEvents = events.length > 0;
   const currentEvent = events.find((e) => e.slug === activeSlug);
 
 
@@ -71,7 +69,7 @@ function PackagesContent() {
       title="Packages"
       breadcrumbs={["Admin", "Events", "Packages"]}
       actions={
-        <Button onClick={openCreate} variant="primary" size="sm" showIcon={false}>
+        <Button onClick={openCreate} variant="primary" size="sm" showIcon={false} disabled={!hasEvents}>
           + Add Package
         </Button>
       }
@@ -109,7 +107,16 @@ function PackagesContent() {
           </div>
         </div>
 
-        {isLoading ? (
+        {!eventsLoading && !hasEvents ? (
+          <div className="bg-white rounded-[24px] p-16 text-center border border-[#E2E8F0] flex flex-col items-center gap-4">
+            <p className="font-chivo text-sm text-[#6B7280]">
+              Packages belong to an event. Create an event first, then add its packages here.
+            </p>
+            <Button href="/events/new" variant="primary" size="sm" showIcon={false}>
+              Create event
+            </Button>
+          </div>
+        ) : eventsLoading || isLoading ? (
           <div className="bg-white rounded-[24px] p-12 border border-[#E2E8F0] flex items-center justify-center">
             <GlobalLoader fullScreen={false} text={`Loading packages for ${activeSlug}...`} />
           </div>
@@ -219,11 +226,6 @@ function PackageRow({
             {!pkg.isActive && (
               <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-500 shrink-0">
                 Inactive
-              </span>
-            )}
-            {pkg.isFeatured && (
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#FFC107] text-[#0B1F44] shrink-0">
-                Featured
               </span>
             )}
           </div>

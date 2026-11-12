@@ -1,16 +1,13 @@
 "use client";
 
 import { useRef, useState, type DragEvent, type MouseEvent } from "react";
-import type { DocumentRule } from "./apply-form.config";
+import { DOCUMENT_RULES, type DocumentField } from "./apply-form.config";
 import { FileIcon, UploadIcon } from "./icons";
+import type { ApplyFormState } from "./useApplyForm";
 
 interface DocumentUploadProps {
-  id: string;
-  rule: DocumentRule;
-  file: File | null;
-  error?: string;
-  onSelect: (file: File) => boolean;
-  onRemove: () => void;
+  field: DocumentField;
+  form: ApplyFormState;
 }
 
 const fileTypeLabel = (file: File) =>
@@ -18,7 +15,10 @@ const fileTypeLabel = (file: File) =>
     ? "PDF"
     : (file.name.split(".").pop() ?? "").toUpperCase();
 
-export default function DocumentUpload({ id, rule, file, error, onSelect, onRemove }: DocumentUploadProps) {
+export default function DocumentUpload({ field, form }: DocumentUploadProps) {
+  const rule = DOCUMENT_RULES[field];
+  const file = form.documents[field];
+  const error = form.errors[field];
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -26,12 +26,12 @@ export default function DocumentUpload({ id, rule, file, error, onSelect, onRemo
     e.preventDefault();
     setIsDragging(false);
     const dropped = e.dataTransfer.files?.[0];
-    if (dropped) onSelect(dropped);
+    if (dropped) form.selectDocument(field, dropped);
   };
 
   const handleRemove = (e: MouseEvent) => {
     e.stopPropagation();
-    onRemove();
+    form.removeDocument(field);
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -44,7 +44,7 @@ export default function DocumentUpload({ id, rule, file, error, onSelect, onRemo
   return (
     <div className="w-full flex flex-col gap-2">
       <label
-        htmlFor={id}
+        htmlFor={field}
         className="w-full font-chivo text-sm font-medium text-[#0B1F44] leading-5 select-none flex items-center gap-1"
       >
         <span>{rule.label}</span>
@@ -75,12 +75,12 @@ export default function DocumentUpload({ id, rule, file, error, onSelect, onRemo
       >
         <input
           ref={inputRef}
-          id={id}
+          id={field}
           type="file"
           accept={rule.accept}
           onChange={(e) => {
             const selected = e.target.files?.[0];
-            if (selected) onSelect(selected);
+            if (selected) form.selectDocument(field, selected);
           }}
           className="hidden"
         />

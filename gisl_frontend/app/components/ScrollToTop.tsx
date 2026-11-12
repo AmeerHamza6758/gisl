@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 
-/** Show the button once the visitor is roughly one screen down */
 const SHOW_AFTER_PX = 400;
 
 function subscribe(onChange: () => void) {
@@ -12,11 +11,6 @@ function subscribe(onChange: () => void) {
 const isPastThreshold = () => window.scrollY > SHOW_AFTER_PX;
 const hiddenOnServer = () => false;
 
-/**
- * Floating "back to top" arrow, bottom-right on every page.
- * Smoothness comes from `html { scroll-behavior: smooth }` in globals.css,
- * which already turns itself off for prefers-reduced-motion.
- */
 export default function ScrollToTop() {
   const visible = useSyncExternalStore(subscribe, isPastThreshold, hiddenOnServer);
 

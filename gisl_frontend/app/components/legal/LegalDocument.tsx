@@ -39,24 +39,6 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
-// function HelpCard() {
-//   return (
-//     <div className="flex flex-col gap-3 rounded-[var(--radius-lg)] bg-[var(--color-bg-dark)] p-5 text-white">
-//       <p className="font-montserrat text-base font-semibold leading-6">Have a question?</p>
-//       <a href={`mailto:${SITE_EMAIL}`} className="flex items-start gap-2 text-sm leading-5 text-white/80 hover:text-white">
-//         <MailIcon size={18} className="mt-px shrink-0 text-[var(--color-accent)]" />
-//         <span className="break-all">{SITE_EMAIL}</span>
-//       </a>
-//       <Link
-//         href={ROUTES.contact}
-//         className="text-sm font-medium leading-5 text-[var(--color-accent)] underline-offset-4 hover:underline"
-//       >
-//         Contact us
-//       </Link>
-//     </div>
-//   );
-// }
-
 function SectionCard({ section, index }: { section: LegalSection; index: number }) {
   return (
     <section
@@ -117,9 +99,6 @@ export default function LegalDocument({ content }: { content: LegalDocumentConte
               <TocLinks sections={sections} />
             </nav>
 
-            {/* <div className="hidden lg:block">
-              <HelpCard />
-            </div> */}
           </aside>
 
           <article className="flex min-w-0 flex-col gap-4 sm:gap-6">
@@ -142,9 +121,6 @@ export default function LegalDocument({ content }: { content: LegalDocumentConte
               </div>
             )}
 
-            {/* <div className="lg:hidden">
-              <HelpCard />
-            </div> */}
           </article>
         </div>
       </section>

@@ -7,7 +7,6 @@ interface FormSectionProps {
   children: ReactNode;
 }
 
-/** Numbered section of the apply form ("1 · Personal details", …) */
 export default function FormSection({ number, title, description, children }: FormSectionProps) {
   return (
     <div className="w-full flex flex-col items-start gap-6">

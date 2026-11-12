@@ -174,7 +174,6 @@ function FlipCard({ goal }: { goal: Goal }) {
           ${flipped ? "[transform:rotateY(180deg)]" : ""}
         `}
             >
-                {/* Front Side */}
                 <div className="absolute inset-0 overflow-hidden rounded-xl [backface-visibility:hidden]">
                     <Image
                         src={`/icons/sdg/sdg-${goal.number || 18}.svg`}
@@ -185,7 +184,6 @@ function FlipCard({ goal }: { goal: Goal }) {
                     />
                 </div>
 
-                {/* Back Side */}
                 <div
                     className="
             absolute inset-0 flex flex-col gap-1.5 overflow-y-auto rounded-xl

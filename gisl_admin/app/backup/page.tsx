@@ -18,6 +18,19 @@ interface SubAdmin {
   createdAt: string;
 }
 
+type ApiAdmin = Omit<SubAdmin, "status" | "isActive"> & { status?: number; isActive?: boolean };
+
+function toSubAdmin(item: ApiAdmin): SubAdmin {
+  const status = item.status !== undefined ? Number(item.status) : item.isActive ? 1 : 0;
+  return { ...item, status, isActive: status === 1 };
+}
+
+async function loadAdmins(): Promise<SubAdmin[]> {
+  const res = await http.get<ApiAdmin[] | ApiAdmin>(ENDPOINTS.ADMIN_BACKUP.BASE);
+  const list = Array.isArray(res.data) ? res.data : res.data?.id ? [res.data] : [];
+  return list.map(toSubAdmin);
+}
+
 export default function SubAdminManagementPage() {
   const { user, isLoading: authLoading } = useAuth();
   const [admins, setAdmins] = useState<SubAdmin[]>([]);
@@ -41,42 +54,30 @@ export default function SubAdminManagementPage() {
   const isSuperAdmin = user?.isSuperAdmin || user?.role === "SUPER_ADMIN";
 
   const fetchAdmins = useCallback(async () => {
-    setLoading(true);
     try {
-      const res = await http.get(ENDPOINTS.ADMIN_BACKUP.BASE);
-      if (Array.isArray(res.data)) {
-        setAdmins(
-          res.data.map((item: any) => ({
-            ...item,
-            status: item.status !== undefined ? Number(item.status) : item.isActive ? 1 : 0,
-            isActive: item.status !== undefined ? item.status === 1 : Boolean(item.isActive),
-          }))
-        );
-      } else if (res.data && typeof res.data === "object" && res.data.id) {
-        setAdmins([
-          {
-            ...res.data,
-            status: res.data.status !== undefined ? Number(res.data.status) : res.data.isActive ? 1 : 0,
-            isActive: res.data.status !== undefined ? res.data.status === 1 : Boolean(res.data.isActive),
-          },
-        ]);
-      } else {
-        setAdmins([]);
-      }
+      setAdmins(await loadAdmins());
     } catch (err: unknown) {
-      setAdmins([]);
-    } finally {
-      setLoading(false);
+      toaster.error(err instanceof Error ? err.message : "Failed to load sub admins");
     }
   }, []);
 
   useEffect(() => {
-    if (isSuperAdmin) {
-      fetchAdmins();
-    } else {
-      setLoading(false);
-    }
-  }, [isSuperAdmin, fetchAdmins]);
+    if (!isSuperAdmin) return;
+    let ignore = false;
+    loadAdmins()
+      .then((list) => {
+        if (!ignore) setAdmins(list);
+      })
+      .catch((err: unknown) => {
+        if (!ignore) toaster.error(err instanceof Error ? err.message : "Failed to load sub admins");
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [isSuperAdmin]);
 
   const openCreateModal = () => {
     setEditingAdmin(null);
@@ -126,7 +127,7 @@ export default function SubAdminManagementPage() {
 
     setSubmitting(true);
     try {
-      const payload: Record<string, any> = {
+      const payload: Record<string, string | number | boolean> = {
         name: name.trim(),
         email: email.trim().toLowerCase(),
         status, // 0 or 1

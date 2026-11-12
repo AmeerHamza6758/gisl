@@ -10,13 +10,11 @@ import { ROUTES } from "@/lib/routes";
 interface NavLink {
   label: string;
   href: string;
-  /** Path that marks the link active, when it differs from `href` */
   activePath?: string;
 }
 
 const navLinks: NavLink[] = [
   { label: "Home", href: "/" },
-  // Lands on the home page's "Upcoming Forums" section; highlighted on /events/* pages
   { label: "Programmes & Events", href: ROUTES.upcomingForums, activePath: "/events" },
   { label: "About Us", href: "/about" },
   { label: "Contact Us", href: "/contact" },
@@ -48,28 +46,22 @@ export default function Navbar() {
   return (
     <header ref={headerRef} className="absolute top-0 z-50 w-full bg-transparent pt-4 lg:pt-6">
       <div className="container-page">
-        {/* Figma: 1200 × 76, padding 12/12/12/16 */}
         <nav className="flex items-center justify-between rounded-[var(--radius-md)] bg-[var(--color-bg-page)] py-3 pl-4 pr-3 shadow-[0px_8px_32px_rgba(11,31,68,0.12)]">
-          {/* Logo */}
           <Link href="/" onClick={closeMenu} className="h-[52px] w-[52px] shrink-0">
             <Image src={'/images/Logo.svg'} alt="GISL" width={52} height={52} />
           </Link>
 
-          {/* Desktop Nav */}
-          {/* usePathname needs a Suspense boundary with cacheComponents (dynamic routes like /events/[slug]) */}
           <Suspense fallback={<NavLinks pathname={null} />}>
             <ActiveNavLinks />
           </Suspense>
 
           <div className="flex items-center gap-2">
-            {/* Visibility on a wrapper: Button.css (unlayered) would override a `hidden` utility */}
             <div className="hidden sm:block">
               <Button variant="primary" size="md" href={ROUTES.upcomingForums} onClick={closeMenu}>
                 Upcoming Forums
               </Button>
             </div>
 
-            {/* Mobile Toggle */}
             <button
               type="button"
               className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-text-main)] transition-colors hover:bg-[var(--blue-100)] lg:hidden"
@@ -89,7 +81,6 @@ export default function Navbar() {
           </div>
         </nav>
 
-        {/* Mobile Menu */}
         {mobileMenuOpen && (
           <div
             id="mobile-menu"

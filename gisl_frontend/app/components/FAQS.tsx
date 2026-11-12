@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useFaqs } from "@/hooks/useFaqs";
 import { SECTION_IDS } from "@/lib/routes";
 
-
 interface FaqsProps {
   eventId?: number;
   title?: string;
@@ -13,11 +12,9 @@ interface FaqsProps {
 
 export default function Faqs({ eventId, title, subtitle }: FaqsProps = {}) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const { faqs, isLoading } = useFaqs(eventId);
+  const { faqs } = useFaqs(eventId);
 
-  const toggleFAQ = (index: number) => {
-    setActiveIndex(activeIndex === index ? null : index);
-  };
+  if (faqs.length === 0) return null;
 
   const defaultSubtitle = eventId
     ? "Quick answers about this event and applications."
@@ -39,14 +36,8 @@ export default function Faqs({ eventId, title, subtitle }: FaqsProps = {}) {
           </p>
         </div>
 
-
         <div className="w-full lg:w-[70%]">
-          {isLoading && faqs.length === 0 ? (
-            <div className="py-8 text-center text-sm text-[#6B7280]">
-              Loading FAQs...
-            </div>
-          ) : (
-            faqs.map((faq, index) => {
+          {faqs.map((faq, index) => {
               const isActive = activeIndex === index;
               const showDivider =
                 !isActive &&
@@ -68,7 +59,7 @@ export default function Faqs({ eventId, title, subtitle }: FaqsProps = {}) {
                 >
                   <button
                     type="button"
-                    onClick={() => toggleFAQ(index)}
+                    onClick={() => setActiveIndex(isActive ? null : index)}
                     aria-expanded={isActive}
                     className={`${
                       isActive ? "text-white" : ""
@@ -90,8 +81,7 @@ export default function Faqs({ eventId, title, subtitle }: FaqsProps = {}) {
                   )}
                 </div>
               );
-            })
-          )}
+            })}
         </div>
       </div>
     </section>

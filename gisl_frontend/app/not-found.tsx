@@ -46,9 +46,6 @@ export default function NotFound() {
         <Button href={ROUTES.home} size="md" iconPosition="right">
           Back to Home
         </Button>
-        {/* <Button href={ROUTES.contact} variant="outline" size="md" showIcon={false}>
-          Contact us
-        </Button> */}
       </div>
 
       <nav aria-labelledby="helpful-links" className="flex w-full flex-col items-center gap-3">

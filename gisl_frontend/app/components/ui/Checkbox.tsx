@@ -60,7 +60,6 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
               {...props}
             />
 
-            {/* Checkmark Icon */}
             <svg
               className="absolute w-3.5 h-3.5 text-white pointer-events-none opacity-0 peer-checked:opacity-100 transition-opacity duration-150"
               viewBox="0 0 16 16"

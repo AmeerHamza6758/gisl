@@ -57,12 +57,10 @@ export const Dropdown: React.FC<DropdownProps> = ({
   const dropdownId =
     id || (label ? label.toLowerCase().replace(/[^a-z0-9]+/g, "-") : undefined);
 
-  // Normalize options into { label, value, disabled } objects
   const normalizedOptions: DropdownOption[] = options.map((opt) =>
     typeof opt === "string" ? { label: opt, value: opt } : opt,
   );
 
-  // Active value: controlled value takes precedence
   const activeValue = value !== undefined ? value : internalValue;
 
   const search = query.trim().toLowerCase();
@@ -81,7 +79,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
     setIsOpen(true);
   };
 
-  // Close on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -100,7 +97,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
     };
   }, [isOpen]);
 
-  // Handle option selection
   const handleSelect = (option: DropdownOption) => {
     if (option.disabled || disabled) return;
     if (value === undefined) {
@@ -112,12 +108,10 @@ export const Dropdown: React.FC<DropdownProps> = ({
     }
   };
 
-  // Find currently selected option
   const selectedOption = normalizedOptions.find(
     (opt) => opt.value === activeValue,
   );
 
-  // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
     if (searchable && e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -150,7 +144,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
       ref={containerRef}
       className={`relative flex flex-col items-start gap-2 w-full ${containerClassName}`}
     >
-      {/* Label */}
       {label && (
         <label
           htmlFor={dropdownId}
@@ -161,7 +154,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
         </label>
       )}
 
-      {/* Hidden input for standard form submission */}
       {name && (
         <input
           type="hidden"
@@ -171,7 +163,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
         />
       )}
 
-      {/* Field Trigger Button */}
       <button
         type="button"
         id={dropdownId}
@@ -205,7 +196,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
               {leftIcon}
             </span>
           )}
-          {/* Selected Value / Placeholder */}
           <span
             className={`truncate text-base leading-6 ${
               selectedOption ? "text-[#1A1A1A]" : "text-[#868D99]"
@@ -215,7 +205,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
           </span>
         </div>
 
-        {/* Chevron Icon */}
         <div
           className={`w-5 h-5 flex items-center justify-center shrink-0 transition-transform duration-200 text-[#6B7280] ${
             isOpen ? "rotate-180" : ""
@@ -237,7 +226,6 @@ export const Dropdown: React.FC<DropdownProps> = ({
         </div>
       </button>
 
-      {/* Menu Dropdown Popup */}
       {isOpen && !disabled && (
         <div
           className="

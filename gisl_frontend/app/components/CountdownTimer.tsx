@@ -25,7 +25,6 @@ function FlipCard({ value, small }: { value: string; small?: boolean }) {
   const [previous, setPrevious] = useState(value);
   const [flipKey, setFlipKey] = useState(0);
 
-  // Track value changes during render so the flip starts on the same frame
   if (value !== current) {
     setPrevious(current);
     setCurrent(value);
@@ -36,7 +35,6 @@ function FlipCard({ value, small }: { value: string; small?: boolean }) {
 
   return (
     <div className={`flip-card${small ? " flip-card--small" : ""}`}>
-      {/* Static halves: top shows the new value, bottom the old one until the flap lands */}
       <div className="flip-half flip-top">
         <span className="flip-value">{current}</span>
       </div>
@@ -78,7 +76,6 @@ export default function CountdownTimer({ targetDate }: { targetDate: string }) {
     };
   }, [target]);
 
-  // Fade the cards in when the section scrolls into view
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -95,13 +92,12 @@ export default function CountdownTimer({ targetDate }: { targetDate: string }) {
     return () => observer.disconnect();
   }, []);
 
-  const pad = (n: number) => String(n).padStart(2, "0");
   const units = [
-    { label: "Days", value: time ? pad(time.days) : "00" },
-    { label: "Hours", value: time ? pad(time.hours) : "00" },
-    { label: "Minutes", value: time ? pad(time.minutes) : "00" },
-    { label: "Seconds", value: time ? pad(time.seconds) : "00" },
-  ];
+    { label: "Days", value: time?.days },
+    { label: "Hours", value: time?.hours },
+    { label: "Minutes", value: time?.minutes },
+    { label: "Seconds", value: time?.seconds },
+  ].map((unit) => ({ label: unit.label, value: String(unit.value ?? 0).padStart(2, "0") }));
 
   return (
     <div ref={ref} className={`countdown${visible ? " countdown--visible" : ""}`} role="timer" aria-live="off">

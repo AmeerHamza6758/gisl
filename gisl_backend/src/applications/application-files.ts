@@ -24,19 +24,19 @@ const JPG_PNG = { 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png' } 
 export const APPLICATION_FILE_RULES: Record<ApplicationFileField, FileRule> = {
   profilePhoto: {
     label: 'Profile photo',
-    maxBytes: 5 * MB,
+    maxBytes: 2 * MB,
     mimeTypes: { ...JPG_PNG, 'image/webp': 'webp' },
     allowedText: 'JPG, PNG or WebP',
   },
   passport: {
     label: 'Passport picture',
-    maxBytes: 5 * MB,
+    maxBytes: 2 * MB,
     mimeTypes: { ...JPG_PNG, ...PDF },
     allowedText: 'JPG, PNG or PDF',
   },
   cv: {
     label: 'Resume',
-    maxBytes: 10 * MB,
+    maxBytes: 5 * MB,
     mimeTypes: { ...PDF },
     allowedText: 'PDF',
   },
@@ -51,10 +51,12 @@ export const CONTENT_TYPES: Record<FileKind, string> = {
 
 const FIELDS = Object.keys(APPLICATION_FILE_RULES) as ApplicationFileField[];
 
+const MAX_UPLOAD_BYTES = Math.max(...FIELDS.map((field) => APPLICATION_FILE_RULES[field].maxBytes));
+
 export const applicationFileFields = FIELDS.map((name) => ({ name, maxCount: 1 }));
 
 export const applicationUploadOptions: MulterOptions = {
-  limits: { fileSize: 10 * MB, files: FIELDS.length },
+  limits: { fileSize: MAX_UPLOAD_BYTES, files: FIELDS.length },
   fileFilter: (_req, file, callback) => {
     const rule = APPLICATION_FILE_RULES[file.fieldname as ApplicationFileField];
     if (!rule) {

@@ -1,5 +1,4 @@
-import Button from "./Button";
-import { ROUTES } from "@/lib/routes";
+import EventApplyButton from "./events/EventApplyButton";
 
 const pillars = [
     { label: "Connect", icon: "/icons/link.svg" },
@@ -13,7 +12,6 @@ interface JoinGislProps {
 }
 
 export default function JoinGisl({ eventSlug }: JoinGislProps = {}) {
-
 
     return (
         < section className="py-16 lg:py-24"
@@ -40,7 +38,6 @@ export default function JoinGisl({ eventSlug }: JoinGislProps = {}) {
                         develop partnerships, explore innovative ideas, and contribute to the global sustainability dialogue.</p>
                 </div>
 
-                {/* Pillars: 2×2 on phones, one row with dot separators from sm */}
                 <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-4">
                     {pillars.map((pillar, i) => (
                         <div key={pillar.label} className="contents">
@@ -58,9 +55,7 @@ export default function JoinGisl({ eventSlug }: JoinGislProps = {}) {
                 <div className="flex flex-col justify-center items-center gap-4">
                     <h3 className="text-lg sm:text-[22px] text-[#FFC107] text-center font-semibold">Join the World Sustainability Forum 2027 in Azerbaijan</h3>
 
-                    <Button variant="primary" size="lg" iconPosition="right" icon={true} href={ROUTES.eventPackages(eventSlug)}>
-                        Apply Now
-                    </Button>
+                    <EventApplyButton eventSlug={eventSlug} size="lg" />
                 </div>
             </div>
             </div>

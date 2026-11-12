@@ -18,11 +18,6 @@ interface PaymentCardProps {
   error: string | null;
 }
 
-/**
- * Card 2 of the apply page: Payment summary and secure Stripe checkout initiation.
- * When the applicant submits the form, their application is saved and they are
- * seamlessly redirected to Stripe's hosted checkout to complete the payment.
- */
 export default function PaymentCard({
   feeTitle,
   amountLabel,
@@ -36,7 +31,6 @@ export default function PaymentCard({
         title="Payment summary"
         description="Review your package selection and proceed to secure checkout."
       >
-        {/* Itemized Order Breakdown */}
         <div className="w-full bg-[#F0F5FE] border border-[#D5E3FA] rounded-[16px] p-5 sm:p-6 flex flex-col gap-4">
           <div className="w-full flex items-center justify-between font-chivo text-sm sm:text-base leading-5">
             <span className="font-medium text-[#4B5563]">{feeTitle}</span>
@@ -67,7 +61,6 @@ export default function PaymentCard({
           </div>
         </div>
 
-        {/* Security & Stripe Trust Signals */}
         <div className="w-full bg-[#FAFBFD] border border-[#E5E7EB] rounded-[14px] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-[#1E4FB8]/10 text-[#1E4FB8] flex items-center justify-center shrink-0">
@@ -84,21 +77,18 @@ export default function PaymentCard({
             </div>
           </div>
 
-          {/* Payment Methods Pill */}
           <div className="flex items-center gap-2 self-start sm:self-center shrink-0 bg-white border border-[#E5E7EB] px-3 py-1.5 rounded-lg text-xs font-chivo text-[#4B5563]">
             <CardIcon size={16} className="text-[#1E4FB8]" />
             <span>Cards, Apple Pay & Google Pay</span>
           </div>
         </div>
 
-        {/* Workflow Explanation Banner */}
         <p className="font-chivo text-xs leading-5 text-[#6B7280]">
           Upon clicking the button below, your application will be verified and saved, and you will be
           directed to Stripe&apos;s encrypted payment screen to safely complete your payment.
         </p>
       </FormSection>
 
-      {/* Error Alert if Submission Fails */}
       {error && (
         <div
           role="alert"
@@ -109,7 +99,6 @@ export default function PaymentCard({
         </div>
       )}
 
-      {/* Primary Submit & Proceed Button */}
       <button
         type="submit"
         disabled={isSubmitting}

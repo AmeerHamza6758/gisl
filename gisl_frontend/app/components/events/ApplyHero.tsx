@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ROUTES } from "@/lib/routes";
 
 export interface ApplyHeroProps {
-  slug?: string;
+  slug: string;
   eventShortName?: string;
   eventName?: string;
   eventSubtitle?: string;
@@ -129,10 +129,8 @@ export default function ApplyHero({
             </span>
           </Link>
 
-          {/* Divider */}
           <div className="hidden sm:block w-8 h-[2px] bg-white/30" />
 
-          {/* Step 2: Application form (Active) */}
           <div
             className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg ${currentStep === 2
               ? "bg-[#FFC107] text-[#0B1F44]"
@@ -154,10 +152,8 @@ export default function ApplyHero({
             </span>
           </div>
 
-          {/* Divider */}
           <div className="hidden sm:block w-8 h-[2px] bg-white/30" />
 
-          {/* Step 3: Payment (Upcoming) */}
           <div
             className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg ${currentStep === 3
               ? "bg-[#FFC107] text-[#0B1F44]"

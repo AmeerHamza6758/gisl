@@ -78,12 +78,6 @@ export default function PackageDetailsDrawer({
                     {displaySubBadge}
                   </span>
                 )}
-
-                {pkg.isFeatured && (
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#FFC107] text-[#0B1F44] font-medium">
-                    Featured
-                  </span>
-                )}
               </div>
             </div>
           </div>

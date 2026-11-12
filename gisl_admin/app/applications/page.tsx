@@ -6,8 +6,10 @@ import AdminLayout from "@/components/layout/AdminLayout";
 import { Button, Input, GlobalLoader } from "@/components/ui";
 import Pagination from "@/components/common/Pagination";
 import {
+  downloadDocument,
   useApplicationsAdmin,
   type Application,
+  type ApplicationDocument,
   type ApplicationStatus,
   type ApplicationsQuery,
   type PaymentStatus,
@@ -16,9 +18,9 @@ import {
 import { useCountryNames } from "@/hooks/useCountryNames";
 import { usePackagesAdmin } from "@/hooks/usePackagesAdmin";
 import { useEventsAdmin } from "@/hooks/useEventsAdmin";
-import { CURRENT_EVENT_SLUG } from "@/lib/constants";
 import { formatDate, formatPrice } from "@/lib/format";
 import ApplicationDrawer from "./_components/ApplicationDrawer";
+import DocumentPreviewModal from "./_components/DocumentPreviewModal";
 import RowActions from "./_components/RowActions";
 import FilterSelect from "./_components/FilterSelect";
 import { APPLICATION_STATUS, PAYMENT_STATUS, StatusBadge } from "./_components/StatusBadge";
@@ -89,6 +91,7 @@ function ApplicationsContent() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Application | null>(null);
+  const [preview, setPreview] = useState<{ application: Application; document: ApplicationDocument } | null>(null);
 
   // Sidebar navigation (?status=…) changes the status filter
   const [urlStatus, setUrlStatus] = useState(statusFromUrl);
@@ -131,12 +134,10 @@ function ApplicationsContent() {
     refundApplication,
     syncStripe,
     exportCsv,
-    downloadDocument,
-    viewDocument,
   } = useApplicationsAdmin(query);
 
   const { events } = useEventsAdmin();
-  const { packages } = usePackagesAdmin(filters.event || CURRENT_EVENT_SLUG);
+  const { packages } = usePackagesAdmin(filters.event);
   const { countries, nameOf } = useCountryNames();
 
   const setFilter = <K extends keyof Filters>(key: K, value: Filters[K]) => {
@@ -404,7 +405,7 @@ function ApplicationsContent() {
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <RowActions
                           applicantName={app.fullName}
-                          onViewCv={() => void viewDocument(app, "cv")}
+                          onViewCv={() => setPreview({ application: app, document: "cv" })}
                           onViewDetails={() => setSelected(app)}
                         />
                       </td>
@@ -433,10 +434,19 @@ function ApplicationsContent() {
           countryName={nameOf}
           onClose={() => setSelected(null)}
           onDownloadDocument={(document) => void downloadDocument(selected, document)}
-          onViewDocument={(document) => void viewDocument(selected, document)}
+          onViewDocument={(document) => setPreview({ application: selected, document })}
           onUpdateStatus={(status) => void handleUpdateStatus(selected, status)}
           onRefund={(reason) => void handleRefund(selected, reason)}
           onSyncStripe={() => void handleSyncStripe(selected)}
+        />
+      )}
+
+      {preview && (
+        <DocumentPreviewModal
+          key={`${preview.application.id}-${preview.document}`}
+          application={preview.application}
+          document={preview.document}
+          onClose={() => setPreview(null)}
         />
       )}
     </AdminLayout>

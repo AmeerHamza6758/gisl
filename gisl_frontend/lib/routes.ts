@@ -1,5 +1,3 @@
-export const CURRENT_EVENT_SLUG = "wsf-2027";
-
 export const SECTION_IDS = {
   upcomingForums: "upcoming-forums",
   packages: "packages",
@@ -15,6 +13,6 @@ export const ROUTES = {
   refundPolicy: "/refund-policy",
   termsAndConditions: "/terms-and-conditions",
   upcomingForums: `/#${SECTION_IDS.upcomingForums}`,
-  event: (slug?: string) => `/events/${slug || CURRENT_EVENT_SLUG}`,
-  eventPackages: (slug?: string) => `/events/${slug || CURRENT_EVENT_SLUG}#${SECTION_IDS.packages}`,
+  event: (slug: string) => `/events/${slug}`,
+  eventPackages: (slug: string) => `/events/${slug}#${SECTION_IDS.packages}`,
 } as const;

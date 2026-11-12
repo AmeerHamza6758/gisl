@@ -7,11 +7,12 @@ import JoinGisl from "./components/JoinGisl";
 import WhoWeAre from "./components/WhoWeAre";
 import PackagePriceList from "./components/events/PackagePriceList";
 import UpcomingEventCard from "./components/events/UpcomingEventCard";
+import EventApplyButton from "./components/events/EventApplyButton";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ROUTES, SECTION_IDS } from "@/lib/routes";
 import { getFeaturedEvent, getEvents } from "@/lib/api/events";
-import { countEventDays, formatShortDate, hasEventEnded } from "@/lib/format";
+import { countEventDays, formatDateRange, formatLongDate, formatShortDate, hasEventEnded } from "@/lib/format";
 
 const tickerItems = [
   "Sustainable Cities",
@@ -24,30 +25,6 @@ const tickerItems = [
   "Green Transition",
 ];
 
-function formatEventDates(startDate?: string, endDate?: string): string | undefined {
-  if (!startDate || !endDate) return undefined;
-  const start = new Date(startDate);
-  const end = new Date(endDate);
-  if (isNaN(start.getTime()) || isNaN(end.getTime())) return undefined;
-
-  const startDay = start.getDate();
-  const endDay = end.getDate();
-  const month = end.toLocaleDateString("en-GB", { month: "long" });
-  const year = end.getFullYear();
-
-  if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
-    return `${startDay}–${endDay} ${month} ${year}`;
-  }
-  return `${startDay} ${start.toLocaleDateString("en-GB", { month: "short" })} – ${endDay} ${month} ${year}`;
-}
-
-function formatDeadline(deadline?: string): string | undefined {
-  if (!deadline) return undefined;
-  const d = new Date(deadline);
-  if (isNaN(d.getTime())) return undefined;
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
-
 export const instant = false;
 
 export default async function Home() {
@@ -56,10 +33,10 @@ export default async function Home() {
     getFeaturedEvent().catch(() => null),
     getEvents().catch(() => null),
   ]);
-  const activeEvent = featuredEvent || (allEvents && allEvents.length > 0 ? allEvents[0] : null);
+  const activeEvent = featuredEvent ?? allEvents?.[0] ?? null;
 
-  const eventDates = formatEventDates(activeEvent?.startDate, activeEvent?.endDate);
-  const deadlineLabel = formatDeadline(activeEvent?.applicationDeadline);
+  const eventDates = formatDateRange(activeEvent?.startDate, activeEvent?.endDate);
+  const deadlineLabel = formatLongDate(activeEvent?.applicationDeadline);
   const locationLabel =
     activeEvent?.hostCity && activeEvent?.hostCountry
       ? `${activeEvent.hostCity}, ${activeEvent.hostCountry}`
@@ -80,7 +57,6 @@ export default async function Home() {
   return (
     <main>
 
-      {/* Hero Section */}
       <div className="flex min-h-[100vh] flex-col bg-hero-pattern bg-no-repeat bg-cover bg-center">
         <div className="container-page flex flex-1 flex-col justify-end gap-10 pb-12 pt-32 sm:pt-40 lg:flex-row lg:items-end lg:justify-start lg:gap-16 lg:pb-16 lg:pt-[196px]">
           <div className="flex items-start gap-6 flex-col sm:gap-8">
@@ -96,9 +72,7 @@ export default async function Home() {
 
             <p className="text-base leading-6 sm:text-[18px] sm:leading-7 text-white/80">GISL brings people together to learn, lead, and act on the world’s most pressing sustainability challenges through dialogue, collaboration, and long-term thinking.</p>
 
-            <Button variant="primary" iconPosition="right" href={ROUTES.eventPackages(activeEvent?.slug ?? "")}>
-              Apply Now
-            </Button>
+            <EventApplyButton eventSlug={activeEvent?.slug} />
 
             <div className="bg-white/20 w-full h-px">
 
@@ -118,42 +92,39 @@ export default async function Home() {
               </dl>
             )}
           </div>
-          <div className="box-border flex flex-col items-start p-[32px] gap-[16px] w-[340px] max-w-full h-[315px] bg-[rgba(11,31,68,0.6)] border border-[rgba(255,255,255,0.16)] backdrop-blur-[12px] rounded-[12px] shrink-0">
-            <span className="font-chivo font-normal text-[12px] leading-[16px] text-white opacity-70 h-[16px] flex-none">
-              FEATURED PROGRAMME
-            </span>
-            <h2 className="font-montserrat font-bold text-[44px] leading-[52px] text-white h-[52px] flex-none truncate max-w-full">
-              {activeEvent?.shortName ?? ""}
-            </h2>
-            <p className="font-chivo font-normal text-[14px] leading-[20px] text-white opacity-[0.85] self-stretch w-full max-w-[274px] h-[60px] line-clamp-3 overflow-hidden flex-none">
-              {activeEvent?.description ?? ""}
-            </p>
-            <div className="self-stretch w-full h-[1px] bg-[rgba(255,255,255,0.16)] shrink-0 flex-none" />
-            <p className="font-chivo font-medium text-[14px] leading-[20px] text-[#E0A800] h-[20px] flex-none truncate">
-              {activeEvent
-                ? activeEvent.isActive
-                  ? `Applications close ${deadlineLabel ?? ""}`
-                  : "Applications closed"
-                : ""}
-            </p>
-            <Link
-              href={ROUTES.event(activeEvent?.slug ?? "")}
-              className="flex flex-row items-center gap-[8px] p-0 h-[20px] flex-none group cursor-pointer hover:underline"
-            >
-              <span className="font-medium text-[14px] leading-[20px] text-white hover:text-white/80 flex-none">
-                See forum details
+          {activeEvent && (
+            <div className="box-border flex flex-col items-start p-[32px] gap-[16px] w-[340px] max-w-full h-[315px] bg-[rgba(11,31,68,0.6)] border border-[rgba(255,255,255,0.16)] backdrop-blur-[12px] rounded-[12px] shrink-0">
+              <span className="font-chivo font-normal text-[12px] leading-[16px] text-white opacity-70 h-[16px] flex-none">
+                FEATURED PROGRAMME
               </span>
-              <img
-                src="/icons/arrow-right-light.svg"
-                alt=""
-                width={16}
-                height={16}
-                className="w-[16px] h-[16px] shrink-0 flex-none"
-              />
-            </Link>
-          </div>
+              <h2 className="font-montserrat font-bold text-[44px] leading-[52px] text-white h-[52px] flex-none truncate max-w-full">
+                {activeEvent.shortName}
+              </h2>
+              <p className="font-chivo font-normal text-[14px] leading-[20px] text-white opacity-[0.85] self-stretch w-full max-w-[274px] h-[60px] line-clamp-3 overflow-hidden flex-none">
+                {activeEvent.description}
+              </p>
+              <div className="self-stretch w-full h-[1px] bg-[rgba(255,255,255,0.16)] shrink-0 flex-none" />
+              <p className="font-chivo font-medium text-[14px] leading-[20px] text-[#E0A800] h-[20px] flex-none truncate">
+                {activeEvent.isActive ? `Applications close ${deadlineLabel}` : "Applications closed"}
+              </p>
+              <Link
+                href={ROUTES.event(activeEvent.slug)}
+                className="flex flex-row items-center gap-[8px] p-0 h-[20px] flex-none group cursor-pointer hover:underline"
+              >
+                <span className="font-medium text-[14px] leading-[20px] text-white hover:text-white/80 flex-none">
+                  See forum details
+                </span>
+                <img
+                  src="/icons/arrow-right-light.svg"
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="w-[16px] h-[16px] shrink-0 flex-none"
+                />
+              </Link>
+            </div>
+          )}
         </div>
-        {/* Slider */}
         <div className="w-full overflow-hidden border-t border-white/10 bg-[#030A1ABF]/75 py-4">
           <style dangerouslySetInnerHTML={{
             __html: `
@@ -214,9 +185,7 @@ export default async function Home() {
         </div>
       </div>
 
-      {/* Whoe We are */}
       <WhoWeAre />
-       {/* Counter */}
       <TimerCounter
         deadline={activeEvent?.applicationDeadline}
         eventDates={eventDates}
@@ -225,7 +194,6 @@ export default async function Home() {
         eventSlug={activeEvent?.slug}
         eventName={activeEvent?.shortName || activeEvent?.name}
       />
-      {/* Why choose GISL */}
       <section className="bg-white py-16 sm:py-20 lg:py-24">
         <div className="container-page flex flex-col items-center gap-12">
 
@@ -376,14 +344,13 @@ export default async function Home() {
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="bg-[#F0F5FE] text-[#1E4FB8] rounded-full px-3 py-1 text-xs font-medium">Negotiation</span>
-                  <span className="bg-[#F0F5FE] text-[#1E4FB8] rounded-full px-3 py-1 text-xs font-medium">Policy design</span>
-                  <span className="bg-[#F0F5FE] text-[#1E4FB8] rounded-full px-3 py-1 text-xs font-medium">Leadership</span>
+                  <span className="bg-[#F0F5FE] text-[#1E4FB8] rounded-full px-2 py-1 text-xs font-medium">Negotiation</span>
+                  <span className="bg-[#F0F5FE] text-[#1E4FB8] rounded-full px-2 py-1 text-xs font-medium">Policy design</span>
+                  <span className="bg-[#F0F5FE] text-[#1E4FB8] rounded-full px-2 py-1 text-xs font-medium">Leadership</span>
                 </div>
               </div>
             </div>
 
-            {/* 4. Ongoing mentorship and alumni engagement */}
             <div className="lg:col-span-4 bg-[#FFFBEB] border border-[#0B1F44]/[0.06] rounded-[20px] p-6 sm:p-8 flex flex-col justify-between gap-6 min-h-[360px]">
               <div className="flex flex-col items-start gap-3">
                 <div className="w-12 h-12 bg-white rounded-xl shadow-[0px_8px_24px_rgba(11,31,68,0.06)] flex items-center justify-center shrink-0">
@@ -466,8 +433,6 @@ export default async function Home() {
      
       <SustainableGoals />
 
-
-      {/* Upcoming forums */}
       <section id={SECTION_IDS.upcomingForums} className="bg-[#0B1F44] py-12 md:py-24 scroll-mt-4">
         <div className="container-page flex flex-col gap-12">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 w-full mx-auto">
@@ -508,7 +473,6 @@ export default async function Home() {
 
       </section>
       <JoinGisl eventSlug={activeEvent?.slug} />
-      {/* FAQ */}
       <Faqs />
     </main >
   );

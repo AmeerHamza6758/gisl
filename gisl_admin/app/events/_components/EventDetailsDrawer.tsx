@@ -25,7 +25,6 @@ export default function EventDetailsDrawer({ event, onClose }: EventDetailsDrawe
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-xl h-full bg-white shadow-2xl overflow-y-auto flex flex-col animate-in slide-in-from-right duration-200"
       >
-        {/* Header */}
         <header className="sticky top-0 bg-white border-b border-[#F1F5F9] p-6 flex items-start justify-between gap-4 z-10">
           <div className="flex flex-col gap-1 min-w-0">
             <span className="font-mono text-xs text-[#6B7280]">slug: {event.slug}</span>
@@ -80,9 +79,7 @@ export default function EventDetailsDrawer({ event, onClose }: EventDetailsDrawe
           </button>
         </header>
 
-        {/* Content Body */}
         <div className="p-6 flex flex-col gap-6 flex-1">
-          {/* Key Dates & Meta Info */}
           <section className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <span className="font-chivo text-xs text-[#6B7280] block">Host Location</span>
@@ -112,13 +109,12 @@ export default function EventDetailsDrawer({ event, onClose }: EventDetailsDrawe
               <div className="col-span-1 sm:col-span-2">
                 <span className="font-chivo text-xs text-[#6B7280] block">Results Notification</span>
                 <span className="font-chivo font-medium text-sm text-[#0B1F44]">
-                  {formatDate(event.resultsNotice)}
+                  {event.resultsNotice}
                 </span>
               </div>
             )}
           </section>
 
-          {/* Event Description */}
           <section className="flex flex-col gap-2">
             <h3 className="font-montserrat font-semibold text-sm text-[#0B1F44]">Description</h3>
             <div className="font-chivo text-sm text-[#4B5563] leading-relaxed whitespace-pre-line bg-white border border-[#E5E7EB] rounded-xl p-4">
@@ -126,7 +122,6 @@ export default function EventDetailsDrawer({ event, onClose }: EventDetailsDrawe
             </div>
           </section>
 
-          {/* Quick Management Links */}
           <section className="flex flex-col gap-3">
             <h3 className="font-montserrat font-semibold text-sm text-[#0B1F44]">
               Associated Resources
@@ -164,7 +159,6 @@ export default function EventDetailsDrawer({ event, onClose }: EventDetailsDrawe
           </section>
         </div>
 
-        {/* Footer Actions */}
         <footer className="sticky bottom-0 bg-white border-t border-[#F1F5F9] p-6 flex items-center justify-end gap-3 mt-auto">
           <Button variant="outline" size="md" showIcon={false} onClick={onClose}>
             Close

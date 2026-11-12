@@ -51,7 +51,6 @@ export default function PackageFormModal({
     features: initial?.features.join("\n") ?? "",
     iconType: initial?.iconType ?? ("TICKET" as PackageIconType),
     order: initial?.order ?? nextOrder,
-    isFeatured: initial?.isFeatured ?? false,
     requiresQuestions: initial?.requiresQuestions ?? false,
     isActive: initial?.isActive ?? true,
   });
@@ -100,7 +99,6 @@ export default function PackageFormModal({
         features: form.features.split("\n").map((f) => f.trim()).filter(Boolean),
         iconType: form.iconType,
         order: Number(form.order) || 0,
-        isFeatured: form.isFeatured,
         requiresQuestions: form.requiresQuestions,
         isActive: form.isActive,
       });
@@ -284,11 +282,17 @@ export default function PackageFormModal({
             />
             <Toggle
               id="requiresQuestions"
-              label="Show application questions (Fully Funded)"
+              label="Show application questions"
               checked={form.requiresQuestions}
               onChange={(v) => set("requiresQuestions", v)}
             />
           </div>
+
+          {error && (
+            <p role="alert" className="font-chivo text-sm text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-4 py-3">
+              {error}
+            </p>
+          )}
 
           <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#F1F5F9]">
             <Button
