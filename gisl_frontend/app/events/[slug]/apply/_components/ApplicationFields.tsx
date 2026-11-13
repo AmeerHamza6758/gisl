@@ -223,7 +223,9 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
               error={errors.forumModule}
             />
           </FormSection>
-       
+        </>
+      )}
+
       {sections.contribution && (
         <>
           <SectionDivider />
@@ -270,8 +272,6 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
             )}
           </FormSection>
         </>
-      )}
- </>
       )}
 
       <SectionDivider />

@@ -66,7 +66,7 @@ export const CONTRIBUTION_AREA_LABELS: Record<ContributionArea, string> = {
   [ContributionArea.OTHER]: 'Other',
 };
 
-const CONTRIBUTION_PACKAGE_PATTERN = /direct[\s_-]*entr(?:y|ance)|forum[\s_-]*access/i;
+const CONTRIBUTION_PACKAGE_PATTERN = /direct[\s_-]*ent[a-z]*|forum[\s_-]*ac+es+/i;
 
 export function asksForContribution(pkg: { slug: string; badge: string; name: string }): boolean {
   return [pkg.slug, pkg.badge, pkg.name].some((value) => CONTRIBUTION_PACKAGE_PATTERN.test(value ?? ''));

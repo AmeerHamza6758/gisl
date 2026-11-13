@@ -55,7 +55,7 @@ export const CONTRIBUTION_OPTIONS: { value: ContributionArea; label: string }[] 
   { value: "OTHER", label: "Other (please specify)" },
 ];
 
-const CONTRIBUTION_PACKAGE_PATTERN = /direct[\s_-]*entr(?:y|ance)|forum[\s_-]*access/i;
+const CONTRIBUTION_PACKAGE_PATTERN = /direct[\s_-]*ent[a-z]*|forum[\s_-]*ac+es+/i;
 
 export function asksForContribution(pkg: Pick<EventPackage, "slug" | "badge" | "name">): boolean {
   return [pkg.slug, pkg.badge, pkg.name].some((value) => CONTRIBUTION_PACKAGE_PATTERN.test(value ?? ""));

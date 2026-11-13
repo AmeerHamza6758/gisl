@@ -282,19 +282,21 @@ export default function EventThemes({
               />
             </svg>
 
-            <svg
-              className="absolute top-[520px] left-0 w-full h-[500px]"
-              viewBox="0 0 1200 500"
-              fill="none"
-              preserveAspectRatio="none"
-            >
-              <path
-                d="M 120 18 C 220 18, 250 72, 450 72 C 600 72, 630 18, 750 18 C 880 18, 930 72, 1050 72 C 1120 72, 1160 30, 1190 20"
-                stroke="rgba(30, 79, 184, 0.38)"
-                strokeWidth="2"
-                strokeDasharray="6 6"
-              />
-            </svg>
+            {themes.length > 4 && (
+              <svg
+                className="absolute top-[520px] left-0 w-full h-[500px]"
+                viewBox="0 0 1200 500"
+                fill="none"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M 120 18 C 220 18, 250 72, 450 72 C 600 72, 630 18, 750 18 C 880 18, 930 72, 1050 72 C 1120 72, 1160 30, 1190 20"
+                  stroke="rgba(30, 79, 184, 0.38)"
+                  strokeWidth="2"
+                  strokeDasharray="6 6"
+                />
+              </svg>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 relative z-10">
