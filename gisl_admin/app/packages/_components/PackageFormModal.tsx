@@ -280,12 +280,12 @@ export default function PackageFormModal({
               checked={form.isActive}
               onChange={(v) => set("isActive", v)}
             />
-            <Toggle
+            {/* <Toggle
               id="requiresQuestions"
               label="Show application questions"
               checked={form.requiresQuestions}
               onChange={(v) => set("requiresQuestions", v)}
-            />
+            /> */}
           </div>
 
           {error && (

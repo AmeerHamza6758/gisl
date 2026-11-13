@@ -14,6 +14,9 @@ export const ENDPOINTS = {
     BASE: "/faqs",
     DETAIL: (id: number | string) => `/faqs/${id}`,
   },
+  ADMIN_FAQS: {
+    BASE: "/admin/faqs",
+  },
   COUNTRIES: {
     BASE: "/countries",
     DETAIL: (code: string) => `/countries/${code}`,

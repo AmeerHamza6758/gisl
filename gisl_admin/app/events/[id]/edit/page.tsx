@@ -183,18 +183,9 @@ function EditEventContent() {
       <div className="flex flex-col gap-6 w-full max-w-5xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Button
-              href="/events"
-              variant="outline-gray"
-              size="sm"
-              iconPosition="left"
-              icon={<ArrowLeftIcon size={16} />}
-            >
-              Back
-            </Button>
             <div className="flex flex-col gap-0.5">
               <h2 className="font-montserrat font-semibold text-[26px] sm:text-[28px] leading-9 text-[#0B1F44]">
-                Edit Event: {name || `#${eventId}`}
+                Edit Event: {name}
               </h2>
               <p className="font-chivo font-normal text-[14px] leading-5 text-[#6B7280]">
                 Update event information, dates, deadline, branding, and description.

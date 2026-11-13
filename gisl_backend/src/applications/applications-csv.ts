@@ -1,4 +1,8 @@
-import { ApplicationEntity, FORUM_MODULE_LABELS } from './entities/application.entity.js';
+import {
+  ApplicationEntity,
+  CONTRIBUTION_AREA_LABELS,
+  FORUM_MODULE_LABELS,
+} from './entities/application.entity.js';
 
 interface CsvColumn {
   header: string;
@@ -35,6 +39,11 @@ const COLUMNS: CsvColumn[] = [
   { header: 'Forum module', value: (a) => (a.forumModule ? FORUM_MODULE_LABELS[a.forumModule] : '') },
   { header: 'Professional introduction', value: (a) => a.professionalIntro ?? '', untrusted: true },
   { header: 'Forum contribution', value: (a) => a.contributionPlan ?? '', untrusted: true },
+  {
+    header: 'Contribution areas',
+    value: (a) => (a.contributionAreas ?? []).map((area) => CONTRIBUTION_AREA_LABELS[area]).join('; '),
+  },
+  { header: 'Other contribution', value: (a) => a.contributionOther ?? '', untrusted: true },
 ];
 
 function escapeCell(value: string | number, untrusted = false): string {

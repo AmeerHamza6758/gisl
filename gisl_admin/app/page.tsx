@@ -10,7 +10,7 @@ import GlobalLoader from "@/components/ui/GlobalLoader";
 
 export default function DashboardPage() {
   const { enquiries, isLoading: loadingEnquiries } = useContactAdmin({ limit: 5 });
-  const { faqs, isLoading: loadingFaqs } = useFaqsAdmin();
+  const { faqs, isLoading: loadingFaqs } = useFaqsAdmin(undefined, { allCategories: true });
   const { user } = useAuth();
 
   const newEnquiriesCount = enquiries.filter((e) => e.status === "NEW").length;

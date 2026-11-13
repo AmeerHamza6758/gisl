@@ -1,6 +1,6 @@
 import Button from "../Button";
 import type { EventData } from "@/lib/api/events";
-import { formatDateRange, formatLongDate } from "@/lib/format";
+import { areApplicationsOpen, formatDateRange, formatLongDate } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 
 interface UpcomingEventCardProps {
@@ -13,9 +13,7 @@ export default function UpcomingEventCard({ event }: UpcomingEventCardProps) {
   const dates = formatDateRange(event.startDate, event.endDate);
   const location = [event.hostCity, event.hostCountry].filter(Boolean).join(", ");
 
-  const applyHref = event.isActive
-    ? ROUTES.eventPackages(event.slug)
-    : ROUTES.event(event.slug);
+  const applicationsOpen = areApplicationsOpen(event);
   const exploreHref = ROUTES.event(event.slug);
 
   return (
@@ -63,14 +61,16 @@ export default function UpcomingEventCard({ event }: UpcomingEventCardProps) {
         </div>
 
         <div className="hidden lg:flex flex-col gap-3 w-full mt-auto pt-6">
-          <Button
-            variant="primary"
-            size="md"
-            href={applyHref}
-            className="w-full justify-center"
-          >
-            {event.isActive ? "Apply Now" : "View programme"}
-          </Button>
+          {applicationsOpen && (
+            <Button
+              variant="primary"
+              size="md"
+              href={ROUTES.eventPackages(event.slug)}
+              className="w-full justify-center"
+            >
+              Apply Now
+            </Button>
+          )}
 
           <Button
             variant="outline-dark"
@@ -87,7 +87,7 @@ export default function UpcomingEventCard({ event }: UpcomingEventCardProps) {
       <div className="flex-1 bg-[#13305F] p-5 sm:p-6 lg:p-8 flex flex-col justify-between gap-6 relative z-10 min-w-0">
         <div className="flex flex-col gap-4 sm:gap-5">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            {event.isActive ? (
+            {applicationsOpen ? (
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#FFC107] text-[#163E79] shadow-sm shrink-0">
                 <svg
                   className="w-3.5 h-3.5 shrink-0"
@@ -170,14 +170,16 @@ export default function UpcomingEventCard({ event }: UpcomingEventCardProps) {
         </div>
 
         <div className="flex lg:hidden flex-col sm:flex-row gap-3 w-full pt-4 mt-auto border-t border-white/10">
-          <Button
-            variant="primary"
-            size="md"
-            href={applyHref}
-            className="w-full sm:flex-1 justify-center"
-          >
-            {event.isActive ? "Apply Now" : "View programme"}
-          </Button>
+          {applicationsOpen && (
+            <Button
+              variant="primary"
+              size="md"
+              href={ROUTES.eventPackages(event.slug)}
+              className="w-full sm:flex-1 justify-center"
+            >
+              Apply Now
+            </Button>
+          )}
 
           <Button
             variant="outline-dark"

@@ -1,6 +1,8 @@
 import { Transform } from 'class-transformer';
 import {
+  ArrayUnique,
   Equals,
+  IsArray,
   IsDateString,
   IsEmail,
   IsEnum,
@@ -14,7 +16,7 @@ import {
 } from 'class-validator';
 import { COUNTRY_CODES } from '../../countries/countries.data.js';
 import { toBoolean, trim, trimLower, trimUpper } from '../../common/utils/transforms.js';
-import { ForumModule, Gender } from '../entities/application.entity.js';
+import { ContributionArea, ForumModule, Gender } from '../entities/application.entity.js';
 
 export const ANSWER_MIN_LENGTH = 50;
 export const ANSWER_MAX_LENGTH = 2000;
@@ -82,6 +84,23 @@ export class CreateApplicationDto {
   @IsOptional()
   @IsEnum(ForumModule)
   forumModule?: ForumModule;
+
+  @Transform(({ obj, key }) => {
+    const raw: unknown = (obj as Record<string, unknown>)[key];
+    if (raw === undefined || raw === '') return undefined;
+    return Array.isArray(raw) ? raw : [raw];
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsEnum(ContributionArea, { each: true })
+  contributionAreas?: ContributionArea[];
+
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  contributionOther?: string;
 
   @Transform(toBoolean)
   @Equals(true, { message: 'You must accept the Privacy Policy and Refund Policy' })

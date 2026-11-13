@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Button from "../Button";
+import EventApplyButton from "./EventApplyButton";
 import { ROUTES } from "@/lib/routes";
 
 export interface EventHeroProps {
@@ -13,7 +13,7 @@ export interface EventHeroProps {
   eventDates?: string;
   deadline?: string;
   resultsNotice?: string;
-  isActive?: boolean;
+  applicationsOpen?: boolean;
 }
 
 export default function EventHero({
@@ -27,7 +27,7 @@ export default function EventHero({
   eventDates,
   deadline,
   resultsNotice,
-  isActive = true,
+  applicationsOpen = true,
 }: EventHeroProps) {
   return (
     <section
@@ -68,7 +68,7 @@ export default function EventHero({
 
             <div
               className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold ${
-                isActive
+                applicationsOpen
                   ? "bg-[#FFC107] text-[#0B1F44]"
                   : "bg-white/20 text-white/80"
               }`}
@@ -83,13 +83,13 @@ export default function EventHero({
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                {isActive ? (
+                {applicationsOpen ? (
                   <path d="M10 3L4.5 8.5L2 6" />
                 ) : (
                   <path d="M3 3L9 9M9 3L3 9" />
                 )}
               </svg>
-              <span>{isActive ? "Applications open" : "Applications closed"}</span>
+              <span>{applicationsOpen ? "Applications open" : "Applications closed"}</span>
             </div>
           </div>
 
@@ -102,13 +102,7 @@ export default function EventHero({
           </p>
 
           <div className="flex items-center gap-3 flex-wrap pt-2">
-            <Button
-              variant="primary"
-              size="lg"
-              href={ROUTES.eventPackages(slug)}
-            >
-              Apply Now
-            </Button>
+            <EventApplyButton eventSlug={slug} applicationsOpen={applicationsOpen} size="lg" />
 
           </div>
         </div>

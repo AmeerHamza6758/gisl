@@ -5,6 +5,7 @@ import {
   createApplication,
   type ApplicationFiles,
   type ApplicationFormValues,
+  type ApplicationSections,
   type ApplicationStatus,
 } from "@/lib/api/applications";
 
@@ -28,14 +29,14 @@ export function useApplicationCheckout(eventSlug: string, packageSlug: string) {
   const submit = async (
     values: ApplicationFormValues,
     files: ApplicationFiles,
-    includeQuestions: boolean,
+    sections: ApplicationSections,
   ): Promise<void> => {
     setIsSubmitting(true);
     setError(null);
 
     try {
       // Save application & generate Stripe Hosted Checkout Session
-      const checkout = await createApplication(eventSlug, packageSlug, values, files, includeQuestions);
+      const checkout = await createApplication(eventSlug, packageSlug, values, files, sections);
 
       // Navigate to Stripe's secure hosted payment portal
       if (checkout.checkoutUrl) {

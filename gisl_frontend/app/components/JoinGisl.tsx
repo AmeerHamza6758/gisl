@@ -9,9 +9,10 @@ const pillars = [
 
 interface JoinGislProps {
   eventSlug?: string;
+  applicationsOpen?: boolean;
 }
 
-export default function JoinGisl({ eventSlug }: JoinGislProps = {}) {
+export default function JoinGisl({ eventSlug, applicationsOpen }: JoinGislProps = {}) {
 
     return (
         < section className="py-16 lg:py-24"
@@ -55,7 +56,7 @@ export default function JoinGisl({ eventSlug }: JoinGislProps = {}) {
                 <div className="flex flex-col justify-center items-center gap-4">
                     <h3 className="text-lg sm:text-[22px] text-[#FFC107] text-center font-semibold">Join the World Sustainability Forum 2027 in Azerbaijan</h3>
 
-                    <EventApplyButton eventSlug={eventSlug} size="lg" />
+                    <EventApplyButton eventSlug={eventSlug} applicationsOpen={applicationsOpen} size="lg" />
                 </div>
             </div>
             </div>

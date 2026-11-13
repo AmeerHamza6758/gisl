@@ -13,7 +13,7 @@ import Faqs from "@/app/components/FAQS";
 import EventScholarships from "@/app/components/events/EventScholarships";
 import { getEventBySlug } from "@/lib/api/events";
 import { ApiError } from "@/lib/api/server";
-import { formatDateRange, formatLongDate } from "@/lib/format";
+import { areApplicationsOpen, formatDateRange, formatLongDate } from "@/lib/format";
 
 type EventDetailPageProps = {
   params: Promise<{ slug: string }>;
@@ -49,6 +49,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   const eventDates = formatDateRange(event?.startDate, event?.endDate);
   const deadlineLabel = formatLongDate(event?.applicationDeadline);
+  const applicationsOpen = areApplicationsOpen(event);
   const locationLabel =
     event?.hostCity && event?.hostCountry
       ? `${event.hostCity}, ${event.hostCountry}`
@@ -74,7 +75,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         eventDates={eventDates}
         deadline={deadlineLabel}
         resultsNotice={event?.resultsNotice ?? undefined}
-        isActive={event ? event.isActive : true}
+        applicationsOpen={applicationsOpen}
       />
 
       <EventAbout paragraphs={paragraphs} />
@@ -87,11 +88,12 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         location={locationLabel}
         description={event?.resultsNotice ?? undefined}
         eventSlug={slug}
+        applicationsOpen={applicationsOpen}
         eventName={event?.shortName || event?.name}
       />
-      <EventScholarships slug={slug} eventShortName={event?.shortName} />
+      <EventScholarships slug={slug} eventShortName={event?.shortName} applicationsOpen={applicationsOpen} />
      
-      <JoinGisl eventSlug={slug} />
+      <JoinGisl eventSlug={slug} applicationsOpen={applicationsOpen} />
       <Faqs
         eventId={event?.id}
         subtitle={

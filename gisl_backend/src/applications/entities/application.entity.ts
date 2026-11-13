@@ -42,6 +42,36 @@ export enum ForumModule {
   YOUTH_LEADERSHIP_COOPERATION = 'YOUTH_LEADERSHIP_COOPERATION',
 }
 
+export enum ContributionArea {
+  MODERATING_SESSIONS = 'MODERATING_SESSIONS',
+  PANELLIST = 'PANELLIST',
+  PRESENTING_PROJECT = 'PRESENTING_PROJECT',
+  GROUP_DISCUSSIONS = 'GROUP_DISCUSSIONS',
+  VOLUNTEERING = 'VOLUNTEERING',
+  PHOTOGRAPHY = 'PHOTOGRAPHY',
+  VIDEOGRAPHY_MEDIA = 'VIDEOGRAPHY_MEDIA',
+  CONTENT_SOCIAL_MEDIA = 'CONTENT_SOCIAL_MEDIA',
+  OTHER = 'OTHER',
+}
+
+export const CONTRIBUTION_AREA_LABELS: Record<ContributionArea, string> = {
+  [ContributionArea.MODERATING_SESSIONS]: 'Moderating Sessions',
+  [ContributionArea.PANELLIST]: 'Participating as a Panellist',
+  [ContributionArea.PRESENTING_PROJECT]: 'Presenting a Project or Initiative',
+  [ContributionArea.GROUP_DISCUSSIONS]: 'Group Discussions & Interactive Activities',
+  [ContributionArea.VOLUNTEERING]: 'Volunteering & Event Support',
+  [ContributionArea.PHOTOGRAPHY]: 'Photography',
+  [ContributionArea.VIDEOGRAPHY_MEDIA]: 'Videography & Media Coverage',
+  [ContributionArea.CONTENT_SOCIAL_MEDIA]: 'Content Creation & Social Media',
+  [ContributionArea.OTHER]: 'Other',
+};
+
+const CONTRIBUTION_PACKAGE_PATTERN = /direct[\s_-]*entr(?:y|ance)|forum[\s_-]*access/i;
+
+export function asksForContribution(pkg: { slug: string; badge: string; name: string }): boolean {
+  return [pkg.slug, pkg.badge, pkg.name].some((value) => CONTRIBUTION_PACKAGE_PATTERN.test(value ?? ''));
+}
+
 export const FORUM_MODULE_LABELS: Record<ForumModule, string> = {
   [ForumModule.CLIMATE_ENERGY_CITIES]: 'Climate Action, Green Energy & Sustainable Cities',
   [ForumModule.AI_TECH_INNOVATION]: 'AI, Technology & Innovation for Sustainability',
@@ -141,6 +171,19 @@ export class ApplicationEntity {
 
   @Column({ type: 'enum', enum: ForumModule, nullable: true, default: null })
   forumModule: ForumModule | null;
+
+  @Column({
+    type: 'enum',
+    enum: ContributionArea,
+    enumName: 'applications_contributionareas_enum',
+    array: true,
+    nullable: true,
+    default: null,
+  })
+  contributionAreas: ContributionArea[] | null;
+
+  @Column({ type: 'varchar', length: 200, nullable: true, default: null })
+  contributionOther: string | null;
 
   get cvUrl(): string | null {
     return this.resumeLink;

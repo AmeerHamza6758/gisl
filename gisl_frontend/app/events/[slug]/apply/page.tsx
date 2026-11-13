@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import Button from "@/app/components/Button";
 import ApplyHero from "@/app/components/events/ApplyHero";
 import { getEventPackage, getEventPackages, type EventPackage } from "@/lib/api/packages";
 import { getEventBySlug } from "@/lib/api/events";
 import { ApiError } from "@/lib/api/server";
-import { formatDateRange, formatLongDate } from "@/lib/format";
+import { areApplicationsOpen, formatDateRange, formatLongDate } from "@/lib/format";
+import { ROUTES } from "@/lib/routes";
 import ApplyFormClient from "./ApplyFormClient";
 import SelectedPackageCard from "./_components/SelectedPackageCard";
 import { buildKeyDates } from "./_components/apply-form.config";
@@ -55,6 +57,7 @@ async function ApplyContent({ params, searchParams }: ApplyPageProps) {
       ? `${event.hostCity}, ${event.hostCountry}`
       : "";
   const eventSubtitle = [eventName, location, dates].filter(Boolean).join(" · ");
+  const applicationsOpen = event ? areApplicationsOpen(event) : false;
 
   return (
     <>
@@ -76,7 +79,19 @@ async function ApplyContent({ params, searchParams }: ApplyPageProps) {
             deadline={formatLongDate(event?.applicationDeadline)}
             pkg={pkg}
           />
-          <ApplyFormClient slug={slug} eventName={eventName} pkg={pkg} keyDates={buildKeyDates(event)} />
+          {applicationsOpen ? (
+            <ApplyFormClient slug={slug} eventName={eventName} pkg={pkg} keyDates={buildKeyDates(event)} />
+          ) : (
+            <div className="w-full bg-white border-2 border-[#E6EEFC] rounded-[20px] p-8 sm:p-10 flex flex-col items-center gap-4 text-center">
+              <h2 className="font-montserrat font-semibold text-2xl text-[#0B1F44]">Applications are closed</h2>
+              <p className="font-chivo text-base text-[#6B7280] max-w-[520px]">
+                The application deadline for {eventShortName || "this event"} has passed, so new applications can no longer be submitted.
+              </p>
+              <Button href={ROUTES.event(slug)} variant="primary" size="md" showIcon={false}>
+                Back to event
+              </Button>
+            </div>
+          )}
         </div>
       </section>
     </>

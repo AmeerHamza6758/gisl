@@ -6,7 +6,8 @@ import { UpdateFaqDto } from './dto/update-faq.dto.js';
 import { FaqEntity } from './entities/faq.entity.js';
 
 export interface QueryFaqsOptions {
-  all?: boolean;
+  includeInactive?: boolean;
+  allCategories?: boolean;
   eventId?: number;
 }
 
@@ -33,14 +34,14 @@ export class FaqsService {
   async findAll(options?: QueryFaqsOptions): Promise<FaqEntity[]> {
     const where: FindOptionsWhere<FaqEntity> = {};
 
-    if (!options?.all) {
+    if (!options?.includeInactive) {
       where.isActive = true;
     }
 
     if (options?.eventId) {
       where.eventId = options.eventId;
       where.category = 'EVENT';
-    } else {
+    } else if (!options?.allCategories) {
       where.category = 'GENERAL';
     }
 

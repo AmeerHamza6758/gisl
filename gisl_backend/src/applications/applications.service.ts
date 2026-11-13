@@ -39,6 +39,8 @@ import { ApplicantEntity } from './entities/applicant.entity.js';
 import {
   ApplicationEntity,
   ApplicationStatus,
+  asksForContribution,
+  ContributionArea,
 } from './entities/application.entity.js';
 import {
   ApplicationStatusLogEntity,
@@ -129,6 +131,7 @@ export class ApplicationsService {
     }
     const pkg = await this.packagesService.getPurchasable(eventSlug, dto.packageSlug);
     const answers = this.resolveAnswers(dto, pkg.requiresQuestions);
+    const contribution = this.resolveContribution(dto, asksForContribution(pkg));
     const normalizedEmail = dto.email.toLowerCase().trim();
 
     // 1. Check existing applications for this event + email
@@ -211,6 +214,7 @@ export class ApplicationsService {
         profilePhotoKey: storedKeys.profilePhoto,
         passportKey: storedKeys.passport,
         ...answers,
+        ...contribution,
         consents: dto.consents === true,
         priceMinorAtApply: pkg.price,
         currency: pkg.currency,
@@ -1085,6 +1089,27 @@ export class ApplicationsService {
       professionalIntro: dto.professionalIntro!.trim(),
       contributionPlan: dto.contributionPlan!.trim(),
       forumModule: dto.forumModule!,
+    };
+  }
+
+  private resolveContribution(
+    dto: CreateApplicationDto,
+    asksContribution: boolean,
+  ): Pick<ApplicationEntity, 'contributionAreas' | 'contributionOther'> {
+    if (!asksContribution) {
+      return { contributionAreas: null, contributionOther: null };
+    }
+    const areas = dto.contributionAreas ?? [];
+    if (areas.length === 0) {
+      throw new BadRequestException('Please select at least one way you would like to contribute');
+    }
+    const other = dto.contributionOther?.trim() || null;
+    if (areas.includes(ContributionArea.OTHER) && !other) {
+      throw new BadRequestException('Please specify your other contribution');
+    }
+    return {
+      contributionAreas: areas,
+      contributionOther: areas.includes(ContributionArea.OTHER) ? other : null,
     };
   }
 

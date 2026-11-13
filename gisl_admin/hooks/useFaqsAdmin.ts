@@ -33,7 +33,11 @@ export interface CreateFaqDto {
 
 export type UpdateFaqDto = Partial<CreateFaqDto>;
 
-export function useFaqsAdmin(initialEventId?: number) {
+interface UseFaqsAdminOptions {
+  allCategories?: boolean;
+}
+
+export function useFaqsAdmin(initialEventId?: number, { allCategories = false }: UseFaqsAdminOptions = {}) {
   const [faqs, setFaqs] = useState<Faq[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -43,9 +47,10 @@ export function useFaqsAdmin(initialEventId?: number) {
     setIsLoading(true);
     setError(null);
     try {
-      const params: Record<string, unknown> = { all: true };
+      const params: Record<string, unknown> = {};
       if (selectedEventId) params.eventId = selectedEventId;
-      const res = await http.get<Faq[]>(ENDPOINTS.FAQS.BASE, { params });
+      if (allCategories) params.scope = "all";
+      const res = await http.get<Faq[]>(ENDPOINTS.ADMIN_FAQS.BASE, { params });
       setFaqs(Array.isArray(res.data) ? res.data : []);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to load FAQs";
@@ -54,7 +59,7 @@ export function useFaqsAdmin(initialEventId?: number) {
     } finally {
       setIsLoading(false);
     }
-  }, [selectedEventId]);
+  }, [selectedEventId, allCategories]);
 
   useEffect(() => {
     fetchFaqs();

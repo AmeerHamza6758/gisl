@@ -8,7 +8,12 @@ import { formatPrice } from "@/lib/format";
 import ApplicationFields from "./_components/ApplicationFields";
 import ApplySidebar from "./_components/ApplySidebar";
 import PaymentCard from "./_components/PaymentCard";
-import { DEFAULT_HELP, type HelpContact, type KeyDateItem } from "./_components/apply-form.config";
+import {
+  asksForContribution,
+  DEFAULT_HELP,
+  type HelpContact,
+  type KeyDateItem,
+} from "./_components/apply-form.config";
 import { useApplyForm } from "./_components/useApplyForm";
 
 export interface ApplyFormClientProps {
@@ -25,8 +30,8 @@ export default function ApplyFormClient({
   helpContact = DEFAULT_HELP,
 }: ApplyFormClientProps) {
   const router = useRouter();
-  const requiresQuestions = Boolean(pkg.requiresQuestions);
-  const form = useApplyForm(requiresQuestions);
+  const sections = { questions: Boolean(pkg.requiresQuestions), contribution: asksForContribution(pkg) };
+  const form = useApplyForm(sections);
   const checkout = useApplicationCheckout(slug, pkg.slug);
   const amountLabel = formatPrice(pkg.price, pkg.currency);
   const feeTitle = `${pkg.badge} · ${pkg.priceNote ?? "Fee"}`;
@@ -46,7 +51,7 @@ export default function ApplyFormClient({
       target?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    await checkout.submit(result.values, result.files, requiresQuestions);
+    await checkout.submit(result.values, result.files, sections);
   };
 
   return (

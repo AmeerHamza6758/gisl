@@ -10,6 +10,7 @@ export interface EventScholarshipsProps {
   heading?: string;
   description?: string;
   eventShortName?: string;
+  applicationsOpen?: boolean;
 }
 
 const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
@@ -27,6 +28,7 @@ export default function EventScholarships(props: EventScholarshipsProps) {
 async function ScholarshipsContent({
   slug,
   eventShortName,
+  applicationsOpen = true,
 }: EventScholarshipsProps) {
   const packages = await getEventPackages(slug).catch(() => null);
   const applyBaseUrl = `/events/${slug}/apply`;
@@ -61,7 +63,11 @@ async function ScholarshipsContent({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch w-full">
           {packages.map((pkg) => (
-            <TierCard key={pkg.id} pkg={pkg} applyUrl={`${applyBaseUrl}?tier=${pkg.slug}`} />
+            <TierCard
+              key={pkg.id}
+              pkg={pkg}
+              applyUrl={applicationsOpen ? `${applyBaseUrl}?tier=${pkg.slug}` : null}
+            />
           ))}
         </div>
       )}
@@ -69,7 +75,7 @@ async function ScholarshipsContent({
   );
 }
 
-function TierCard({ pkg, applyUrl }: { pkg: EventPackage; applyUrl: string }) {
+function TierCard({ pkg, applyUrl }: { pkg: EventPackage; applyUrl: string | null }) {
   const displaySubBadge = pkg.subBadge?.trim() || (pkg.totalSeats ? `${pkg.totalSeats} SEATS` : null);
 
   return (
@@ -135,9 +141,15 @@ function TierCard({ pkg, applyUrl }: { pkg: EventPackage; applyUrl: string }) {
             ))}
           </ul>
         </div>
-        <Button href={applyUrl} className="mt-auto w-full" variant="outline-dark" size="lg">
-          Apply Now
-        </Button>
+        {applyUrl ? (
+          <Button href={applyUrl} className="mt-auto w-full" variant="outline-dark" size="lg">
+            Apply Now
+          </Button>
+        ) : (
+          <Button className="mt-auto w-full" variant="outline-dark" size="lg" showIcon={false} disabled>
+            Applications closed
+          </Button>
+        )}
       </div>
     </div>
   );

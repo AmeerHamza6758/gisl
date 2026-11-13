@@ -12,7 +12,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ROUTES, SECTION_IDS } from "@/lib/routes";
 import { getFeaturedEvent, getEvents } from "@/lib/api/events";
-import { countEventDays, formatDateRange, formatLongDate, formatShortDate, hasEventEnded } from "@/lib/format";
+import { areApplicationsOpen, countEventDays, formatDateRange, formatLongDate, formatShortDate, hasEventEnded } from "@/lib/format";
 
 const tickerItems = [
   "Sustainable Cities",
@@ -37,6 +37,7 @@ export default async function Home() {
 
   const eventDates = formatDateRange(activeEvent?.startDate, activeEvent?.endDate);
   const deadlineLabel = formatLongDate(activeEvent?.applicationDeadline);
+  const applicationsOpen = activeEvent ? areApplicationsOpen(activeEvent) : false;
   const locationLabel =
     activeEvent?.hostCity && activeEvent?.hostCountry
       ? `${activeEvent.hostCity}, ${activeEvent.hostCountry}`
@@ -72,7 +73,7 @@ export default async function Home() {
 
             <p className="text-base leading-6 sm:text-[18px] sm:leading-7 text-white/80">GISL brings people together to learn, lead, and act on the world’s most pressing sustainability challenges through dialogue, collaboration, and long-term thinking.</p>
 
-            <EventApplyButton eventSlug={activeEvent?.slug} />
+            <EventApplyButton eventSlug={activeEvent?.slug} applicationsOpen={applicationsOpen} />
 
             <div className="bg-white/20 w-full h-px">
 
@@ -105,7 +106,7 @@ export default async function Home() {
               </p>
               <div className="self-stretch w-full h-[1px] bg-[rgba(255,255,255,0.16)] shrink-0 flex-none" />
               <p className="font-chivo font-medium text-[14px] leading-[20px] text-[#E0A800] h-[20px] flex-none truncate">
-                {activeEvent.isActive ? `Applications close ${deadlineLabel}` : "Applications closed"}
+                {applicationsOpen ? `Applications close ${deadlineLabel}` : "Applications closed"}
               </p>
               <Link
                 href={ROUTES.event(activeEvent.slug)}
@@ -192,6 +193,7 @@ export default async function Home() {
         location={locationLabel}
         description={activeEvent?.resultsNotice ?? undefined}
         eventSlug={activeEvent?.slug}
+        applicationsOpen={applicationsOpen}
         eventName={activeEvent?.shortName || activeEvent?.name}
       />
       <section className="bg-white py-16 sm:py-20 lg:py-24">
@@ -472,7 +474,7 @@ export default async function Home() {
         </div>
 
       </section>
-      <JoinGisl eventSlug={activeEvent?.slug} />
+      <JoinGisl eventSlug={activeEvent?.slug} applicationsOpen={applicationsOpen} />
       <Faqs />
     </main >
   );

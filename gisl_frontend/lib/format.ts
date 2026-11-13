@@ -22,6 +22,15 @@ export function hasEventEnded(endDate?: string | null, now = new Date()): boolea
   return Math.floor(now.getTime() / DAY_MS) > end;
 }
 
+export function areApplicationsOpen(
+  event: { isActive: boolean; applicationDeadline?: string | null },
+  now = Date.now(),
+): boolean {
+  if (!event.isActive) return false;
+  const deadline = event.applicationDeadline ? Date.parse(event.applicationDeadline) : NaN;
+  return Number.isNaN(deadline) || deadline >= now;
+}
+
 const utcDate = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(date).toLocaleDateString("en-GB", { timeZone: "UTC", ...options });
 

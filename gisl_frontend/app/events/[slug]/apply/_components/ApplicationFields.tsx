@@ -10,6 +10,8 @@ import type { ForumModule, Gender } from "@/lib/api/applications";
 import { ROUTES } from "@/lib/routes";
 import {
   ANSWER_MAX_LENGTH,
+  CONTRIBUTION_OPTIONS,
+  CONTRIBUTION_OTHER_MAX_LENGTH,
   FORUM_MODULE_OPTIONS,
   GENDER_OPTIONS,
   phoneCodes,
@@ -22,7 +24,9 @@ import type { ApplyFormState } from "./useApplyForm";
 const fieldIcon = "text-[#6B7280]";
 
 export default function ApplicationFields({ form }: { form: ApplyFormState }) {
-  const { values, errors, requiresQuestions, setField } = form;
+  const { values, errors, sections, setField } = form;
+  const contributionNumber = sections.questions ? 4 : 3;
+  const otherSelected = values.contributionAreas.includes("OTHER");
   const today = new Date().toISOString().slice(0, 10);
 
   return (
@@ -168,7 +172,7 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
         <DocumentUpload field="cv" form={form} />
       </FormSection>
 
-      {requiresQuestions && (
+      {sections.questions && (
         <>
           <SectionDivider />
 
@@ -219,7 +223,55 @@ export default function ApplicationFields({ form }: { form: ApplyFormState }) {
               error={errors.forumModule}
             />
           </FormSection>
+       
+      {sections.contribution && (
+        <>
+          <SectionDivider />
+
+          <FormSection
+            number={contributionNumber}
+            title="How would you like to contribute to the forum?"
+            description="Please select all areas in which you are interested in participating."
+          >
+            <div id="contributionAreas" className="w-full grid grid-cols-1 md:grid-cols-2 gap-3">
+              {CONTRIBUTION_OPTIONS.map((option) => (
+                <Checkbox
+                  key={option.value}
+                  id={`contribution-${option.value}`}
+                  label={option.label}
+                  checked={values.contributionAreas.includes(option.value)}
+                  onChange={(e) =>
+                    setField(
+                      "contributionAreas",
+                      e.target.checked
+                        ? [...values.contributionAreas, option.value]
+                        : values.contributionAreas.filter((area) => area !== option.value),
+                    )
+                  }
+                />
+              ))}
+            </div>
+            {errors.contributionAreas && (
+              <p className="font-chivo text-xs text-[#DC2626] -mt-3" role="alert">
+                {errors.contributionAreas}
+              </p>
+            )}
+            {otherSelected && (
+              <Input
+                id="contributionOther"
+                label="Please specify"
+                required
+                maxLength={CONTRIBUTION_OTHER_MAX_LENGTH}
+                placeholder="Tell us how else you would like to contribute"
+                value={values.contributionOther}
+                onChange={(e) => setField("contributionOther", e.target.value)}
+                error={errors.contributionOther}
+              />
+            )}
+          </FormSection>
         </>
+      )}
+ </>
       )}
 
       <SectionDivider />

@@ -1,5 +1,6 @@
 import * as countryCodes from "country-codes-list";
-import type { ApplicationFiles, ForumModule, Gender } from "@/lib/api/applications";
+import type { ApplicationFiles, ContributionArea, ForumModule, Gender } from "@/lib/api/applications";
+import type { EventPackage } from "@/lib/api/packages";
 import type { EventData } from "@/lib/api/events";
 import { formatLongDate } from "@/lib/format";
 import { SITE_EMAIL, SITE_PHONE_TEL, SITE_WHATSAPP, SITE_WHATSAPP_LINK } from "@/lib/site";
@@ -39,6 +40,26 @@ export const FORUM_MODULE_OPTIONS: { value: ForumModule; label: string }[] = [
   { value: "BUSINESS_GREEN_ECONOMY", label: "03. Sustainable Business, Green Economy & Resource Security" },
   { value: "YOUTH_LEADERSHIP_COOPERATION", label: "04. Youth Leadership, Global Cooperation & Sustainable Development" },
 ];
+
+export const CONTRIBUTION_OTHER_MAX_LENGTH = 200;
+
+export const CONTRIBUTION_OPTIONS: { value: ContributionArea; label: string }[] = [
+  { value: "MODERATING_SESSIONS", label: "Moderating Sessions" },
+  { value: "PANELLIST", label: "Participating as a Panellist" },
+  { value: "PRESENTING_PROJECT", label: "Presenting a Project or Initiative" },
+  { value: "GROUP_DISCUSSIONS", label: "Group Discussions & Interactive Activities" },
+  { value: "VOLUNTEERING", label: "Volunteering & Event Support" },
+  { value: "PHOTOGRAPHY", label: "Photography" },
+  { value: "VIDEOGRAPHY_MEDIA", label: "Videography & Media Coverage" },
+  { value: "CONTENT_SOCIAL_MEDIA", label: "Content Creation & Social Media" },
+  { value: "OTHER", label: "Other (please specify)" },
+];
+
+const CONTRIBUTION_PACKAGE_PATTERN = /direct[\s_-]*entr(?:y|ance)|forum[\s_-]*access/i;
+
+export function asksForContribution(pkg: Pick<EventPackage, "slug" | "badge" | "name">): boolean {
+  return [pkg.slug, pkg.badge, pkg.name].some((value) => CONTRIBUTION_PACKAGE_PATTERN.test(value ?? ""));
+}
 
 export type DocumentField = keyof ApplicationFiles;
 

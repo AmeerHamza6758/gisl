@@ -7,6 +7,7 @@ interface TimerCounterProps {
   location?: string;
   description?: string;
   eventSlug?: string;
+  applicationsOpen?: boolean;
   eventName?: string;
 }
 
@@ -16,6 +17,7 @@ export default function TimerCounter({
   location,
   description,
   eventSlug,
+  applicationsOpen,
   eventName,
 }: TimerCounterProps) {
   const targetDate = deadline;
@@ -79,7 +81,7 @@ export default function TimerCounter({
           )}
         </div>
 
-        <EventApplyButton eventSlug={eventSlug} size="lg" />
+        <EventApplyButton eventSlug={eventSlug} applicationsOpen={applicationsOpen} size="lg" />
       </div>
     </section>
   );

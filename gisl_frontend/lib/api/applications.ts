@@ -3,6 +3,22 @@ import { ENDPOINTS } from "./endpoint";
 
 export type Gender = "MALE" | "FEMALE" | "OTHER" | "PREFER_NOT_TO_SAY";
 
+export type ContributionArea =
+  | "MODERATING_SESSIONS"
+  | "PANELLIST"
+  | "PRESENTING_PROJECT"
+  | "GROUP_DISCUSSIONS"
+  | "VOLUNTEERING"
+  | "PHOTOGRAPHY"
+  | "VIDEOGRAPHY_MEDIA"
+  | "CONTENT_SOCIAL_MEDIA"
+  | "OTHER";
+
+export interface ApplicationSections {
+  questions: boolean;
+  contribution: boolean;
+}
+
 export type ForumModule =
   | "CLIMATE_ENERGY_CITIES"
   | "AI_TECH_INNOVATION"
@@ -25,6 +41,8 @@ export interface ApplicationFormValues {
   professionalIntro: string;
   contributionPlan: string;
   forumModule: ForumModule | "";
+  contributionAreas: ContributionArea[];
+  contributionOther: string;
   consents: boolean;
 }
 
@@ -72,7 +90,7 @@ export async function createApplication(
   packageSlug: string,
   values: ApplicationFormValues,
   files: ApplicationFiles,
-  includeQuestions: boolean,
+  sections: ApplicationSections,
 ): Promise<ApplicationCheckout> {
   const body = new FormData();
   body.append("packageSlug", packageSlug);
@@ -92,10 +110,17 @@ export async function createApplication(
   body.append("nationalityCode", values.nationalityCode.trim());
   body.append("countryCode", values.countryCode.trim());
 
-  if (includeQuestions) {
+  if (sections.questions) {
     body.append("professionalIntro", values.professionalIntro.trim());
     body.append("contributionPlan", values.contributionPlan.trim());
     body.append("forumModule", values.forumModule);
+  }
+
+  if (sections.contribution) {
+    values.contributionAreas.forEach((area) => body.append("contributionAreas", area));
+    if (values.contributionAreas.includes("OTHER")) {
+      body.append("contributionOther", values.contributionOther.trim());
+    }
   }
 
   body.append("consents", String(values.consents));

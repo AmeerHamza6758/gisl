@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ApplicationFiles, ApplicationFormValues } from "@/lib/api/applications";
+import type { ApplicationFiles, ApplicationFormValues, ApplicationSections } from "@/lib/api/applications";
 import {
   ANSWER_MAX_LENGTH,
   ANSWER_MIN_LENGTH,
@@ -26,6 +26,8 @@ const INITIAL_VALUES: ApplicationFormValues = {
   professionalIntro: "",
   contributionPlan: "",
   forumModule: "",
+  contributionAreas: [],
+  contributionOther: "",
   consents: false,
 };
 
@@ -47,7 +49,7 @@ function validateAnswer(value: string, label: string): string | undefined {
 function validate(
   values: ApplicationFormValues,
   documents: DocumentSelection,
-  requiresQuestions: boolean,
+  sections: ApplicationSections,
 ): FormErrors {
   const errors: FormErrors = {};
 
@@ -73,12 +75,20 @@ function validate(
     if (!documents[field]) errors[field] = `Please upload your ${DOCUMENT_RULES[field].label.toLowerCase()}`;
   }
 
-  if (requiresQuestions) {
+  if (sections.questions) {
     const intro = validateAnswer(values.professionalIntro, "professional introduction");
     if (intro) errors.professionalIntro = intro;
     const contribution = validateAnswer(values.contributionPlan, "your contribution to the forum");
     if (contribution) errors.contributionPlan = contribution;
     if (!values.forumModule) errors.forumModule = "Please select one forum module";
+  }
+
+  if (sections.contribution) {
+    if (values.contributionAreas.length === 0) {
+      errors.contributionAreas = "Please select at least one way you would like to contribute";
+    } else if (values.contributionAreas.includes("OTHER") && !values.contributionOther.trim()) {
+      errors.contributionOther = "Please specify how you would like to contribute";
+    }
   }
 
   if (!values.consents) {
@@ -88,7 +98,7 @@ function validate(
 }
 
 /** Form state, document selection and validation for the apply form */
-export function useApplyForm(requiresQuestions: boolean) {
+export function useApplyForm(sections: ApplicationSections) {
   const [values, setValues] = useState<ApplicationFormValues>(INITIAL_VALUES);
   const [documents, setDocuments] = useState<DocumentSelection>(NO_DOCUMENTS);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -138,7 +148,7 @@ export function useApplyForm(requiresQuestions: boolean) {
   const validateAll = ():
     | { invalidField: FieldName }
     | { invalidField?: undefined; values: ApplicationFormValues; files: ApplicationFiles } => {
-    const found = validate(values, documents, requiresQuestions);
+    const found = validate(values, documents, sections);
     setErrors(found);
     const [invalidField] = Object.keys(found) as FieldName[];
     if (invalidField) return { invalidField };
@@ -151,6 +161,7 @@ export function useApplyForm(requiresQuestions: boolean) {
         phoneNumber: values.phoneNumber.trim(),
         professionalIntro: values.professionalIntro.trim(),
         contributionPlan: values.contributionPlan.trim(),
+        contributionOther: values.contributionOther.trim(),
       },
       files: documents as ApplicationFiles,
     };
@@ -160,7 +171,7 @@ export function useApplyForm(requiresQuestions: boolean) {
     values,
     errors,
     documents,
-    requiresQuestions,
+    sections,
     setField,
     selectDocument,
     removeDocument,
