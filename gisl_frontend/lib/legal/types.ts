@@ -3,7 +3,8 @@ export type LegalBlock =
   | { type: "note"; text: string }
   | { type: "list"; intro?: string; items: string[] }
   | { type: "schedule"; intro?: string; rows: { label: string; text: string }[] }
-  | { type: "contact"; intro?: string; organization: string; email: string; subject?: string };
+  | { type: "contact"; intro?: string; organization: string; email: string; subject?: string }
+  | { type: "contactDetails" };
 
 export interface LegalSection {
   id: string;

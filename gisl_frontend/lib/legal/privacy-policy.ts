@@ -1,4 +1,3 @@
-import { SITE_EMAIL } from "../site";
 import type { LegalDocumentContent } from "./types";
 
 export const privacyPolicy: LegalDocumentContent = {
@@ -155,13 +154,7 @@ export const privacyPolicy: LegalDocumentContent = {
       id: "contact-us",
       title: "Contact Us",
       blocks: [
-        {
-          type: "contact",
-          intro:
-            "For questions about this Privacy Policy or the handling of personal information, please contact:",
-          organization: "Global Institute for Sustainable Leadership (GISL)",
-          email: SITE_EMAIL,
-        },
+        { type: "contactDetails" },
       ],
     },
   ],

@@ -1,4 +1,4 @@
-import { SITE_ADDRESS, SITE_EMAIL, SITE_URL } from "../site";
+import { SITE_URL } from "../site";
 import type { LegalDocumentContent } from "./types";
 
 export const termsAndConditions: LegalDocumentContent = {
@@ -155,23 +155,11 @@ export const termsAndConditions: LegalDocumentContent = {
       id: "contact-information",
       title: "Contact Information",
       blocks: [
-        {
-          type: "paragraph",
-          text: "For inquiries, clarification, or concerns regarding these Terms and Conditions, please contact the Global Institute of Sustainable Leadership through its official communication channels.",
-        },
-        {
-          type: "list",
-          intro: "Global Institute of Sustainable Leadership (GISL)",
-          items: [
-            `Website: ${SITE_URL}`,
-            `Email: ${SITE_EMAIL}`,
-            `Address: ${SITE_ADDRESS}`,
-          ],
-        },
-        {
-          type: "note",
-          text: "Last Updated: 1 November 2026",
-        },
+        { type: "contactDetails" },
+        // {
+        //   type: "note",
+        //   text: "Last Updated: 1 November 2026",
+        // },
       ],
     },
   ],

@@ -1,9 +1,6 @@
-import Link from "next/link";
 import PageHero from "../PageHero";
-import { ChevronDownIcon, MailIcon, ShieldCheckIcon } from "../contact/icons";
+import { ChevronDownIcon, ShieldCheckIcon } from "../contact/icons";
 import LegalBlocks from "./LegalBlocks";
-import { ROUTES } from "@/lib/routes";
-import { SITE_EMAIL } from "@/lib/site";
 import type { LegalDocumentContent, LegalSection } from "@/lib/legal/types";
 
 const sectionNumber = (index: number) => String(index + 1).padStart(2, "0");

@@ -376,13 +376,7 @@ export const refundPolicy: LegalDocumentContent = {
     {
       id: "contact-information",
       title: "Contact Information",
-      blocks: [
-        {
-          type: "contact",
-          organization: "Global Institute for Sustainable Leadership (GISL)",
-          email: SITE_EMAIL,
-        },
-      ],
+      blocks: [{ type: "contactDetails" }],
     },
   ],
   closing: [

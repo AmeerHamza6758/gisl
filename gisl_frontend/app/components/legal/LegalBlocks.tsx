@@ -1,5 +1,9 @@
 import type { LegalBlock } from "@/lib/legal/types";
-import { CheckCircleIcon, MailIcon } from "../contact/icons";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ROUTES } from "@/lib/routes";
+import { SITE_EMAIL, SITE_NAME, SITE_URL, SITE_WHATSAPP, SITE_WHATSAPP_LINK } from "@/lib/site";
+import { CheckCircleIcon, GlobeIcon, MailIcon, WhatsAppIcon } from "../contact/icons";
 
 const COMPACT_ITEM_LENGTH = 48;
 
@@ -97,6 +101,48 @@ function ContactBlock({
   );
 }
 
+const CONTACT_FORM_URL = `${SITE_URL.replace(/^https?:\/\//, "").replace(/\/+$/, "")}${ROUTES.contact}`;
+const contactLinkClass = "break-all font-medium text-[var(--color-primary)] hover:underline";
+
+function ContactRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-blue-100)] text-[var(--color-primary)]">
+        {icon}
+      </div>
+      <div className="flex min-w-0 flex-col">
+        <dt className="text-xs uppercase tracking-[0.08em] text-[var(--color-text-muted)]">{label}</dt>
+        <dd className="text-sm leading-5">{children}</dd>
+      </div>
+    </div>
+  );
+}
+
+function ContactDetailsBlock() {
+  return (
+    <div className="flex flex-col gap-4">
+      <Intro text={`For questions or concerns, please contact the ${SITE_NAME} (GISL):`} />
+      <dl className="flex flex-col gap-4 rounded-[var(--radius-md)] bg-[var(--color-bg-subtle)] p-5">
+        <ContactRow icon={<MailIcon size={20} />} label="Email">
+          <a href={`mailto:${SITE_EMAIL}`} className={contactLinkClass}>
+            {SITE_EMAIL}
+          </a>
+        </ContactRow>
+        <ContactRow icon={<WhatsAppIcon size={20} />} label="WhatsApp">
+          <a href={SITE_WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className={contactLinkClass}>
+            {SITE_WHATSAPP}
+          </a>
+        </ContactRow>
+        <ContactRow icon={<GlobeIcon size={20} />} label="Website">
+          <Link href={ROUTES.contact} className={contactLinkClass}>
+            {CONTACT_FORM_URL}
+          </Link>
+        </ContactRow>
+      </dl>
+    </div>
+  );
+}
+
 export default function LegalBlocks({ blocks }: { blocks: LegalBlock[] }) {
   return blocks.map((block, i) => {
     switch (block.type) {
@@ -129,6 +175,8 @@ export default function LegalBlocks({ blocks }: { blocks: LegalBlock[] }) {
             subject={block.subject}
           />
         );
+      case "contactDetails":
+        return <ContactDetailsBlock key={i} />;
     }
   });
 }
