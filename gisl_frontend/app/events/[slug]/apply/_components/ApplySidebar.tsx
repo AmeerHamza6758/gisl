@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { VISIBLE_BENEFITS, type HelpContact, type KeyDateItem } from "./apply-form.config";
-import { CalendarIcon, CheckIcon, ChevronDownIcon, ClockIcon, MailIcon, PhoneIcon, WhatsAppIcon } from "./icons";
+import { CalendarIcon, CheckIcon, ChevronDownIcon, ClockIcon, MailIcon, WhatsAppIcon } from "./icons";
 
 interface ApplySidebarProps {
   benefits: string[];
@@ -92,21 +92,10 @@ export default function ApplySidebar({ benefits, keyDates, helpContact }: ApplyS
         </div>
         <div className="w-full flex items-center gap-3">
           <div className="w-8 h-8 rounded-[12px] bg-white/10 flex items-center justify-center shrink-0 text-[#FFC107]">
-            <PhoneIcon size={18} strokeWidth={2} />
-          </div>
-          <a
-            href={`tel:${helpContact.phone.replace(/[^0-9+]/g, "")}`}
-            className="font-chivo text-xs text-white hover:underline flex-1"
-          >
-            {helpContact.phone}
-          </a>
-        </div>
-        <div className="w-full flex items-center gap-3">
-          <div className="w-8 h-8 rounded-[12px] bg-white/10 flex items-center justify-center shrink-0 text-[#FFC107]">
             <WhatsAppIcon size={18} strokeWidth={2} />
           </div>
           <a
-            href={helpContact.whatsappLink || `https://wa.me/${helpContact.whatsapp.replace(/\D/g, "")}`}
+            href={helpContact.whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
             className="font-chivo text-xs text-white hover:underline flex-1"

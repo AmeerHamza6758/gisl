@@ -1,10 +1,9 @@
 import {
   SITE_EMAIL,
-  SITE_PHONE_TEL,
   SITE_WHATSAPP,
   SITE_WHATSAPP_LINK,
 } from "@/lib/site";
-import { MailIcon, PhoneIcon, WhatsAppIcon } from "./icons";
+import { MailIcon, WhatsAppIcon } from "./icons";
 
 const cards = [
   {
@@ -13,14 +12,6 @@ const cards = [
     href: `mailto:${SITE_EMAIL}`,
     note: "General enquiries · Press · Applications, accommodation & travel support",
     Icon: MailIcon,
-    isExternal: false,
-  },
-  {
-    label: "Phone",
-    value: SITE_PHONE_TEL,
-    href: `tel:${(SITE_PHONE_TEL || "").replace(/[^0-9+]/g, "")}`,
-    note: "Mon–Fri 09:00–17:00 ET · reply within 24 hours",
-    Icon: PhoneIcon,
     isExternal: false,
   },
   {

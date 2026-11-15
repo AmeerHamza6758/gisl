@@ -5,7 +5,6 @@ import { ROUTES } from "@/lib/routes";
 import {
   SITE_ADDRESS,
   SITE_EMAIL,
-  SITE_PHONE_TEL,
   SITE_WHATSAPP,
   SITE_WHATSAPP_LINK,
 } from "@/lib/site";
@@ -58,28 +57,24 @@ export default function Footer() {
             <strong className="text-sm font-medium text-white">Get in touch</strong>
             <div className="flex flex-col gap-3">
               <a href={`mailto:${SITE_EMAIL}`} className="flex items-center gap-2">
-                <img src="/icons/mail.svg" alt="" height={16} width={16} />
+                <img src="/icons/mail.svg" alt="" width={20} height={20} className="w-5 h-5 shrink-0" />
                 <p className="text-sm text-white font-normal leading-5 break-all">{SITE_EMAIL}</p>
               </a>
-              <a href={`tel:${(SITE_PHONE_TEL || "").replace(/[^0-9+]/g, "")}`} className="flex items-center gap-2">
-                <img src="/icons/phone.svg" alt="" height={16} width={16} />
-                <p className="text-sm text-white font-normal leading-5">{SITE_PHONE_TEL}</p>
-              </a>
               <a
-                href={SITE_WHATSAPP_LINK || `https://wa.me/${(SITE_WHATSAPP || "").replace(/\D/g, "")}`}
+                href={SITE_WHATSAPP_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2"
               >
-                <img src="/icons/whatsapp.svg" alt="" height={16} width={16} />
+                <img src="/icons/whatsapp.svg" alt="" width={20} height={20} className="w-5 h-5 shrink-0" />
                 <p className="text-sm text-white font-normal leading-5">{SITE_WHATSAPP}</p>
               </a>
               <div className="flex items-center gap-2">
-                <img src="/icons/clock.svg" alt="" height={16} width={16} />
+                <img src="/icons/clock.svg" alt="" width={20} height={20} className="w-5 h-5 shrink-0" />
                 <p className="text-sm text-white font-normal leading-5">Mon–Fri, 09:00–17:00 ET</p>
               </div>
               <div className="flex items-center gap-2">
-                <img src="/icons/location.svg" alt="" height={16} width={16} className="shrink-0" />
+                <img src="/icons/location.svg" alt="" width={20} height={20} className="w-5 h-5 shrink-0" />
                 <p className="text-sm text-white font-normal leading-5">{SITE_ADDRESS}</p>
               </div>
             </div>

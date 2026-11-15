@@ -3,7 +3,7 @@ import type { ApplicationFiles, ContributionArea, ForumModule, Gender } from "@/
 import type { EventPackage } from "@/lib/api/packages";
 import type { EventData } from "@/lib/api/events";
 import { formatLongDate } from "@/lib/format";
-import { SITE_EMAIL, SITE_PHONE_TEL, SITE_WHATSAPP, SITE_WHATSAPP_LINK } from "@/lib/site";
+import { SITE_EMAIL, SITE_WHATSAPP, SITE_WHATSAPP_LINK } from "@/lib/site";
 
 export interface KeyDateItem {
   id: string;
@@ -14,9 +14,8 @@ export interface KeyDateItem {
 
 export interface HelpContact {
   email: string;
-  phone: string;
   whatsapp: string;
-  whatsappLink?: string;
+  whatsappLink: string;
   hours: string;
 }
 
@@ -146,7 +145,6 @@ export function buildKeyDates(event: EventData | null): KeyDateItem[] {
 
 export const DEFAULT_HELP: HelpContact = {
   email: SITE_EMAIL,
-  phone: SITE_PHONE_TEL,
   whatsapp: SITE_WHATSAPP,
   whatsappLink: SITE_WHATSAPP_LINK,
   hours: "Mon–Fri 09:00–17:00 ET · reply within 24 hours",
