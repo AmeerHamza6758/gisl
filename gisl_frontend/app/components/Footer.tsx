@@ -88,7 +88,7 @@ export default function Footer() {
               <a href="https://www.instagram.com/gisl.official?mdxt=MWdscW1zeXB3bHZxdQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
                 <img src="/icons/instagram.svg" alt="" className="w-5 h-5" />
               </a>
-              <a href="https://www.facebook.com/share/14v3ShryXCk/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
+              <a href="https://www.facebook.com/share/19emvVPLX9/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" className="rounded-full bg-white/10 w-10 h-10 flex items-center justify-center">
                 <img src="/icons/facebook.svg" alt="" className=" w-5 h-5" />
               </a>
             </div>
