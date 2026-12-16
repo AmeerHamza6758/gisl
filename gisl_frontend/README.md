@@ -34,3 +34,28 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Analytics (Meta Pixel)
+
+All tracking goes through `@/lib/analytics` — never call `fbq` directly (ESLint blocks it).
+
+- `lib/analytics/catalog.ts` — the list of events and the data each needs. Add new events here first.
+- `lib/analytics/providers/meta-pixel.ts` — the only file that talks to `window.fbq`.
+- `app/components/analytics/AnalyticsRoot.tsx` — mounted in the root layout; loads the pixel and sends a PageView on every route change, so new pages need no extra code.
+- `<TrackOnView event="…" params={…} />` — track a view from a server component.
+
+| Event | Where |
+| --- | --- |
+| PageView | every route (automatic) |
+| ViewContent | event detail page |
+| AddToCart | apply form opened for a package |
+| InitiateCheckout | application saved, before the Stripe redirect (`hooks/useApplicationCheckout.ts`) |
+| Purchase | success page once payment is `succeeded` (`eventID = purchase-<reference>`, sent once) |
+| SubmitApplication | same moment as Purchase (`eventID = application-<reference>`, sent once) |
+| Lead | contact form success (`hooks/useContact.ts`) |
+| Contact | any `mailto:`, `tel:` or WhatsApp link click, site-wide (`ContactClickTracker.tsx`) |
+
+Env: tracking is on in production builds and off in `next dev`.
+`NEXT_PUBLIC_ANALYTICS_ENABLED=true|false` forces it, `NEXT_PUBLIC_ANALYTICS_DEBUG=true` logs events to the console,
+`NEXT_PUBLIC_META_PIXEL_ID` overrides the built-in pixel ID.
+Check changes with the Meta Pixel Helper extension and Events Manager → Test Events.

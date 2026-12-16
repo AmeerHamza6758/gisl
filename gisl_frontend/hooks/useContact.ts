@@ -4,6 +4,7 @@ import { useState } from "react";
 import http from "@/lib/api/http";
 import { ENDPOINTS } from "@/lib/api/endpoint";
 import { toaster } from "@/lib/utils/toaster";
+import { track } from "@/lib/analytics";
 
 export type EnquiryReason =
   | "GENERAL"
@@ -54,6 +55,11 @@ export function useContact(options: UseContactOptions = {}) {
         payload
       );
       setIsSuccess(true);
+      track(
+        "Lead",
+        { content_name: "Contact enquiry", content_category: payload.reason },
+        { eventId: `lead-${response.data.id}`, once: true },
+      );
       toaster.success(
         response.data.message || "Your message has been received successfully!"
       );

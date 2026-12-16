@@ -11,6 +11,7 @@ import TimerCounter from "@/app/components/TimerCounter";
 import JoinGisl from "@/app/components/JoinGisl";
 import Faqs from "@/app/components/FAQS";
 import EventScholarships from "@/app/components/events/EventScholarships";
+import { TrackOnView } from "@/app/components/analytics";
 import { getEventBySlug } from "@/lib/api/events";
 import { ApiError } from "@/lib/api/server";
 import { areApplicationsOpen, formatDateRange, formatLongDate } from "@/lib/format";
@@ -64,6 +65,14 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   return (
     <main className="w-full">
+      <TrackOnView
+        event="ViewContent"
+        params={{
+          content_ids: [slug],
+          content_name: event?.name ?? slug,
+          content_type: "product",
+        }}
+      />
       <EventHero
         slug={slug}
         title={event?.name}

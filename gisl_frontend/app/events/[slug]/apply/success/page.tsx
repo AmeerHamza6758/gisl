@@ -9,6 +9,7 @@ import { getApplicationStatusBySession } from "@/lib/api/applications";
 import http from "@/lib/api/http";
 import { ENDPOINTS } from "@/lib/api/endpoint";
 import { SITE_EMAIL } from "@/lib/site";
+import { toMajorUnits, track } from "@/lib/analytics";
 
 const NEXT_STEPS = [
   {
@@ -79,6 +80,29 @@ export default function ThankYouPage() {
         setReference(status.reference);
 
         if (status.paymentStatus === "succeeded") {
+          track(
+            "Purchase",
+            {
+              content_ids: [status.eventSlug || slug],
+              content_name: status.eventSlug || slug,
+              content_type: "product",
+              content_category: status.packageName,
+              value: toMajorUnits(status.amount),
+              currency: status.currency,
+              num_items: 1,
+            },
+            { eventId: `purchase-${status.reference}`, once: true },
+          );
+          track(
+            "SubmitApplication",
+            {
+              content_ids: [status.eventSlug || slug],
+              content_name: status.eventSlug || slug,
+              content_type: "product",
+              content_category: status.packageName,
+            },
+            { eventId: `application-${status.reference}`, once: true },
+          );
           setState("paid");
         } else if (status.paymentStatus === "pending" && attempts < MAX_POLLS) {
           timer = setTimeout(check, POLL_INTERVAL_MS);

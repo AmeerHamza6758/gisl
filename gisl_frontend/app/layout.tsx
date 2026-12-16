@@ -8,6 +8,7 @@ import Toaster from "./components/ui/Toaster";
 import GlobalLoaderHost from "./components/ui/GlobalLoaderHost";
 import HashScrollEffects from "./components/HashScrollEffects";
 import ScrollToTop from "./components/ScrollToTop";
+import { AnalyticsRoot } from "./components/analytics";
 
 const chivo = Chivo({
   variable: "--font-chivo",
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${chivo.variable} ${montserrat.variable} ${davidLibre.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <AnalyticsRoot />
         <GlobalLoaderHost />
         <Toaster />
         <Suspense fallback={null}>

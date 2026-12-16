@@ -8,6 +8,14 @@ import {
   type ApplicationSections,
   type ApplicationStatus,
 } from "@/lib/api/applications";
+import { toMajorUnits, track } from "@/lib/analytics";
+
+const REDIRECT_DELAY_MS = 300;
+
+export interface CheckoutTrackingInfo {
+  eventName: string;
+  packageName: string;
+}
 
 export interface CheckoutResult extends ApplicationStatus {
   email: string;
@@ -19,7 +27,11 @@ export interface CheckoutResult extends ApplicationStatus {
  * 1. Submits application details and documents to backend
  * 2. Redirects applicant smoothly to Stripe's official Hosted Checkout screen
  */
-export function useApplicationCheckout(eventSlug: string, packageSlug: string) {
+export function useApplicationCheckout(
+  eventSlug: string,
+  packageSlug: string,
+  tracking: CheckoutTrackingInfo = { eventName: "", packageName: "" },
+) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CheckoutResult | null>(null);
@@ -40,6 +52,20 @@ export function useApplicationCheckout(eventSlug: string, packageSlug: string) {
 
       // Navigate to Stripe's secure hosted payment portal
       if (checkout.checkoutUrl) {
+        track(
+          "InitiateCheckout",
+          {
+            content_ids: [eventSlug],
+            content_name: tracking.eventName || eventSlug,
+            content_type: "product",
+            content_category: tracking.packageName,
+            value: toMajorUnits(checkout.amount),
+            currency: checkout.currency,
+            num_items: 1,
+          },
+          { eventId: `checkout-${checkout.reference}`, once: true },
+        );
+        await new Promise((resolve) => setTimeout(resolve, REDIRECT_DELAY_MS));
         window.location.href = checkout.checkoutUrl;
         return;
       }

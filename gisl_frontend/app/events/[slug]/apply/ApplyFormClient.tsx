@@ -15,6 +15,8 @@ import {
   type KeyDateItem,
 } from "./_components/apply-form.config";
 import { useApplyForm } from "./_components/useApplyForm";
+import { TrackOnView } from "@/app/components/analytics";
+import { toMajorUnits } from "@/lib/analytics";
 
 export interface ApplyFormClientProps {
   slug: string;
@@ -25,6 +27,7 @@ export interface ApplyFormClientProps {
 }
 export default function ApplyFormClient({
   slug,
+  eventName,
   pkg,
   keyDates,
   helpContact = DEFAULT_HELP,
@@ -32,7 +35,7 @@ export default function ApplyFormClient({
   const router = useRouter();
   const sections = { questions: Boolean(pkg.requiresQuestions), contribution: asksForContribution(pkg) };
   const form = useApplyForm(sections);
-  const checkout = useApplicationCheckout(slug, pkg.slug);
+  const checkout = useApplicationCheckout(slug, pkg.slug, { eventName, packageName: pkg.badge });
   const amountLabel = formatPrice(pkg.price, pkg.currency);
   const feeTitle = `${pkg.badge} · ${pkg.priceNote ?? "Fee"}`;
 
@@ -56,6 +59,17 @@ export default function ApplyFormClient({
 
   return (
     <div className="w-full flex flex-col lg:flex-row items-start justify-center gap-6">
+      <TrackOnView
+        event="AddToCart"
+        params={{
+          content_ids: [slug],
+          content_name: eventName || slug,
+          content_type: "product",
+          content_category: pkg.badge,
+          value: toMajorUnits(pkg.price),
+          currency: pkg.currency,
+        }}
+      />
       <div className="w-full lg:min-w-0 lg:flex-1 xl:w-[792px] xl:flex-none flex flex-col items-start gap-6">
         <form onSubmit={handleSubmit} noValidate className="w-full flex flex-col gap-6">
           <ApplicationFields form={form} />
