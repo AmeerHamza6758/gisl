@@ -21,12 +21,6 @@ export interface CheckoutResult extends ApplicationStatus {
   email: string;
   fullName: string;
 }
-
-/**
- * Apply + pay workflow:
- * 1. Submits application details and documents to backend
- * 2. Redirects applicant smoothly to Stripe's official Hosted Checkout screen
- */
 export function useApplicationCheckout(
   eventSlug: string,
   packageSlug: string,
@@ -47,10 +41,8 @@ export function useApplicationCheckout(
     setError(null);
 
     try {
-      // Save application & generate Stripe Hosted Checkout Session
       const checkout = await createApplication(eventSlug, packageSlug, values, files, sections);
 
-      // Navigate to Stripe's secure hosted payment portal
       if (checkout.checkoutUrl) {
         track(
           "InitiateCheckout",

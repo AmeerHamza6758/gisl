@@ -22,7 +22,30 @@ async function bootstrap() {
 
   app.setGlobalPrefix(apiPrefix, { exclude: ['payments/stripe/webhook'] });
 
-  const allowedOrigins: (string | RegExp)[] = [frontendUrl, adminUrl];
+  const normalizeOrigin = (url: string): string[] => {
+    try {
+      const parsed = new URL(url);
+      const base = parsed.origin;
+      const altHost = parsed.hostname.startsWith('www.')
+        ? parsed.hostname.slice(4)
+        : `www.${parsed.hostname}`;
+      const isLocal = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
+      return isLocal ? [base] : [base, `${parsed.protocol}//${altHost}${parsed.port ? `:${parsed.port}` : ''}`];
+    } catch {
+      return [];
+    }
+  };
+
+  const allowedOrigins: (string | RegExp)[] = Array.from(
+    new Set([
+      ...normalizeOrigin(frontendUrl),
+      ...normalizeOrigin(adminUrl),
+      'https://globalinstituteforsustainableleadership.org',
+      'https://www.globalinstituteforsustainableleadership.org',
+      'https://admin.globalinstituteforsustainableleadership.org',
+      'https://www.admin.globalinstituteforsustainableleadership.org',
+    ]),
+  );
   if (!isProduction) {
     allowedOrigins.push(/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/);
   }
@@ -33,6 +56,13 @@ async function bootstrap() {
     origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'Accept',
+      'Origin',
+      'X-Requested-With',
+    ],
   });
 
   app.useGlobalPipes(

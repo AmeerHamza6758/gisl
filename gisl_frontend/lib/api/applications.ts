@@ -131,7 +131,10 @@ export async function createApplication(
   const response = await http.post<ApplicationCheckout>(
     ENDPOINTS.APPLICATIONS.CREATE(eventSlug),
     body,
-    { headers: { "Content-Type": "multipart/form-data" } },
+    {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 120_000,
+    },
   );
   return response.data;
 }

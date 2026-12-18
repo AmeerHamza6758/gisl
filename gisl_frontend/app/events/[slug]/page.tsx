@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 
 import {
   EventHero,
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: EventDetailPageProps): Promis
 }
 
 export default async function EventDetailPage({ params }: EventDetailPageProps) {
+  await connection();
   const { slug } = await params;
   const event = await getEventBySlug(slug).catch((error: unknown) => {
     if (error instanceof ApiError && error.status === 404) notFound();

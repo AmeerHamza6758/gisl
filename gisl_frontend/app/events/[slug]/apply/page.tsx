@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import Button from "@/app/components/Button";
 import ApplyHero from "@/app/components/events/ApplyHero";
@@ -42,6 +43,7 @@ export default function ApplyPage({ params, searchParams }: ApplyPageProps) {
 }
 
 async function ApplyContent({ params, searchParams }: ApplyPageProps) {
+  await connection();
   const { slug } = await params;
   const { tier } = await searchParams;
   const [pkg, event] = await Promise.all([
